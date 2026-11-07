@@ -111,21 +111,45 @@ def read_crops(crops):
     return scores, text, conf
 
 
-def aggregate(scores, text, conf):
-    """One group's reading from its thumbnails' read_crops values (as read_groups)."""
+
+def aggregate(scores, text, conf, min_support=1):
+    """Combine jersey readings using confidence-weighted voting.
+
+    min_support controls the minimum number of valid readings
+    supporting the winning jersey number.
+    """
     legible = scores >= LEGIBLE
     total, votes = float(conf[legible].sum()), {}
+    counts = {}
+
     for t, c in zip(text[legible], conf[legible]):
         if valid_number(t):
-            votes[int(t)] = votes.get(int(t), 0.0) + float(c)
-    out = {'legible_crops': int(legible.sum()), 'crops': int(len(scores))}
+            number = int(t)
+            votes[number] = votes.get(number, 0.0) + float(c)
+            counts[number] = counts.get(number, 0) + 1
+
+    out = {
+        'legible_crops': int(legible.sum()),
+        'crops': int(len(scores))
+    }
+
     if not votes:
         return {'number': None, 'confidence': 0.0, 'votes': 0.0, **out}
+
     number = max(votes, key=votes.get)
-    return {'number': number, 'confidence': votes[number] / max(total, 1e-9), 'votes': votes[number], **out}
+
+    if counts[number] < min_support:
+        return {'number': None, 'confidence': 0.0, 'votes': 0.0, **out}
+
+    return {
+        'number': number,
+        'confidence': votes[number] / max(total, 1e-9),
+        'votes': votes[number],
+        **out
+    }
 
 
-def read_groups(groups):
+def read_groups(groups, min_support=1):
     """Number per group of BGR player crops (e.g. all crops of one tracklet).
 
     Returns key -> {'number', 'confidence', 'votes', 'legible_crops', 'crops'}:
@@ -146,20 +170,24 @@ def read_groups(groups):
         t, c = _read([flat[j] for j in legible[i:i + 256]], reader, device)
         texts += t
         confs += c
-    votes, totals = {}, {}
+        votes, totals, support = {}, {}, {}
     for j, text, conf in zip(legible, texts, confs):
         k = owner[j]
         totals[k] = totals.get(k, 0.0) + conf
         if valid_number(text):
-            votes.setdefault(k, {}).setdefault(int(text), 0.0)
-            votes[k][int(text)] += conf
+            number = int(text)
+            votes.setdefault(k, {}).setdefault(number, 0.0)
+            votes[k][number] += conf
+
+            support.setdefault(k, {}).setdefault(number, 0)
+            support[k][number] += 1
     out = {}
     counts = {k: 0 for k in keys}
     for j in legible:
         counts[owner[j]] += 1
     for k in keys:
         v = votes.get(k, {})
-        if v:
+        if v and support[k].get(max(v, key=v.get), 0) >= min_support:
             number = max(v, key=v.get)
             out[k] = {'number': number, 'confidence': v[number] / max(totals[k], 1e-9), 'votes': v[number],
                       'legible_crops': counts[k], 'crops': len(groups[k])}
