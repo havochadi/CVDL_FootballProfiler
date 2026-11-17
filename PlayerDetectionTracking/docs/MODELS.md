@@ -28,7 +28,9 @@ spotter) are described in the main repository's copy of this file.
 - **Camera cuts**: distance between HSV histograms of consecutive samples above 0.35
   (`match_analysis.CutDetector`); the tracker restarts at a cut.
 - **Segment joining**: tracklets joined across gaps up to 1.2 s when the positions agree
-  (`match_events.stitch`).
+  (`match_events.stitch`). On the six FOOTPASS validation halves, scored per camera shot, it
+  raises HOTA from 55.8 to 56.8 and IDF1 from 64.3 to 66.3
+  (`scripts/evaluation/evaluate_tracking_footpass.py`, EXPERIMENTS.md E16).
 
 Every experiment on detection and tracking is listed in [EXPERIMENTS.md](EXPERIMENTS.md).
 
