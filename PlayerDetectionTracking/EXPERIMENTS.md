@@ -628,7 +628,6 @@ clips and `scripts/train_football_detector.py` trains from the downloaded Robofl
   a detector that sees several consecutive frames, training on full-resolution tiles, and longer
   training with more weight on the ball.
 - **Tackles and blocks** are credited rarely and were not improved by anything here.
-- **Nothing in this list of experiments has been committed** to git at the time of writing.
 
 ## 8. Scripts and report files
 
