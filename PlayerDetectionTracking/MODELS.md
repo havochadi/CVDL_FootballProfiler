@@ -12,12 +12,12 @@ inside the project, and are fetched by `scripts\fetch_football_models.py`
 ## Pretrained models (full-match video analysis)
 
 These run on every analysed half and are downloaded as-is, except the action
-spotter, which this project fine-tunes (next section).
+spotter, which this project fine-tunes, and the football detector, which it
+trains further (next section).
 
 | Stage | Model | Architecture | Source | Licence |
 | --- | --- | --- | --- | --- |
-| Player/keeper/referee/ball detection | Roboflow football detector | YOLOv8x, 1280 px input | [roboflow/sports](https://github.com/roboflow/sports) | AGPL-3.0 (Ultralytics) |
-| Ball detection (fallback) | Roboflow ball-only detector | YOLOv8x | roboflow/sports | AGPL-3.0 |
+| Player/keeper/referee/ball detection | Roboflow football detector, trained further by this project (below). It finds the ball as well: Roboflow's ball-only detector ran beside the downloaded detector until November 2026 and is no longer part of the pipeline | YOLOv8x, 1280 px input | [roboflow/sports](https://github.com/roboflow/sports) | AGPL-3.0 (Ultralytics) |
 | Pitch calibration | NBJW keypoint network | HRNetV2-W48, 57 pitch keypoints, half precision | [No-Bells-Just-Whistles](https://github.com/mguti97/No-Bells-Just-Whistles) | GPL-2.0 |
 | Shirt-number legibility | Legibility classifier | ResNet-34 | [jersey-number-pipeline](https://github.com/mkoshkina/jersey-number-pipeline) (Koshkina & Elder) | CC BY-NC 3.0 |
 | Shirt-number reading | Jersey PARSeq | PARSeq scene-text recogniser, SoccerNet fine-tune | Same pipeline; base code from [baudm/parseq](https://github.com/baudm/parseq) | CC BY-NC 3.0 weights, Apache-2.0 code |
@@ -25,12 +25,21 @@ spotter, which this project fine-tunes (next section).
 
 **Tracking** (BoT-SORT, `config/botsort_match.yaml`) is not a learned model in
 this configuration: appearance re-identification is disabled, and motion
-association uses sparse optical-flow camera-motion compensation only.
+association uses sparse optical-flow camera-motion compensation only. On the 49
+hand-annotated SoccerNet tracking test clips the detector and tracker together
+score HOTA 48.4, MOTA 68.1 and IDF1 56.0, before segment joining
+(`scripts/evaluate_tracking_sn.py`, DETECTION_RESEARCH.md section 7).
+
+Those figures are for the downloaded Roboflow detector, which the halves
+analysed so far were made with. With the retrained detector (next section)
+the same tracker scores HOTA 62.4, MOTA 89.0 and IDF1 71.1. Every experiment
+on detection and tracking is listed in [EXPERIMENTS.md](EXPERIMENTS.md).
 
 ## Models trained by this project
 
 | Model | What it does | Method | Status as of this session |
 | --- | --- | --- | --- |
+| Football detector (retrained) | The detection pass's only detector: players, goalkeepers, referees and the ball (`weights\detector_v3\yolov8x_football\weights\best.pt`, `football_models.PLAYER_WEIGHTS`) | The Roboflow YOLOv8x trained for 12 more epochs at 1280 px on the hand-labelled SoccerNet tracking training clips (52 clips, 9,776 images, ball, goalkeeper, player, referee; `scripts/prepare_detector_training.py`, `scripts/train_football_detector.py`) | In the code of the Group A branch since 17 November 2026; the halves analysed before have not been run again. On the 49 SoccerNet tracking test clips HOTA 62.4 against 48.4 and the ball right in 78.1% of frames against 51.1% for both downloaded detectors together; on the six FOOTPASS validation halves passes credited to the right player 40.3% against 35.4%. The ball-only detector added under a point beside it and was dropped. A YOLO26x trained the same way scored HOTA 62.8 and 37.7% and was not taken (it needs Ultralytics 8.4). DETECTION_RESEARCH.md section 7 |
 | Ball-action spotter (fine-tuned) | The spotter the pipeline uses (`weights\tdeed_team_bas_ft\checkpoint_best.pt`; the published baseline is used if it is missing) | Fine-tuned from the published checkpoint for 3,000 steps on SoccerNet Ball Action Spotting (5 games) and FOOTPASS (48 games) video under the SoccerNet NDA; FOOTPASS classes as partial labels; tackles and blocks weighted; early backbone stages frozen (`scripts\finetune_action_spotter.py`) | Trained 29 Sept. On held-out games, mean average precision 0.61 → 0.63 (BAS test) and 0.48 → 0.60 (FOOTPASS validation); blocks 0.18 → 0.34, headers 0.64 → 0.76, tackles 0.02 → 0.10 (still weak). Free kicks are not used (`evidence/action_spotter_*.json`, DETECTION_RESEARCH.md section 5) |
 | Player identity model | Reads shirt numbers, gives an appearance embedding that tells teammates apart, and spots goalkeepers, per player thumbnail (`weights\identity_vitb16\model.pt`, `football_profiler/identity_model.py`) | CLIP ViT-B/16 fine-tuned end to end: tens and units digit heads, a 256-d supervised-contrastive embedding (teammates as negatives) and a goalkeeper head; trained on FOOTPASS true identities (all 48 training games, 6.0 million thumbnails of 1,485 players, SoccerNet NDA) plus SN-Jersey-2023 numbers; numbers learned only from thumbnails the legibility classifier finds readable (`scripts\train_identity_models.py --legible-only --jersey`) | Retrained 1 Oct on 48 games (10,000 steps); earlier versions kept as `model_legible19.pt` (19 games, 30 Sept) and `model_v2_all_crops.pt` (every thumbnail, 29 Sept). 48 games against 19: right name 48.9% → 53.0% of player time on FOOTPASS validation, 71.8% → 75.7% on SoccerNet tracking clips. On the 3 held-out FOOTPASS games: appearance matching 98.2% of true tracklets, goalkeepers 90% recall at 99% precision, legible-thumbnail vote right for 88% of grouped player time (74% before). Whole pipeline: right player for 50% of visible player time with 95% of names right (FOOTPASS), 72% with 91% right on SoccerNet tracking clips (DETECTION_RESEARCH.md section 6, `evidence/identity_footpass_final.json`) |
 
@@ -62,6 +71,7 @@ Removed after measuring each against the model that replaced it. Their weights a
 | Shot classifier (gradient-boosted trees) and the hand-written shot rule | The video action spotter (T-DEED) | Same four held-out SoccerNet halves, same labels and matching: spotter F1 0.70 against 0.41 (0.71 against 0.45 at each model's best threshold). The classifier's release made no difference to who was credited with a shot, and removing it left every end-to-end score unchanged (`scripts/compare_shot_vs_spotter.py` is in git history; `evidence/shot_vs_tdeed.json`). |
 | Frozen CLIP encoder and re-identification head | The appearance embedding of the identity model | On SoccerNet tracking clips (6,473 pieces) the old head matched 71.6% against 90.1% for the identity model (`evidence/identity_sn_tracking_mixed_model.json`). It only ran when the identity weights were missing. |
 | Archetype profiler (label spreading over 42 styles), interval-review CNN, archetype ratings, interval reviews and the 42-role catalogue | Nothing: the project does not rate playing styles | No players were ever labelled, so neither model was fitted. The code, screens and tests were removed; position groups stay for percentile profiles. Existing `annotations.sqlite` files are left untouched. |
+| Roboflow's ball-only detector (YOLOv8x), run beside the football detector, and a fine-tune of it | The football detector's own ball class, once that detector was trained further on SoccerNet's tracking clips | On the 49 SoccerNet tracking test clips the retrained detector alone finds the ball in 78.1% of frames against 51.1% for the two downloaded detectors together. Beside it the ball-only detector moved passes credited to the right track by 0.9 points at best on the FOOTPASS validation halves, for as much GPU time again. Its fine-tune had already lost end to end in October (26.2% against 34.2% of passes credited to the right player). EXPERIMENTS.md E4, E6, E15. |
 | Short-clip analysis: upload dialog, short-interval analysis, manual calibration and the YOLO11n (COCO) detector | Full-match and full-half analysis with the YOLOv8x pipeline | The models are built and tested on whole halves and matches. The short-clip path used a different detector and none of the identity, event or action models. Its weights file (`models/yolo11n.pt`) and `scripts/train_detector.py` were deleted from the repository. |
 | Spotter fine-tune `tdeed_team_bas_ft2` and five older identity-model checkpoints | `tdeed_team_bas_ft`, `identity_vitb16/model.pt` | `ft2` was lower on FOOTPASS validation (0.585 against 0.604 mean average precision). |
 

@@ -382,6 +382,20 @@ def test_cut_detector_fires_on_shot_changes_only():
     assert detect(crowd)
 
 
+def test_the_retrained_football_detector_is_the_only_detector_the_pipeline_needs(tmp_path, monkeypatch):
+    import inspect
+    from football_profiler import football_models as FM
+    from football_profiler import match_analysis as MA
+    monkeypatch.setenv('PITCHPROFILE_WEIGHTS', str(tmp_path))
+    assert FM.player_weights() == tmp_path / FM.PLAYER_WEIGHTS != tmp_path / FM.ROBOFLOW_PLAYER_WEIGHTS
+    assert set(FM.availability()) == {'player_detector', 'pitch_keypoints', 'pitch_keypoint_code'}
+    assert not FM.availability()['player_detector']
+    FM.player_weights().parent.mkdir(parents=True)
+    FM.player_weights().write_bytes(b'')
+    assert FM.availability()['player_detector']            # no ball-only detector is asked for
+    assert 'ball_detector' not in inspect.getsource(MA.detection_pass)
+
+
 def test_soccernet_naming_and_fixture_parsing():
     game = 'england_epl/2014-2015/2015-02-21 - 18-00 Chelsea 1 - 1 Burnley'
     assert MPL.soccernet_identifier(game, 1) == 'sn-20150221-chelsea-burnley-h1'

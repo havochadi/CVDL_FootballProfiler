@@ -1,5 +1,5 @@
-# Full-match analysis tracker. Same association settings as botsort_pitchprofile.yaml
-# (adapted from DA-Shaurya/football-player-tracking, MIT); sparse optical-flow camera
+# Full-match analysis tracker. Association settings adapted from
+# DA-Shaurya/football-player-tracking (MIT, see THIRD_PARTY_NOTICES.md); sparse optical-flow camera
 # compensation measured about twice as fast as ORB with equal or better continuity
 # on SoccerNet 720p at 12.5 samples/s.
 tracker_type: botsort

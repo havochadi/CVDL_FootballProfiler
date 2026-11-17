@@ -14,10 +14,15 @@ from pathlib import Path
 
 from . import storage as S
 
-PLAYER_WEIGHTS = 'football-player-detection.pt'
-BALL_WEIGHTS = 'football-ball-detection.pt'
+# The football detector: Roboflow's YOLOv8x (ball, goalkeeper, player, referee) trained further on
+# SoccerNet's hand-labelled tracking clips (scripts/train_football_detector.py). It finds the
+# ball as well; there is no second, ball-only detector (EXPERIMENTS.md). The trained file is
+# attached to a release of the project's repository (scripts/fetch_football_models.py).
+PLAYER_WEIGHTS = 'detector_v3/yolov8x_football/weights/best.pt'
+# Roboflow's weights as downloaded (scripts/fetch_football_models.py): what PLAYER_WEIGHTS is trained from.
+ROBOFLOW_PLAYER_WEIGHTS = 'football-player-detection.pt'
 NBJW_KEYPOINT_WEIGHTS = 'SV_kp'
-# Class ids of the football player detector (Roboflow sports, YOLOv8x).
+# Class ids of the football detector.
 BALL, GOALKEEPER, PLAYER, REFEREE = 0, 1, 2, 3
 PEOPLE = (GOALKEEPER, PLAYER, REFEREE)
 ROLE_NAMES = {GOALKEEPER: 'goalkeeper', PLAYER: 'player', REFEREE: 'referee'}
@@ -33,9 +38,13 @@ def nbjw_dir() -> Path:
                 S.DATA.parent.parent / 'third_party' / 'No-Bells-Just-Whistles')
 
 
+def player_weights() -> Path:
+    return weights_dir() / PLAYER_WEIGHTS
+
+
 def availability():
-    w, nb = weights_dir(), nbjw_dir()
-    files = {'player_detector': w / PLAYER_WEIGHTS, 'ball_detector': w / BALL_WEIGHTS,
+    nb = nbjw_dir()
+    files = {'player_detector': player_weights(),
              'pitch_keypoints': nb / 'weights' / NBJW_KEYPOINT_WEIGHTS,
              'pitch_keypoint_code': nb / 'model' / 'cls_hrnet.py'}
     return {name: path.is_file() for name, path in files.items()}
@@ -60,14 +69,7 @@ def _yolo(path: Path):
 def player_detector():
     require()
     with _lock:
-        return _yolo(weights_dir() / PLAYER_WEIGHTS)
-
-
-@lru_cache(maxsize=1)
-def ball_detector():
-    require()
-    with _lock:
-        return _yolo(weights_dir() / BALL_WEIGHTS)
+        return _yolo(player_weights())
 
 
 @lru_cache(maxsize=1)
