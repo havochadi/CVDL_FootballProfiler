@@ -8,8 +8,8 @@ experiment measured, and what was kept. It starts at the first full measurement 
 (29 September 2026) and ends at the pipeline as the code has it today.
 
 Every figure comes from a report file in `evidence\` on the data drive; section 8 lists which
-script and which file. Section 3 lists the data this project built and whose labels it used. The reasoning behind the September and October work is in
-[DETECTION_RESEARCH.md](DETECTION_RESEARCH.md) sections 1 to 6, and the full tables of the
+script and which file. Section 3 lists the data this project built and whose labels it used. What September and October measured about detection and tracking is summarised in
+[DETECTION_RESEARCH.md](DETECTION_RESEARCH.md) section 1, and the full tables of the
 November work are in its section 7.
 
 ## 1. Start against now
@@ -144,7 +144,7 @@ are this project's.
 | | Detector training set (E13) | Ball training set (E4) |
 | --- | --- | --- |
 | Folder on the data drive | `SoccerNet\sn-tracking-2023\yolo_detector` | `SoccerNet\sn-tracking-2023\yolo_ball` |
-| Built by | `scripts/prepare_detector_training.py` | `scripts/prepare_ball_training.py` (removed from the branch with the experiment) |
+| Built by | `scripts/training/prepare_detector_training.py` | `scripts/prepare_ball_training.py` (removed from the branch with the experiment) |
 | Used to train | The pipeline's detector (and the YOLO26x that was not adopted) | The fine-tuned ball-only detector that was not adopted |
 | Frames taken | Every 4th frame of each clip | Every 3rd frame of each clip |
 | Training images | 9,776 from 52 clips | 12,496 from 52 clips |
@@ -223,24 +223,11 @@ or confirming two as the same person) and 33 line-up bindings. It held no review
 manual events and no track corrections, and the FOOTPASS evaluation copy was empty. None of
 these entries trains or tests anything in Group A's part, and none is a labelled box or clip.
 
-### Data built elsewhere in the project
-
-For completeness, the other groups' parts built these (figures from DETECTION_RESEARCH.md
-sections 5 and 6, not checked again here):
-
-- **Spotter frames.** The SoccerNet Ball Action Spotting and FOOTPASS videos packed at 12.5
-  frames per second for fine-tuning the action spotter (about 200 GB).
-- **Identity thumbnails.** Player thumbnails cut from the FOOTPASS training games with their true
-  identities: 2.25 million from 19 games, later 6.0 million of 1,485 players from all 48.
-- **Legibility as a machine-made label.** A legibility classifier marked which thumbnails show a
-  readable number (about 28%), and the number reader was trained on those only.
-- **The working set.** 11 of 23 analysed SoccerNet matches (22 halves), chosen as 7 training, 2
-  validation and 2 test matches.
-
 ## 4. Timeline
 
 | Date (2026) | What happened |
 | --- | --- |
+| 22 Sept | First version: short uploaded clips only, a general-purpose YOLO11n (COCO) detector and ByteTrack; not measured against labels |
 | Before 29 Sept | Pipeline built: Roboflow YOLOv8x football detector at 1280 pixels, Roboflow ball-only detector on frames where the first saw no ball, BoT-SORT tracker with sparse optical-flow camera compensation and re-identification off, HSV-histogram cut detector, 12.5 samples per second (E1, E2) |
 | 28 to 29 Sept | Baseline on the 22 working-set halves: about 14 outfield players detected per frame; 66% of detections in joined segments of 5 s or more |
 | 29 Sept | First FOOTPASS measurement: 89.7% of visible player time detected |
@@ -413,7 +400,7 @@ player stayed at 35.4% and carries moved from 36.0% to 36.4%. Not adopted.
 
 ### E10. Tracking against hand labels (15 November)
 
-`scripts/evaluate_tracking_sn.py` runs the detection pass's cut detector, detector and tracker on
+`scripts/evaluation/evaluate_tracking_sn.py` runs the detection pass's cut detector, detector and tracker on
 the 49 test clips at 720p and scores the tracklets with TrackEval.
 
 | | HOTA | DetA | AssA | MOTA | IDF1 | Tracklets |
@@ -465,7 +452,7 @@ shared, so about 0.1% of frames lost boxes.
 
 ### E12. Cut detector against SoccerNet's labels (15 November)
 
-`scripts/evaluate_cuts.py` compares the cuts stored for analysed halves with SoccerNet's
+`scripts/evaluation/evaluate_cuts.py` compares the cuts stored for analysed halves with SoccerNet's
 camera-change labels (Chelsea v Burnley, Barcelona v Malaga, Barcelona v Celtic).
 
 | Kind of change | Labelled | Found within 1 s |
@@ -601,8 +588,8 @@ GitHub's file limit) is attached to the repository's release `detector-v3`.
 `scripts/fetch_football_models.py` downloads it with the GitHub CLI and checks its SHA-256; it
 can also be downloaded from the release page and saved as
 `weights\detector_v3\yolov8x_football\weights\best.pt`. To train it again instead:
-`scripts/prepare_detector_training.py` builds the training images from the SoccerNet tracking
-clips and `scripts/train_football_detector.py` trains from the downloaded Roboflow weights
+`scripts/training/prepare_detector_training.py` builds the training images from the SoccerNet tracking
+clips and `scripts/training/train_football_detector.py` trains from the downloaded Roboflow weights
 (about 3 hours on an RTX 3090).
 
 ## 7. What has not been done, and what to keep in mind
@@ -638,6 +625,9 @@ listed here and in this document.
 
 ### Scripts in the branch
 
+Measuring scripts are in `scripts/evaluation/`, training scripts in `scripts/training/`, and
+`fetch_football_models.py` in `scripts/`.
+
 | Script | What it does | Report |
 | --- | --- | --- |
 | `prepare_detector_training.py` | Builds the detector training set from the SoccerNet tracking training clips (section 3) | the image and label folders |
@@ -647,8 +637,7 @@ listed here and in this document.
 | `evaluate_detector_footpass.py` | Players found and ball candidates on FOOTPASS footage | `detector_footpass_<tag>.json` |
 | `analyse_footpass.py`, `evaluate_identity_footpass.py` | The whole pipeline on the FOOTPASS validation halves, scored against true identities and actions | `identity_footpass_<tag>.json` |
 | `evaluate_cuts.py` | Stored cuts against SoccerNet's camera-change labels | `cut_detection.json` |
-| `diagnose_coverage.py` | Coverage on the 22 working-set halves | `coverage_diagnostics.json` |
-| `fetch_football_models.py` | Downloads the published weights the pipeline starts from | none |
+| `fetch_football_models.py` | Downloads the published weights the pipeline starts from and the retrained detector (release `detector-v3`) | none |
 
 After the removal the three test scripts were run once more on 17 November (reports tagged
 `pipeline`), and each gave the figures recorded in this document:
@@ -685,6 +674,7 @@ Notes for anyone running the tests:
   `yolo26x`). YOLO26x loads only under Ultralytics 8.4 or later and is not used.
 - Run one detector job on the GPU at a time. When several share it, Ultralytics logs "NMS time
   limit exceeded" and silently drops boxes, which makes a run useless; search the log for it.
-- The branch holds Group A's files only. Its scripts import other modules of the project
-  (`soccernet`, `match_post` and others), so they run from a copy of the whole project with
-  these files laid over it.
+- The branch holds Group A's files only. Its code imports other modules of the project
+  (`storage`, `runtime`, `vision`, Group B's `fieldcal` and `kits`, `soccernet` and others),
+  so it runs from a copy of the whole project with these files laid over it, keeping the main
+  repository's `match_events.py` (the branch's copy holds only the segment joining).

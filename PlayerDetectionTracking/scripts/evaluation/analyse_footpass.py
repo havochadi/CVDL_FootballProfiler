@@ -4,14 +4,14 @@ FOOTPASS (SoccerNet player-centric ball action spotting, NDA data) gives, for ev
 broadcast games, all 22 players' shirt numbers and teams, their boxes in the full-HD picture, and
 every ball action with the acting player. This script analyses its full-HD videos exactly as a
 SoccerNet half is analysed (detection and tracking, action spotting, thumbnails, post-processing)
-so scripts/evaluate_identity_footpass.py can score detection, identity and per-player actions.
+so scripts/evaluation/evaluate_identity_footpass.py can score detection, identity and per-player actions.
 
 Each FOOTPASS video holds a whole match; each half is analysed separately with its own time
 origin (the first labelled frame of the half), as SoccerNet halves are. Results go to a separate
 data folder (PitchProfile-eval next to PitchProfile), so these games never appear in the app.
 
 Usage (from PitchProfile/):
-  .\\.venv\\Scripts\\python.exe scripts\\analyse_footpass.py [--split VAL] [--game game_18] [--force]
+  .\\.venv\\Scripts\\python.exe scripts\\evaluation\\analyse_footpass.py [--split VAL] [--game game_18] [--force]
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 _main = Path((ROOT / '.data-location').read_text(encoding='utf-8').strip()) if (ROOT / '.data-location').is_file() \
     else ROOT / 'data'
 os.environ.setdefault('PITCHPROFILE_DATA', str(_main.parent.parent / 'PitchProfile-eval' / 'data'))

@@ -9,12 +9,12 @@ About half of the frames are scaled to 720p, the resolution of most of this proj
 the others stay 1080p, as FOOTPASS and the HQ broadcasts are and reach the detector resized. An
 earlier ball detector trained on 720p frames alone did not carry over to 1080p footage.
 VAL_CLIPS clips are held out for choosing the checkpoint; the test clips stay untouched for
-scripts/evaluate_ball_detection.py and scripts/evaluate_tracking_sn.py.
+scripts/evaluation/evaluate_ball_detection.py and scripts/evaluation/evaluate_tracking_sn.py.
 
 Output: SoccerNet/sn-tracking-2023/yolo_detector/{images,labels}/{train,val} and data.yaml.
 
 Usage (from PitchProfile/):
-  .\\.venv\\Scripts\\python.exe scripts\\prepare_detector_training.py
+  .\\.venv\\Scripts\\python.exe scripts\\training\\prepare_detector_training.py
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from football_profiler import football_models as FM  # noqa: E402
 from football_profiler import soccernet as SN  # noqa: E402
 

@@ -13,7 +13,7 @@ right (the ball-path search chooses among up to STORED candidates per frame).
 Report: evidence/ball_detection_<tag>.json.
 
 Usage (from PitchProfile/):
-  .\\.venv\\Scripts\\python.exe scripts\\evaluate_ball_detection.py [--scale 0.6667] [--clips 10]
+  .\\.venv\\Scripts\\python.exe scripts\\evaluation\\evaluate_ball_detection.py [--scale 0.6667] [--clips 10]
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from football_profiler import football_models as FM  # noqa: E402
 from football_profiler import match_analysis as MA  # noqa: E402
 from football_profiler import soccernet as SN  # noqa: E402

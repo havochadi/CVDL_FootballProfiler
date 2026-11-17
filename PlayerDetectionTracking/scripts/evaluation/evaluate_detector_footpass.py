@@ -13,7 +13,7 @@ Reported per game and overall:
 Report: evidence/detector_footpass_<tag>.json.
 
 Usage (from PitchProfile/):
-  .\\.venv\\Scripts\\python.exe scripts\\evaluate_detector_footpass.py [--tag pipeline] [--every 10]
+  .\\.venv\\Scripts\\python.exe scripts\\evaluation\\evaluate_detector_footpass.py [--tag pipeline] [--every 10]
 """
 from __future__ import annotations
 
@@ -27,9 +27,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import evaluate_identity_footpass as EV  # noqa: E402  (also points the data folder at PitchProfile-eval)
 import analyse_footpass as AF  # noqa: E402
 from football_profiler import football_models as FM  # noqa: E402
@@ -121,7 +121,7 @@ def main():
         entry[1].extend(balls)
         print(f'{d.name}: {len(balls)} frames, {(time.time() - started) / 60:.1f} min', flush=True)
     if not games:
-        raise SystemExit('No analysed FOOTPASS halves: run scripts/analyse_footpass.py first')
+        raise SystemExit('No analysed FOOTPASS halves: run scripts/evaluation/analyse_footpass.py first')
     report = {'created': S.now(), 'split': args.split, 'every_nth_sample': args.every,
               'detector': str(FM.player_weights()),
               'overall': summarise([r for g in games.values() for r in g[0]], [r for g in games.values() for r in g[1]]),

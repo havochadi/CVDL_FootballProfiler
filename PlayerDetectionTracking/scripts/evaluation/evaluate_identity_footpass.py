@@ -17,7 +17,7 @@ named player, and credited to the right one (team and shirt number) or not.
 Report: evidence/identity_footpass_<tag>.json.
 
 Usage (from PitchProfile/):
-  .\\.venv\\Scripts\\python.exe scripts\\evaluate_identity_footpass.py [--split VAL] [--tag baseline]
+  .\\.venv\\Scripts\\python.exe scripts\\evaluation\\evaluate_identity_footpass.py [--split VAL] [--tag baseline]
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 _main = Path((ROOT / '.data-location').read_text(encoding='utf-8').strip()) if (ROOT / '.data-location').is_file() \
     else ROOT / 'data'
 os.environ.setdefault('PITCHPROFILE_DATA', str(_main.parent.parent / 'PitchProfile-eval' / 'data'))
@@ -265,7 +265,7 @@ def main():
     dirs = [d for d in dirs if (d / 'appearance.npz').is_file() and (d / 'identities.json').is_file()
             and (S.read_json(d / 'analysis.json', {}).get('footpass') or {}).get('variant', '') == args.variant]
     if not dirs:
-        raise SystemExit('No analysed FOOTPASS halves: run scripts/analyse_footpass.py first')
+        raise SystemExit('No analysed FOOTPASS halves: run scripts/evaluation/analyse_footpass.py first')
     all_pairs, all_actions, halves = [], [], {}
     for d in dirs:
         pairs, team_map, acts = evaluate_half(d)

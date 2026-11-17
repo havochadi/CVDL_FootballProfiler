@@ -1,15 +1,15 @@
 """Train the football detector (ball, goalkeeper, player, referee) on SoccerNet tracking clips.
 
-Trains every layer on the frames written by scripts/prepare_detector_training.py, starting from
+Trains every layer on the frames written by scripts/training/prepare_detector_training.py, starting from
 Roboflow's football detector as downloaded (YOLOv8x, scripts/fetch_football_models.py).
 
 Weights and training curves go to <weights>/detector_v3/<name>/ on the data drive; the pipeline
 loads <weights>/detector_v3/yolov8x_football/weights/best.pt (football_models.PLAYER_WEIGHTS).
-Measure the result with scripts/evaluate_ball_detection.py, scripts/evaluate_tracking_sn.py and
-scripts/evaluate_detector_footpass.py.
+Measure the result with scripts/evaluation/evaluate_ball_detection.py, scripts/evaluation/evaluate_tracking_sn.py and
+scripts/evaluation/evaluate_detector_footpass.py.
 
 Usage (from PitchProfile/):
-  .\\.venv\\Scripts\\python.exe scripts\\train_football_detector.py [--epochs 12]
+  .\\.venv\\Scripts\\python.exe scripts\\training\\train_football_detector.py [--epochs 12]
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import argparse
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from football_profiler import football_models as FM  # noqa: E402
 from football_profiler import soccernet as SN  # noqa: E402
 

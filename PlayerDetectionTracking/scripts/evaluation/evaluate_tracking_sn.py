@@ -16,7 +16,7 @@ Files in MOT format and TrackEval's own output: evidence/tracking-evaluation/<ta
 Summary: evidence/tracking_sn_<tag>.json.
 
 Usage (from PitchProfile/; needs requirements-tracking-eval.txt):
-  .\\.venv\\Scripts\\python.exe scripts\\evaluate_tracking_sn.py [--tag pipeline] [--clips 5]
+  .\\.venv\\Scripts\\python.exe scripts\\evaluation\\evaluate_tracking_sn.py [--tag pipeline] [--clips 5]
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import evaluate_tracking as ET  # noqa: E402
 from football_profiler import football_models as FM  # noqa: E402

@@ -15,8 +15,8 @@ from pathlib import Path
 from . import storage as S
 
 # The football detector: Roboflow's YOLOv8x (ball, goalkeeper, player, referee) trained further on
-# SoccerNet's hand-labelled tracking clips (scripts/train_football_detector.py). It finds the
-# ball as well; there is no second, ball-only detector (EXPERIMENTS.md). The trained file is
+# SoccerNet's hand-labelled tracking clips (scripts/training/train_football_detector.py). It finds the
+# ball as well; there is no second, ball-only detector (docs/EXPERIMENTS.md). The trained file is
 # attached to a release of the project's repository (scripts/fetch_football_models.py).
 PLAYER_WEIGHTS = 'detector_v3/yolov8x_football/weights/best.pt'
 # Roboflow's weights as downloaded (scripts/fetch_football_models.py): what PLAYER_WEIGHTS is trained from.

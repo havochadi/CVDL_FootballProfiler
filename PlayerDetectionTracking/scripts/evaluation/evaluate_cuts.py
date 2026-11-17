@@ -14,7 +14,7 @@ the detection pass stored (a new `shot` in raw_frames.csv.gz) are compared with 
 No video or GPU is needed. Report: evidence/cut_detection.json.
 
 Usage (from PitchProfile/):
-  .\\.venv\\Scripts\\python.exe scripts\\evaluate_cuts.py [--folder <other folder of analysed halves>]
+  .\\.venv\\Scripts\\python.exe scripts\\evaluation\\evaluate_cuts.py [--folder <other folder of analysed halves>]
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from football_profiler import soccernet as SN  # noqa: E402
 from football_profiler import storage as S  # noqa: E402
 
