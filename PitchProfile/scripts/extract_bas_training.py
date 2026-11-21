@@ -82,7 +82,7 @@ def main():
                 continue
         (out / f'.extracted_{path.stem}').write_text(json.dumps({'zip': path.name, 'files': len(members)}),
                                                      encoding='utf-8')
-    print('Done. You can close this terminal and tell Claude it is unpacked.')
+    print('Done. The archives are unpacked; you can close this terminal.')
 
 
 if __name__ == '__main__':
