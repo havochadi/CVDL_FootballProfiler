@@ -1,0 +1,28 @@
+# Python environments and generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local configuration
+.DS_Store
+.env
+.env.*
+!.env.example
+PitchProfile/.data-location
+
+# Local datasets, model weights, and generated analysis outputs
+PitchProfile/data/
+PitchProfile/evidence/
+PitchProfile/weights/
+PitchProfile/third_party/
+PitchProfile/runs/
+weights/
+third_party/
+runs/
+*.pt
+*.pth
+*.ckpt
