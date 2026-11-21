@@ -26,3 +26,9 @@ runs/
 *.pt
 *.pth
 *.ckpt
+
+# Runtime and local tool folders
+PitchProfile/.runtime/
+PitchProfile/Ultralytics/
+*.log
+WorldCup2022/
