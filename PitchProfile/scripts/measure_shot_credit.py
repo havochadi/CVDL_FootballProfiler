@@ -43,6 +43,6 @@ code = ("import sys; sys.path.insert(0, r'%s'); sys.path.insert(0, r'%s')\n"
         "for g in ('game18', 'game24', 'game47'):\n"
         "    for h in (1, 2):\n"
         "        MP.postprocess(f'fp-val-{g}-h{h}')\n"
-        "print('postprocess done')\n") % (root, root / 'scripts')
+        "print('postprocess done')\n") % (root, root / 'scripts' / 'evaluation')
 subprocess.run([sys.executable, '-c', code], env=env, check=True, cwd=root)
 subprocess.run([sys.executable, 'scripts/evaluate_identity_footpass.py', '--split', 'VAL', '--tag', f'variant_{variant}'], env=env, check=True, cwd=root)

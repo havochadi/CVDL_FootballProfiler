@@ -30,6 +30,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(ROOT / 'scripts'))      # evaluate_identity_footpass.py
 import evaluate_identity_footpass as EV  # noqa: E402  (also points the data folder at PitchProfile-eval)
 import analyse_footpass as AF  # noqa: E402
 from football_profiler import football_models as FM  # noqa: E402

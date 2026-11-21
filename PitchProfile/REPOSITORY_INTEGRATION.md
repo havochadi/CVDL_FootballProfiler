@@ -111,23 +111,22 @@ Run these from the `PitchProfile` directory; activation is unnecessary.
 # Refresh official labels for downloaded matches.
 .\.venv\Scripts\python.exe scripts/sync_soccernet_labels.py
 
-# Prepare an acquired MOT person-annotation dataset. Class IDs must match its documentation.
-.\.venv\Scripts\python.exe scripts/prepare_detector_data.py --help
-
-# Fine-tune after preparing reviewed, separate training/validation sequences.
-.\.venv\Scripts\python.exe scripts/train_detector.py --data "D:\CVDL Football Data\PitchProfile\data\detector-training\data.yaml" --epochs 20
+# Build the detector's training images from the SoccerNet tracking training clips,
+# then train the pipeline's detector from the downloaded Roboflow weights.
+.\.venv\Scripts\python.exe scripts/training/prepare_detector_training.py
+.\.venv\Scripts\python.exe scripts/training/train_football_detector.py
 
 # Optional evaluator dependency, already installed in this environment.
 .\.venv\Scripts\python.exe -m pip install --no-deps -r requirements-tracking-eval.txt
-.\.venv\Scripts\python.exe scripts/evaluate_tracking.py --help
+.\.venv\Scripts\python.exe scripts/evaluation/evaluate_tracking_sn.py --help
 ```
 
-Training raw video alone is insufficient: detection training needs matching
-image boxes; tracking evaluation needs ground-truth identities. The three raw
-matches and their action labels do not provide those annotations. The detector
-training command is available but no new football detector has been trained
-or activated in this integration. Set `PITCHPROFILE_DETECTOR_WEIGHTS` only after
-evaluating an appropriate class-0 person checkpoint on separate matches.
+Detection training needs matching image boxes and tracking evaluation needs ground-truth
+identities; the SoccerNet tracking clips provide both, and the raw matches and their action
+labels do not. The pipeline's detector is the retrained YOLOv8x
+(`weights\detector_v3\yolov8x_football\weights\best.pt`, `football_models.PLAYER_WEIGHTS`);
+`scripts/fetch_football_models.py` downloads it. See [MODELS.md](MODELS.md) and
+[EXPERIMENTS.md](EXPERIMENTS.md).
 
 CUDA is used for detector inference, neural training, colour clustering and
 occupancy smoothing; NVENC handles output encoding. OpenCV decoding/drawing,

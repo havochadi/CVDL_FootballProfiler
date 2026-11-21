@@ -449,3 +449,17 @@ def test_corrections_follow_players_through_renames_swaps_and_conflicts(client):
         assert value('A-16') == 'sixteen'                # the player's own record is never replaced...
         assert 'one' in (value('A-X1~kept'), value('A-X1'))      # ...and the moved one is kept, not lost
         assert c.execute('SELECT COUNT(*) FROM player_identity_links WHERE dataset_id=?', (identifier,)).fetchone()[0] == 4
+
+
+def test_the_retrained_football_detector_is_the_only_detector_the_pipeline_needs(tmp_path, monkeypatch):
+    import inspect
+    from football_profiler import football_models as FM
+    from football_profiler import match_analysis as MA
+    monkeypatch.setenv('PITCHPROFILE_WEIGHTS', str(tmp_path))
+    assert FM.player_weights() == tmp_path / FM.PLAYER_WEIGHTS != tmp_path / FM.ROBOFLOW_PLAYER_WEIGHTS
+    assert set(FM.availability()) == {'player_detector', 'pitch_keypoints', 'pitch_keypoint_code'}
+    assert not FM.availability()['player_detector']
+    FM.player_weights().parent.mkdir(parents=True)
+    FM.player_weights().write_bytes(b'')
+    assert FM.availability()['player_detector']            # no ball-only detector is asked for
+    assert 'ball_detector' not in inspect.getsource(MA.detection_pass)

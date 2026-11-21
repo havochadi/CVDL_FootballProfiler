@@ -4,7 +4,7 @@ FOOTPASS (SoccerNet player-centric ball action spotting, NDA data) gives, for ev
 broadcast games, all 22 players' shirt numbers and teams, their boxes in the full-HD picture, and
 every ball action with the acting player. This script analyses its full-HD videos exactly as a
 SoccerNet half is analysed (detection and tracking, action spotting, thumbnails, post-processing)
-so scripts/evaluation/evaluate_identity_footpass.py can score detection, identity and per-player actions.
+so scripts/evaluate_identity_footpass.py can score detection, identity and per-player actions.
 
 Each FOOTPASS video holds a whole match; each half is analysed separately with its own time
 origin (the first labelled frame of the half), as SoccerNet halves are. Results go to a separate

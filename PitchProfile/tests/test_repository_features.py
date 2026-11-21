@@ -120,22 +120,9 @@ def test_occupancy_uses_common_pitch_and_gpu(sample_dataset):
     assert np.array(result['teams'][0]['heatmap']).sum()==pytest.approx(1)
 
 
-def test_converter_clips_boxes_and_keeps_empty_frames(tmp_path):
-    from scripts.prepare_detector_data import convert_sequence
-    seq=tmp_path/'SNMOT-001';(seq/'gt').mkdir(parents=True);(seq/'img1').mkdir()
-    (seq/'seqinfo.ini').write_text('[Sequence]\nimWidth=100\nimHeight=80\nimDir=img1\n')
-    (seq/'gt/gt.txt').write_text('1,1,-9,1,20,20,1,1,1\n1,2,10,10,5,5,1,2,1\n')
-    for name in ('000001.jpg','000002.jpg'):(seq/'img1'/name).write_bytes(b'fixture')
-    out=tmp_path/'yolo'
-    assert convert_sequence(seq,out,'train',{1})==2
-    values=(out/'labels/train/SNMOT-001_000001.txt').read_text().split()
-    assert list(map(float,values[1:]))==pytest.approx([.05,.125,.1,.25])
-    assert not (out/'labels/train/SNMOT-001_000002.txt').read_text()
-
-
 def test_official_tracking_evaluator_on_artificial_perfect_tracks(tmp_path):
     pytest.importorskip('trackeval')
-    from scripts.evaluate_tracking import evaluate
+    from scripts.evaluation.evaluate_tracking import evaluate
     gt=tmp_path/'gt';seq=gt/'fixture';(seq/'gt').mkdir(parents=True)
     (seq/'seqinfo.ini').write_text('[Sequence]\nname=fixture\nimWidth=100\nimHeight=100\nseqLength=2\nframeRate=25\n')
     (seq/'gt/gt.txt').write_text('1,1,10,10,20,20,1,1,1\n2,1,11,10,20,20,1,1,1\n')

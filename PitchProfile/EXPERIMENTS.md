@@ -117,7 +117,7 @@ Where this document says "hand-labelled clips" it means SoccerNet's tracking cli
 ### The clip the project labelled by hand
 
 One clip was labelled by the project itself, by Group D (events), to score the app's events
-against labels of our own. It is on the `hasif/events` branch, not in this one.
+against labels of our own. It is `PitchProfile/labels/own_labels.csv`.
 
 | | |
 | --- | --- |
@@ -126,11 +126,11 @@ against labels of our own. It is on the `hasif/events` branch, not in this one.
 | File | `PitchProfile/labels/own_labels.csv`, one row per action: time in the clip, half, action, team, shirt number, player name, notes |
 | How it was labelled | By hand, frame by frame at 2.5 to 5 frames a second, from full-resolution crops of the broadcast. Each action is timed to the frame where the ball is played. Shirt numbers come from the shirt when it can be read, or from the close-up that follows. Replays, crowd shots and close-ups between plays are not labelled |
 | What it covers | A sample of the actions that could be seen and timed clearly, not every action: in 720p frames the ball cannot be followed through crowded play on the far side |
-| How it is used | `scripts/own_labels.py check` (same branch) matches each label to the app's nearest event of the same action within 1 second and reports found, right team and right player |
+| How it is used | `scripts/own_labels.py check` matches each label to the app's nearest event of the same action within 1 second and reports found, right team and right player |
 
 It holds no boxes, so it does not train or test the detector or the tracker directly. The events
 it scores do depend on them: an action can only be credited to a player the detection pass found
-and followed. On 17 November that branch's notes said the score was still waiting for a run.
+and followed. Group D has since scored it: [docs/GROUP_D_EVENTS.md](docs/GROUP_D_EVENTS.md).
 
 Apart from this clip, a search of the data drive and of both repositories on 17 November found
 no box, clip or event labelled by the project.
@@ -144,7 +144,7 @@ are this project's.
 | | Detector training set (E13) | Ball training set (E4) |
 | --- | --- | --- |
 | Folder on the data drive | `SoccerNet\sn-tracking-2023\yolo_detector` | `SoccerNet\sn-tracking-2023\yolo_ball` |
-| Built by | `scripts/training/prepare_detector_training.py` | `scripts/prepare_ball_training.py` (removed from the branch with the experiment) |
+| Built by | `scripts/training/prepare_detector_training.py` | `scripts/prepare_ball_training.py` (removed with the experiment) |
 | Used to train | The pipeline's detector (and the YOLO26x that was not adopted) | The fine-tuned ball-only detector that was not adopted |
 | Frames taken | Every 4th frame of each clip | Every 3rd frame of each clip |
 | Training images | 9,776 from 52 clips | 12,496 from 52 clips |
@@ -650,8 +650,8 @@ clips and `scripts/training/train_football_detector.py` trains from the download
 
 ## 7. What has not been done, and what to keep in mind
 
-- **Only this branch has the change.** The main repository (AIFootballProfiler) still runs the
-  two Roboflow detectors, and the model documentation (Word) and the slides still describe them.
+- **The documents written earlier still describe the old detectors.** The model documentation
+  (Word) and the slides describe the two Roboflow detectors; the code runs the retrained one.
 - **The 22 working-set halves were not analysed again.** Their stored tracks and statistics, and
   every working-set figure in the other documents, come from the Roboflow detectors. A half
   gets the new detector when it is analysed again.
@@ -675,15 +675,16 @@ clips and `scripts/training/train_football_detector.py` trains from the download
 
 ## 8. Scripts and report files
 
-Reports are in `evidence\` on the data drive. The branch keeps the scripts that train and test
+Reports are in `evidence\` on the data drive. The repository keeps the scripts that train and test
 the pipeline as it is now. Scripts and options written only for experiments that were not
-adopted were removed from the branch on 17 November; their results stay in the report files
+adopted were removed on 17 November; their results stay in the report files
 listed here and in this document.
 
-### Scripts in the branch
+### Scripts
 
 Measuring scripts are in `scripts/evaluation/`, training scripts in `scripts/training/`, and
-`fetch_football_models.py` in `scripts/`.
+`fetch_football_models.py` in `scripts/`. `evaluate_identity_footpass.py` is the identity group's
+script and stays in `scripts/`; the tracking and detector scripts import it from there.
 
 | Script | What it does | Report |
 | --- | --- | --- |
@@ -712,7 +713,7 @@ checked above.
 
 ### Report files of each experiment
 
-| Experiment | Report files | Can still be run from the branch |
+| Experiment | Report files | Can still be run |
 | --- | --- | --- |
 | Section 1, FOOTPASS columns | `identity_footpass_baseline_fill.json` (29 Sept), `identity_footpass_before_ball.json` (1 Oct), `identity_footpass_ballgate_always.json` (15 Nov), `identity_footpass_detector_yolov8x_football_own_ball.json` (now) | Yes, for the pipeline as it is now |
 | E3, E7 tiles and enlarged frames | `ball_detection_ball_10clips.json`, `ball_detection_balltile_10clips.json`, `ball_detection_ball1920_10clips.json`, `ball_detection_balltile640only_10clips.json`, `ball_detection_ballgrid2_10clips.json` | No |
@@ -733,7 +734,5 @@ Notes for anyone running the tests:
   `yolo26x`). YOLO26x loads only under Ultralytics 8.4 or later and is not used.
 - Run one detector job on the GPU at a time. When several share it, Ultralytics logs "NMS time
   limit exceeded" and silently drops boxes, which makes a run useless; search the log for it.
-- The branch holds Group A's files only. Its code imports other modules of the project
-  (`storage`, `runtime`, `vision`, Group B's `fieldcal` and `kits`, `soccernet` and others),
-  so it runs from a copy of the whole project with these files laid over it, keeping the main
-  repository's `match_events.py` (the branch's copy holds only the segment joining).
+- Run the scripts from `PitchProfile/` with the project's own environment (`PitchProfile/README.md`);
+  the detection pass uses the other groups' modules (`fieldcal`, `kits`, `storage`, `soccernet`).

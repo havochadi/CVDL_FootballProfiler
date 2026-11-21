@@ -13,6 +13,9 @@ the video alone.
 - **[DETECTION_RESEARCH.md](DETECTION_RESEARCH.md)**: why the statistics were
   sparse, what the research literature does about it, what changed, and what remains.
 - **[LOCAL_VERIFICATION.md](LOCAL_VERIFICATION.md)**: what was executed and measured on this machine.
+- **[EXPERIMENTS.md](EXPERIMENTS.md)**: every detection and tracking experiment, what it measured and what was kept.
+- **[MODELS.md](MODELS.md)**, **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)**: every model and its licence.
+- **[docs/](docs/)**: each group's working notes ([detection and tracking](docs/GROUP_A_DETECTION_TRACKING.md), [events and action spotting](docs/GROUP_D_EVENTS.md)).
 
 Inference and training run on an NVIDIA GPU (`cuda:0`).
 

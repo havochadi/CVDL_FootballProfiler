@@ -39,6 +39,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))      # evaluate_identity_footpass.py
 import evaluate_identity_footpass as EV  # noqa: E402  (also points the data folder at PitchProfile-eval)
 import evaluate_tracking as ET  # noqa: E402
 from football_profiler import storage as S  # noqa: E402

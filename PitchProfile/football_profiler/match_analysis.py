@@ -15,7 +15,6 @@ import queue
 import threading
 import time
 import zipfile
-from pathlib import Path
 
 import cv2
 import numpy as np
@@ -35,6 +34,7 @@ KIT_SAMPLES_PER_TRACK = 40
 CROPS_PER_TRACK = 8   # only ~18% of player crops show a legible number
 CROP_MIN_HEIGHT = 48
 CROP_SPACING = 5     # samples between kept thumbnails of one tracklet
+DETECTOR_CONF = .1   # confidence floor of the detector in the detection pass
 
 
 class CutDetector:
@@ -159,74 +159,14 @@ class _TrackWorker(threading.Thread):
                     self.crops.offer(key, index, frame, (x1, y1, x2, y2))
 
 
-def redetect_ball(identifier, weights, video=None, imgsz=1280, conf=.05, batch_size=16, progress=lambda *a: None):
-    """Replace a half's ball candidates (raw_ball.csv.gz) using another ball detector.
-
-    Only the ball is detected again: player tracks, segments, identities, reviewer names and
-    ratings stay as they are. The sampled frames are the ones in raw_frames.csv.gz, read by
-    counting from the start of the video (as detection_pass). The previous candidates are kept
-    once as raw_ball_first.csv.gz. Post-processing afterwards rebuilds the ball path and events.
-    video: the analysed file when it is not the dataset's own (FOOTPASS evaluation halves).
-    """
-    d = S.dataset_dir(identifier)
-    manifest = S.read_json(d / 'manifest.json')
-    video = Path(video) if video else S.video_path(d, manifest)
-    if not video.is_file():
-        raise FileNotFoundError(f'Video not found for {identifier}: {video}')
-    frames = pd.read_csv(d / 'raw_frames.csv.gz', usecols=['sample', 'source_frame'])
-    by_frame = dict(zip(frames.source_frame.astype(int), frames['sample'].astype(int)))
-    first, last = min(by_frame), max(by_frame)
-    steps = np.diff(sorted(by_frame))
-    step = int(pd.Series(steps).mode().iat[0]) if len(steps) else 1
-    model = FM._yolo(Path(weights))
-    ball_ids = [k for k, v in getattr(model, 'names', {0: 'ball'}).items() if 'ball' in str(v).lower()] or [0]
-    frames_in, stop = queue.Queue(maxsize=64), threading.Event()
-    reader = threading.Thread(target=_reader, args=(video, first, last + 1, step, frames_in, stop), daemon=True)
-    reader.start()
-    rows, batch, done = [], [], 0
-
-    def flush():
-        res = model.predict([f for _, f in batch], imgsz=imgsz, conf=conf, half=True, verbose=False)
-        for (sample, _), r in zip(batch, res):
-            b = r.boxes.cpu().numpy()
-            keep = np.isin(b.cls.astype(int), ball_ids)
-            for j in np.argsort(-b.conf[keep])[:4]:
-                x, y, w, h = b.xywh[keep][j]
-                rows.append((sample, float(b.conf[keep][j]), float(x), float(y), float(w), float(h), 'ball_model_v2'))
-        batch.clear()
-    try:
-        while True:
-            item = frames_in.get()
-            if item is None:
-                break
-            index, frame = item
-            if index in by_frame:
-                batch.append((by_frame[index], frame))
-                done += 1
-            if len(batch) >= batch_size:
-                flush()
-                progress(done / max(len(by_frame), 1), f'Ball detection {done}/{len(by_frame)} frames')
-        if batch:
-            flush()
-    finally:
-        stop.set()
-    if done < .9 * len(by_frame):                 # never replace the candidates with a partial read
-        raise ValueError(f'Only {done} of {len(by_frame)} sampled frames were read from {video}')
-    backup = d / 'raw_ball_first.csv.gz'
-    if not backup.is_file() and (d / 'raw_ball.csv.gz').is_file():
-        (d / 'raw_ball.csv.gz').replace(backup)
-    pd.DataFrame(rows, columns=['sample', 'conf', 'cx', 'cy', 'w', 'h', 'source']) \
-        .to_csv(d / 'raw_ball.csv.gz', index=False, compression='gzip')
-    return {'frames': done, 'candidates': len(rows), 'weights': str(weights)}
-
-
 def detection_pass(identifier, video_path, *, start_s=0.0, max_seconds=None, target_hz=12.5,
-                   calibrate_every=2, known_cuts=(), use_ball_model=True, batch_size=8,
+                   calibrate_every=2, known_cuts=(), batch_size=8,
                    imgsz=1280, time_origin_s=0.0, tracker_overrides=None, progress=lambda *a: None):
     """Detect, track and calibrate every sampled frame of one continuous video.
 
     time_s is the video time minus time_origin_s (the start of a half inside a longer file);
-    source_frame stays the frame index in `video_path`.
+    source_frame stays the frame index in `video_path`. The ball candidates are the football
+    detector's own ball class (up to four per frame).
     """
     import torch
     from .runtime import torch_device
@@ -244,7 +184,7 @@ def detection_pass(identifier, video_path, *, start_s=0.0, max_seconds=None, tar
         raise ValueError('The selected interval is shorter than one sampled frame')
     expected = (stop_frame - start_frame + step - 1) // step
     directory = S.dataset_dir(identifier, create=True)
-    player_model, ball_model = FM.player_detector(), (FM.ball_detector() if use_ball_model else None)
+    player_model = FM.player_detector()
     cuts = np.asarray(sorted(float(t) for t in known_cuts), dtype=float)
 
     frames_rows, ball_rows = [], []
@@ -285,15 +225,9 @@ def detection_pass(identifier, video_path, *, start_s=0.0, max_seconds=None, tar
                                     'time_s': t, 'shot': shot})
             want = [i for i in range(len(chunk)) if new_shot[i] or (sample + i) % calibrate_every == 0]
             calibrations = dict(zip(want, FC.calibrate([images[i] for i in want]))) if want else {}
-            detections = player_model.predict(images, imgsz=imgsz, conf=.1, iou=.5, half=half,
+            detections = player_model.predict(images, imgsz=imgsz, conf=DETECTOR_CONF, iou=.5, half=half,
                                               device=device, verbose=False)
             boxes = [r.boxes.cpu().numpy() for r in detections]
-            need_ball = [i for i, b in enumerate(boxes) if not (b.cls.astype(int) == FM.BALL).any()]
-            extra = {}
-            if ball_model is not None and need_ball:
-                found = ball_model.predict([images[i] for i in need_ball], imgsz=imgsz, conf=.1, half=half,
-                                           device=device, verbose=False)
-                extra = {i: r.boxes.cpu().numpy() for i, r in zip(need_ball, found)}
             for i in range(len(chunk)):
                 index = sample + i
                 row = frames_rows[index]
@@ -304,12 +238,11 @@ def detection_pass(identifier, video_path, *, start_s=0.0, max_seconds=None, tar
                 if cal and cal['valid']:
                     row.update({f'h{k}': float(v) for k, v in enumerate(cal['H'].ravel())})
                 cls = boxes[i].cls.astype(int)
-                for source, candidates in (('player_model', boxes[i][cls == FM.BALL]), ('ball_model', extra.get(i))):
-                    if candidates is None or not len(candidates):
-                        continue
-                    for j in np.argsort(-candidates.conf)[:4]:
-                        x, y, w, h = candidates.xywh[j]
-                        ball_rows.append((index, float(candidates.conf[j]), float(x), float(y), float(w), float(h), source))
+                candidates = boxes[i][cls == FM.BALL]
+                for j in np.argsort(-candidates.conf)[:4]:
+                    x, y, w, h = candidates.xywh[j]
+                    ball_rows.append((index, float(candidates.conf[j]), float(x), float(y), float(w), float(h),
+                                      'player_model'))
             worker.inbox.put((sample, chunk, new_shot, shot_ids, boxes))
             if worker.error is not None:
                 raise worker.error
@@ -349,4 +282,5 @@ def detection_pass(identifier, video_path, *, start_s=0.0, max_seconds=None, tar
             'samples': len(frames), 'shots': int(frames.shot.max()) + 1,
             'width': info['width'], 'height': info['height'], 'wall_seconds': wall,
             'frames_per_second': len(frames) / max(wall, 1e-6), 'device': device, 'image_size': imgsz,
-            'calibration_every': calibrate_every, 'ball_model': bool(use_ball_model)}
+            'calibration_every': calibrate_every, 'ball_model': False,
+            'player_weights': str(FM.player_weights())}

@@ -63,7 +63,8 @@ None of their code or weights is copied into this repository.
 
 | Component | Source and revision | Licence | Use here |
 | --- | --- | --- | --- |
-| Football player/goalkeeper/referee/ball detector and ball detector (YOLOv8x) | [roboflow/sports](https://github.com/roboflow/sports) `examples/soccer/setup.sh` weights | Repository MIT; YOLOv8 models are Ultralytics AGPL-3.0 | Detection in every sampled frame |
+| Football player/goalkeeper/referee/ball detector (YOLOv8x) | [roboflow/sports](https://github.com/roboflow/sports) `examples/soccer/setup.sh` weights | Repository MIT; YOLOv8 models are Ultralytics AGPL-3.0 | The starting weights of the detector this project trained further; that detector runs on every sampled frame |
+| TrackEval | [JonathonLuiten/TrackEval](https://github.com/JonathonLuiten/TrackEval) commit `12c8791b303e0a0b50f753af204249e622d0281a` (`requirements-tracking-eval.txt`) | MIT | HOTA, CLEAR and Identity scores of the tracking tests |
 | No Bells, Just Whistles (NBJW) pitch keypoint network `SV_kp` | [mguti97/No-Bells-Just-Whistles](https://github.com/mguti97/No-Bells-Just-Whistles) commit `bd993b31c2917096c23bb8aadf148314d17f8345`, release v1.0.0 | GPL-2.0 | External checkout imported at runtime for automatic pitch calibration; not vendored |
 | Jersey legibility classifier and SoccerNet fine-tuned PARSeq | [mkoshkina/jersey-number-pipeline](https://github.com/mkoshkina/jersey-number-pipeline) published weights | Creative Commons Attribution-NonCommercial 3.0 | Reading shirt numbers to link players across camera cuts; non-commercial use only |
 | PARSeq (`strhub`) model code | [baudm/parseq](https://github.com/baudm/parseq) commit `1902db043c029a7e03a3818c616c06600af574be` | Apache-2.0 | Installed with `--no-deps` to run the PARSeq weights |
@@ -72,5 +73,5 @@ None of their code or weights is copied into this repository.
 
 The jersey weights' non-commercial licence applies to any use of this analysis beyond
 research and teaching. SoccerNet and SoccerTrack datasets keep their own access terms.
-Their labels are used to measure accuracy; they are never an input when footage is analysed.
+Their labels are used to train the detector and to measure accuracy; they are never an input when footage is analysed.
 (The shot classifier they once trained was retired on 8 October 2026.)
