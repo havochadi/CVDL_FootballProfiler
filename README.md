@@ -33,7 +33,7 @@ them; detection is the only slow GPU stage and every later stage can be re-run o
 | --- | --- | --- | --- |
 | 1. Detect and track | Players, goalkeepers, referees and the ball in every sampled frame; tracklets within each camera shot; camera cuts | `match_analysis.py`, `football_models.py`, `config/botsort_match.yaml` | Hadi (Group A) |
 | 2. Map to the pitch | Pitch keypoints, camera calibration, positions in metres, teams from kit colours, ball path | `fieldcal.py`, `kits.py`, `match_post.py` | Fazil (Group B) |
-| 3. Join and name | Joins tracklets into player segments within a camera shot, then links segments across cuts by shirt number and appearance and to the match-day line-up | `match_events.stitch`, `match_identity.py`, `identity_model.py`, `jersey.py`, `match_context.py` | Hadi (joining), Aamir (identity) |
+| 3. Join and name | Joins tracklets into player segments within a camera shot, then links segments across cuts by shirt number and appearance and to the match-day line-up | `match_events.stitch`, `match_identity.py`, `identity_model.py`, `jersey.py`, `match_context.py` | Hadi (joining), Aamir (Group C, identity) |
 | 4. Find actions | Passes, carries, shots, tackles and the rest, credited to a player: hand-written rules over positions plus the action-spotting model | `match_events.py`, `action_spotting.py`, `spotter_data.py` | Hasif (Group D) |
 | 5. Statistics | Per-player and per-team statistics, off-ball movement, position-group percentile profiles | `match_stats.py`, `match_movement.py`, `match_profiles.py` | Danish |
 

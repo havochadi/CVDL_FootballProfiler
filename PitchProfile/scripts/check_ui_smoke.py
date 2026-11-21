@@ -93,7 +93,7 @@ def run_checks(page, report, artifacts):
         page.wait_for_function('(pid) => reviewDesk.ready && (!pid || state.pid === pid) && !document.querySelector("#label-workbench").inert', arg=pid)
 
     page.goto('/', wait_until='domcontentloaded')
-    expect(page.locator('nav button[data-tab]')).to_have_text(['Review players', 'Matches'])
+    expect(page.locator('nav button[data-tab]')).to_have_text(['Review players', 'Matches', 'Model performance'])
     expect(page.locator('nav button[aria-current="page"]')).to_have_text('Review players')
     page.locator('.tools-menu summary').click()
     expect(page.locator('.tools-menu button')).to_have_text(['Movement & tactics', 'Source profile & corrections'])
