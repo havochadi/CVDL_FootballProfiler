@@ -57,6 +57,14 @@ def test_read_ahead_keeps_every_item_in_order():
     assert list(AS.read_ahead(iter(range(10)), size=0)) == list(range(10))           # 0: read in turn
 
 
+def test_short_video_has_one_score_per_real_frame(fake_model):
+    frames = [(i, np.full((4, 4, 3), i, np.uint8)) for i in range(3)]
+    scores = AS.frame_scores(None, frames=frames)
+    assert scores.shape == (3, 1 + 2 * len(AS.CLASSES))
+    assert np.isfinite(scores).all()
+    assert fake_model.clips == 1
+
+
 def test_read_ahead_raises_a_reading_error_after_the_items_before_it():
     def broken():
         yield from range(5)

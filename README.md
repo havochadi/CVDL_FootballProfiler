@@ -7,8 +7,7 @@ percentile profile against players in the same position. Everything runs locally
 
 ```
 PitchProfile/       the app: server, video pipeline, models' code, scripts, tests, documents
-PitchProfileDeck/   the project slides
-PitchProfileDemo/   a self-contained demo website that walks through the product on one match (upload, analysis, match report)
+PitchProfileDeck/   sources for the presentation's introduction (the team deck is a PowerPoint, branch team-deck)
 ```
 
 ## Run it
@@ -36,6 +35,11 @@ them; detection is the only slow GPU stage and every later stage can be re-run o
 | 3. Join and name | Joins tracklets into player segments within a camera shot, then links segments across cuts by shirt number and appearance and to the match-day line-up | `match_events.stitch`, `match_identity.py`, `identity_model.py`, `jersey.py`, `match_context.py` | Hadi (joining), Aamir (Group C, identity) |
 | 4. Find actions | Passes, carries, shots, tackles and the rest, credited to a player: hand-written rules over positions plus the action-spotting model | `match_events.py`, `action_spotting.py`, `spotter_data.py` | Hasif (Group D) |
 | 5. Statistics | Per-player and per-team statistics, off-ball movement, position-group percentile profiles | `match_stats.py`, `match_movement.py`, `match_profiles.py` | Danish |
+
+The match studio at `/` accepts video uploads of any duration and opens pre-run fixtures.
+Replay footage, select players on the tactical map and inspect their actions against the video clock.
+Each ownership group has a model view. Performance figures are scoped to the selected recording.
+The player review and correction desk is at `/review`.
 
 The app around them (server, API, importers, storage, taxonomy, the scouting-room UI) is shared:
 `football_profiler/app.py`, `match_api.py`, `storage.py`, `static/`. Two pages show the models at

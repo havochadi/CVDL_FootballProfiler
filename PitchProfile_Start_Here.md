@@ -43,11 +43,11 @@ From the `PitchProfile` folder, with Python 3.12 or 3.13:
 .\start.ps1
 ```
 
-Open **http://127.0.0.1:8000** and stop the server with Ctrl+C. Analyse matches
-with `.\.venv\Scripts\python.exe scripts\analyse_matches.py` (about 30 minutes
-per half on the RTX 3090), or from **Matches** in the app. Open a ready half with
-**Review players**. Watch footage, check the stats and maps, and name or correct
-players. **More tools** holds movement and tactics and the source profile.
+Open **http://127.0.0.1:8000**. Choose a saved match or upload footage of any duration.
+In **Match centre**, play the video and select a player on the tactical map to follow
+their actions. The five model segments and **Performance** use the same recording.
+Open **Player review desk** for identity corrections, event review and library analysis.
+Stop the server with Ctrl+C.
 
 Keep a backup of `D:\CVDL Football Data\PitchProfile\data`, especially
 `annotations.sqlite`, which holds your corrections.

@@ -132,7 +132,8 @@ def copy_player_records(source, target, mapping):
 
 
 def datasets():
-    return [read_json(p) for p in sorted((DATA/"datasets").glob("*/manifest.json"))]
+    return [read_json(p) for p in sorted((DATA/"datasets").glob("*/manifest.json"))
+            if not (p.parent / '.uploading').exists()]
 
 
 def video_path(directory, manifest):

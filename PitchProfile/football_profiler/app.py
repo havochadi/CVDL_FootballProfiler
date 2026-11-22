@@ -17,10 +17,20 @@ from . import features as F
 from . import taxonomy as T
 from .match_api import router as match_router
 from .event_live import router as event_live_router
+from .studio import router as studio_router
+from .studio_corpus import router as studio_corpus_router
+from .studio_research import router as studio_research_router
+from .studio_insights import router as studio_insights_router
+from .team_edit import router as team_edit_router
 
 app=FastAPI(title="PitchProfile",version="0.1.0")
 app.include_router(match_router)
 app.include_router(event_live_router)
+app.include_router(studio_router)
+app.include_router(studio_corpus_router)
+app.include_router(studio_research_router)
+app.include_router(studio_insights_router)
+app.include_router(team_edit_router)
 jobs={};jobs_lock=threading.Lock();pool=ThreadPoolExecutor(max_workers=1)
 STATIC=S.ROOT/"static"
 
@@ -35,7 +45,7 @@ async def local_origin(request:Request,call_next):
         origin=request.headers.get("origin")
         if origin and origin.rstrip("/")!=str(request.base_url).rstrip("/"):
             return JSONResponse({"detail":"Use the application's own page for changes"},status_code=403)
-        if int(request.headers.get("content-length","0"))>512*1024*1024:
+        if request.url.path != '/api/studio/uploads' and int(request.headers.get("content-length","0"))>512*1024*1024:
             return JSONResponse({"detail":"Upload limit is 512 MB"},status_code=413)
     return await call_next(request)
 
@@ -238,6 +248,9 @@ async def import_tracks(tracks:UploadFile=File(...),manifest:UploadFile=File(...
     return import_canonical(identifier,pd.read_csv(io.BytesIO(tb),dtype={"player_id":str}),json.loads(mb))
 
 @app.get("/")
-def index():return FileResponse(STATIC/"index.html")
+def index():return FileResponse(STATIC/"studio.html")
+
+@app.get("/review")
+def review():return FileResponse(STATIC/"index.html")
 
 app.mount("/static",StaticFiles(directory=STATIC),name="static")

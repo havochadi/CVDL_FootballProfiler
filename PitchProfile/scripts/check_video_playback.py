@@ -22,7 +22,7 @@ def main():
         browser = pw.chromium.launch(channel=args.browser, headless=True)
         page = browser.new_page(viewport={'width': 1366, 'height': 768})
         page.on('pageerror', lambda e: errors.append(str(e)))
-        page.goto(args.url, wait_until='domcontentloaded')
+        page.goto(args.url.rstrip('/') + '/review', wait_until='domcontentloaded')
         page.wait_for_function('typeof reviewDesk!=="undefined" && reviewDesk.ready', timeout=45000)
         page.locator('#mp-watch').click()
         page.wait_for_function('''() => {

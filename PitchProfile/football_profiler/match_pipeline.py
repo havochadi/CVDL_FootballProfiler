@@ -20,6 +20,7 @@ from . import match_post as MP
 from . import match_stats as MS
 from . import storage as S
 from . import taxonomy as T
+from . import team_edit as TE
 
 ANALYSIS_VERSION = 'full-match-1'
 
@@ -301,10 +302,12 @@ def stages(identifier, progress=lambda *a: None, keepers=None):
     progress(.2, 'Grouping kits into teams and inferring attack directions')
     t = MP.tracklets(people, kits)
     t, team_info = MP.assign_teams(t)
+    t = TE.apply(d, t, meta)                 # a reviewer's manual team choices (team_edit.py)
     directions = MP.attack_directions(t)
     if keepers:
         t = override_keepers(t, *keepers)
     t = MP.assign_keepers(t, directions)
+    t = TE.apply(d, t, meta)                 # again, so a reviewer's choice for a goalkeeper also holds
     people = people.merge(t[['team', 'role']], left_on='tracklet', right_index=True, how='left')
     progress(.35, 'Reconstructing the ball path')
     ball = MP.ball_path(raw_ball, frames, hz)
@@ -337,6 +340,8 @@ def lineup_numbers(manifest):
     reviewer connected the match and confirmed which kit group is which team in the app;
     {} otherwise. A half without its own confirmation uses its whole match's (kit groups mapped)."""
     from . import match_context as MC
+    if not manifest.get('id'):
+        return {}
 
     def from_binding(m):
         info = MC.state_for(m)
@@ -390,6 +395,17 @@ def half_state(identifier, progress=lambda *a: None, confirmed=None):
         save_appearance(d, people, numbers, embeddings)
         identity, identities, signatures = MI.resolve(people, directions, confirmed=confirmed, numbers=numbers,
                                                       embeddings=embeddings)
+    if meta.get('source') == 'Uploaded video' and not identity and not people.empty:
+        # A clip can end before the whole-half resolver has a persistent identity.
+        # Keep each observed segment separate, with an explicit local track name.
+        segments = people.loc[people.role.isin(['player', 'goalkeeper']), 'segment'].dropna().unique()
+        identity = {segment: 'track-' + str(segment) for segment in segments}
+        rows = [{'identity': track, 'label': 'Track ' + str(segment), 'named': False}
+                for segment, track in identity.items()]
+        identities = pd.DataFrame(rows, columns=['identity', 'label', 'named'])
+        identity, identities = MI.apply_confirmed(identity, identities, confirmed, signatures)
+        identities = identities[identities.identity.isin(identity.values())]
+        people = people.assign(team=people.team.fillna('Unassigned'))
     return {'directory': d, 'meta': meta, 'hz': hz, 'frames': frames, 'people': people, 'ball': ball, 'events': events,
             'spells': spells, 'directions': directions, 'team_info': team_info, 'identity': identity,
             'identities': identities, 'numbers': numbers, 'signatures': signatures, 'evidence': evidence,
@@ -607,7 +623,8 @@ def write_dataset(identifier, meta, frames, people, ball, events, identity, iden
         'created': S.now(), 'processing': meta.get('detection'),
     }
     # Tracks are stored relative to the analysed interval start.
-    manifest['duration_seconds'] = float(frames.time_s.max() - frames.time_s.min() + 1 / hz)
+    if meta.get('source') == 'Uploaded video':
+        manifest['duration_seconds'] = meta['detection']['stop_frame'] / meta['detection']['source_fps']
     S.write_json(d / 'manifest.json', manifest)
     b = ball.copy()
     b.to_csv(d / 'ball.csv.gz', index=False, compression='gzip')

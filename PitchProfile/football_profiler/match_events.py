@@ -269,6 +269,10 @@ def _ball_after(pos, view, sample, until):
     return q.sort_values('sample')
 
 
+EVENT_COLUMNS = ['type', 'segment', 'team', 'view_shot', 'time_s', 'x', 'y', 'attack_sign', 'duration_s', 'receiver', 'outcome',
+                 'end_x', 'end_y', 'length_m', 'forward_m', 'flight_s', 'progressive', 'long', 'cross', 'opponent']
+
+
 def events(people, ball, directions, sample_hz, tackle_rule=TACKLE_RULE):
     """Possession spells and derived events for one analysed half.
 
@@ -353,7 +357,7 @@ def events(people, ball, directions, sample_hz, tackle_rule=TACKLE_RULE):
                    'time_s': float(nxt.start_s), 'x': float(nxt.x0), 'y': float(nxt.y0), 'opponent': s.segment,
                    'attack_sign': attack_sign(nxt.team, directions)})
     ev += _pressures(sp, positions, directions)
-    frame = pd.DataFrame(ev)
+    frame = pd.DataFrame(ev, columns=None if ev else EVENT_COLUMNS)    # a clip with no spells still has the columns later stages read
     if not frame.empty:
         frame = frame.sort_values(['time_s', 'type']).reset_index(drop=True)
     return frame, sp, pos, people, segments

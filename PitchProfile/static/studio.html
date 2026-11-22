@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101216" />
+    <title>PitchProfile • Match centre</title>
+    <link rel="icon" href="/static/studio-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/studio.css" />
+    <link rel="stylesheet" href="/static/studio-lab.css" />
+    <link rel="stylesheet" href="/static/studio-insights.css" />
+    <script type="module" src="/static/studio.js"></script>
+  </head>
+  <body>
+    <aside class="rail" id="rail">
+      <a class="brand" href="/"
+        ><img src="/static/studio-mark.svg" alt="" /><strong>Pitch<span>Profile</span></strong></a
+      >
+      <div class="rail-content">
+        <div class="nav-label">Workspace</div>
+        <nav id="workspace-nav" aria-label="Workspace"></nav>
+        <div class="nav-label model-nav-label">Model segments</div>
+        <nav id="model-nav" aria-label="Model segments"></nav>
+      </div>
+      <a class="review-link" href="/review"><i data-icon="review"></i>Player review desk</a>
+    </aside>
+    <div class="shell">
+      <header class="topbar">
+        <button
+          id="menu"
+          class="icon-button"
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+          aria-controls="rail"
+        >
+          <i data-icon="menu"></i>
+        </button>
+        <div class="crumb">
+          <i data-icon="layout"></i><span>Workspace</span><b>/</b
+          ><strong id="crumb">Match centre</strong>
+        </div>
+        <div class="header-actions">
+          <span id="engine" class="engine"><i></i>Connecting</span
+          ><button class="upload-btn" id="upload"><i data-icon="upload"></i>Upload video</button>
+        </div>
+      </header>
+      <main>
+        <div id="notice" role="status" hidden></div>
+        <div id="job" class="job" role="status" hidden>
+          <i data-icon="activity"></i><span id="job-text"></span
+          ><progress id="job-progress" max="1"></progress>
+        </div>
+        <section id="library" hidden>
+          <div class="section-intro">
+            <div>
+              <p class="kicker">Video sources</p>
+              <h1>Match library</h1>
+              <p>Open a saved analysis or process your own footage.</p>
+            </div>
+            <a class="secondary library-results" href="#performance"
+              ><i data-icon="performance"></i>Explore model results</a
+            >
+          </div>
+          <div id="source-options"></div>
+          <h2 class="library-heading">Saved analyses <span id="library-count"></span></h2>
+          <div class="library-tools">
+            <div id="library-filters" class="pills" aria-label="Filter matches"></div>
+            <label class="search"
+              ><i data-icon="search"></i
+              ><input type="search" id="search" placeholder="Find a match" aria-label="Find a match"
+            /></label>
+          </div>
+          <div id="library-grid"></div>
+        </section>
+        <div id="workspace" hidden>
+          <div class="fixture-heading">
+            <div>
+              <p class="kicker">
+                <span class="accent-line"></span><span id="competition">Match replay</span>
+              </p>
+              <h1 id="fixture-title"></h1>
+              <div class="meta" id="fixture-meta"></div>
+            </div>
+            <div class="heading-actions">
+              <button class="secondary" id="edit-teams"><i data-icon="identity"></i>Assign teams</button>
+              <button class="secondary" id="change-match"><i data-icon="switch"></i>Change match</button>
+            </div>
+          </div>
+          <section id="stage-banner" hidden></section>
+          <section id="model-research" hidden></section>
+          <section id="model-dashboard" hidden></section>
+          <div id="replay-workspace">
+            <section
+              id="model-overview"
+              hidden
+              aria-label="All model segments at the replay time"
+            ></section>
+            <div class="replay-grid">
+              <section class="panel replay-panel">
+                <div class="panel-head">
+                  <h2><i data-icon="video"></i>Match replay</h2>
+                  <button id="overlay" class="layer-toggle" aria-pressed="true">
+                    <i data-icon="layers"></i>Model overlay<span class="toggle-track"></span>
+                  </button>
+                </div>
+                <div id="player-shell">
+                  <div id="screen">
+                    <video
+                      id="video"
+                      playsinline
+                      muted
+                      preload="metadata"
+                      aria-label="Match footage"
+                    ></video>
+                    <canvas id="boxes" aria-hidden="true"></canvas>
+                    <div class="broadcast"><span class="record-light"></span>REPLAY</div>
+                    <div id="stage-hud"></div>
+                    <div id="video-error" hidden></div>
+                  </div>
+                  <div class="transport">
+                    <input
+                      type="range"
+                      id="scrub"
+                      min="0"
+                      max="1"
+                      step="0.04"
+                      value="0"
+                      aria-label="Replay position"
+                    />
+                    <div class="control-row">
+                      <button id="play" class="icon-button" aria-label="Play replay"></button
+                      ><button id="rewind" class="icon-button" aria-label="Back five seconds">
+                        <i data-icon="rewind"></i>
+                      </button>
+                      <span class="clock"
+                        ><b id="clock">00:00</b> <span>/</span> <span id="duration">00:00</span></span
+                      >
+                      <span class="spacer"></span
+                      ><button id="speed" class="text-button" title="Change playback speed">1×</button>
+                      <button id="sound" class="icon-button" aria-label="Unmute"></button
+                      ><button id="fullscreen" class="icon-button" aria-label="Toggle fullscreen">
+                        <i data-icon="expand"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section id="model-instrument" hidden>
+                <div id="instrument-player"></div>
+                <div id="identity-crops" hidden></div>
+                <div id="instrument-plot"></div>
+              </section>
+              <section class="panel map-panel" id="map-panel">
+                <div class="panel-head">
+                  <h2><i data-icon="pitch"></i>Tactical map</h2>
+                  <span class="mono field-size">105 × 68 M</span>
+                </div>
+                <div class="map-body">
+                  <div class="map-top">
+                    <span><i class="sync-dot"></i>Bird’s-eye view</span><span id="map-count"></span>
+                  </div>
+                  <div class="map-controls" aria-label="Tactical map layers">
+                    <button
+                      data-map-layer="shape"
+                      aria-pressed="true"
+                      title="Outline the visible players of each team"
+                    >
+                      Team shape
+                    </button>
+                    <button
+                      data-map-layer="thirds"
+                      aria-pressed="false"
+                      title="Show thirds of the pitch"
+                    >
+                      Thirds
+                    </button>
+                    <button
+                      data-map-layer="paths"
+                      aria-pressed="true"
+                      title="Show recent trajectories and the recorded pass route"
+                    >
+                      Paths
+                    </button>
+                    <button id="map-play" hidden></button>
+                    <button id="map-enlarge" aria-label="Enlarge tactical map" aria-pressed="false">
+                      <i data-icon="expand"></i>
+                    </button>
+                  </div>
+                  <div class="pitch-wrap">
+                    <svg
+                      id="pitch"
+                      viewBox="-5 -5 115 78"
+                      role="group"
+                      aria-label="Interactive tactical pitch"
+                    >
+                      <defs>
+                        <pattern id="mow" width="21" height="68" patternUnits="userSpaceOnUse">
+                          <rect width="10.5" height="68" fill="#ffffff" opacity=".032" />
+                        </pattern>
+                      </defs>
+                      <rect width="105" height="68" fill="#183a33" />
+                      <rect width="105" height="68" fill="url(#mow)" />
+                      <g fill="none" stroke="#8bb4a1" stroke-width=".33">
+                        <path
+                          d="M0 0h105v68H0z M52.5 0v68 M0 13.84h16.5v40.32H0 M105 13.84H88.5v40.32H105 M0 24.84h5.5v18.32H0 M105 24.84h-5.5v18.32h5.5 M0 30.34h-1.8v7.32H0 M105 30.34h1.8v7.32H105 M16.5 26.7a9.15 9.15 0 0 1 0 14.6 M88.5 26.7a9.15 9.15 0 0 0 0 14.6"
+                        />
+                        <circle cx="52.5" cy="34" r="9.15" />
+                      </g>
+                      <g fill="#a2c1b5">
+                        <circle cx="52.5" cy="34" r=".55" />
+                        <circle cx="11" cy="34" r=".5" />
+                        <circle cx="94" cy="34" r=".5" />
+                      </g>
+                      <g
+                        id="map-thirds"
+                        aria-hidden="true"
+                        visibility="hidden"
+                        fill="#c5d9cd"
+                        font-family="monospace"
+                        font-size="2.3"
+                        text-anchor="middle"
+                      >
+                        <path
+                          d="M35 0v68m35-68v68"
+                          stroke="#c5d9cd"
+                          opacity=".65"
+                          stroke-width=".33"
+                          stroke-dasharray="1.5 1.2"
+                        />
+                        <text x="17.5" y="4">LEFT THIRD</text>
+                        <text x="52.5" y="4">MIDDLE THIRD</text>
+                        <text x="87.5" y="4">RIGHT THIRD</text>
+                      </g>
+                      <g id="team-shapes" aria-hidden="true"></g>
+                      <g id="map-paths" aria-hidden="true"></g>
+                      <g id="dots"></g>
+                      <g id="ball-dot"></g></svg
+                    ><span id="map-empty" hidden></span>
+                  </div>
+                  <div id="board-teams" class="board-teams"></div>
+                  <div id="board-key" class="board-key"></div>
+                </div>
+                <div id="profile"></div>
+              </section>
+            </div>
+            <div id="stage-detail" hidden></div>
+            <div class="analysis-grid">
+              <section class="panel">
+                <div class="panel-head">
+                  <h2><i data-icon="stats"></i>Model estimates</h2>
+                  <select id="stat-scope" aria-label="Match statistics time range">
+                    <option value="full">Full recording</option>
+                    <option value="elapsed">To playhead</option>
+                  </select>
+                </div>
+                <div id="team-stats"></div>
+              </section>
+              <section class="panel">
+                <div class="panel-head">
+                  <h2><i data-icon="activity"></i>Event feed</h2>
+                  <select id="feed-filter" aria-label="Event feed filter">
+                    <option value="all">All players</option>
+                    <option value="player">Selected player</option>
+                  </select>
+                </div>
+                <div id="feed"></div>
+              </section>
+            </div>
+          </div>
+          <section id="performance" hidden></section>
+        </div>
+      </main>
+    </div>
+    <dialog id="map-dialog" aria-label="Expanded tactical map"></dialog>
+    <dialog id="performance-dialog" aria-labelledby="diagnostic-title">
+      <div class="diagnostic-head">
+        <div>
+          <p class="kicker" id="diagnostic-fixture"></p>
+          <h2 id="diagnostic-title"></h2>
+        </div>
+        <form method="dialog">
+          <button class="icon-button" aria-label="Close segment performance">
+            <i data-icon="close"></i>
+          </button>
+        </form>
+      </div>
+      <div id="diagnostic-tabs" class="diagnostic-tabs" aria-label="Select a model segment"></div>
+      <div id="diagnostic-body"></div>
+    </dialog>
+    <dialog id="upload-dialog">
+      <form method="dialog">
+        <button class="icon-button close" aria-label="Close"><i data-icon="close"></i></button>
+      </form>
+      <p class="kicker">Video source</p>
+      <h2>Analyse a video</h2>
+      <p>Upload a clip, a half, or a full match. The analysis runs on your local engine.</p>
+      <label id="drop" tabindex="0" role="button"
+        ><i data-icon="upload"></i><strong id="file-name">Choose a video</strong
+        ><span id="file-detail">or drop your file here</span
+        ><input type="file" id="file" accept="video/*,.mkv,.avi,.m4v,.mts,.m2ts,.ts,.mov,.webm" hidden
+      /></label>
+      <p id="upload-error" role="alert" hidden></p>
+      <button id="submit-video" class="upload-btn" disabled>Start analysis</button>
+    </dialog>
+  </body>
+</html>

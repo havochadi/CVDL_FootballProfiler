@@ -82,14 +82,13 @@ def _import_devkit():
     sys.path.insert(0, str(devkit_dir()))
     try:
         import timm
-        create = timm.create_model
-        # The backbone's ImageNet weights are replaced by the checkpoint; do not download them.
-        timm.create_model = lambda *a, **kw: create(*a, **{**kw, 'pretrained': False})
-        try:
-            from model.model import TDEEDModel
-            from model.modules import process_double_head, process_predictionTeam
-        finally:
-            timm.create_model = create
+        from model import model as spotter_module
+        from model.model import TDEEDModel
+        from model.modules import process_double_head, process_predictionTeam
+        # The devkit constructs its backbone later, in Impl.__init__. All weights
+        # come from our checkpoint. Only change this private module's factory.
+        spotter_module.timm = types.SimpleNamespace(
+            create_model=lambda *a, **kw: timm.create_model(*a, **{**kw, 'pretrained': False}))
         loaded = {k: v for k, v in sys.modules.items() if k == 'model' or k.startswith('model.')}
     finally:
         sys.path.remove(str(devkit_dir()))
@@ -276,6 +275,14 @@ def frame_scores(video_path, progress=lambda *a: None, max_frames=None, frames=N
                 progress(min(.95, n / max(total, 1)), f'Action spotting {n}/{total} frames')
     finally:
         reader.close()
+    if not n:
+        return np.empty((0, 1 + 2 * len(CLASSES)), dtype=np.float32)
+    if n < CLIP_LEN:
+        # Match the devkit's zero padding at the end of an incomplete clip.
+        # Only real frame indices are retained below.
+        padding = np.zeros_like(buf[0])
+        buf.update({i: padding for i in range(n, CLIP_LEN)})
+        pending.append(0)
     last_start = next_start - CLIP_STEP
     if n >= CLIP_LEN and last_start + CLIP_LEN < n:
         pending.append(n - CLIP_LEN)

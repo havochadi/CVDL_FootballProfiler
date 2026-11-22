@@ -30,7 +30,7 @@ From this directory:
 .\start.ps1
 ```
 
-Open **http://127.0.0.1:8000**. Stop with Ctrl+C. The setup script installs into
+Open **http://127.0.0.1:8000** to enter the match library. Stop with Ctrl+C. The setup script installs into
 `.venv`; activation is unnecessary. Use `-Python 'C:\path\to\python.exe'` if
 `python` resolves to a different version. `-Dev` includes tests and browser
 checks. The CUDA wheel download is approximately 3.5 GB. Setup never installs
@@ -143,9 +143,37 @@ from them earlier are parked in `D:\CVDL Football Data\Archives\pff-wc2022`
 (see its README to restore or delete them). The importer
 (`scripts\import_pff.py`) remains in the code.
 
-The app analyses whole halves and whole matches only. The earlier short-clip
-upload, short-interval analysis and manual calibration were removed on 8 October
-2026, because the models are built and tested on full halves and matches.
+In **Match library**, select a pre-run match or half, or use **Upload video** for
+your own footage of any duration. The local job prepares a browser replay, runs
+the analysis and opens that video's results. Allow disk space for the upload,
+replay and model outputs. Short clips can have only local track identities.
+
+**Match centre** synchronises the replay, interactive tactical pitch, player
+profiles and event feed to one video clock. Select a pitch marker to see the
+player's statistics and jump between their actions. Switch the statistics from
+the full recording to **To playhead** to count events through the current frame.
+The map can display team outlines, pitch thirds, short movement trails and the
+latest mapped pass. Select a player to see their third and nearest mapped
+opponent, or expand the board to follow it during playback.
+**All models** shows the five groups together at the replay clock. Open a segment
+for its detector boxes, calibration evidence, shirt readings, action decisions
+or movement statistics. **Model overlay** toggles the video annotations.
+**Performance** has four views. **Overview** shows what the whole archive measured, what
+retraining the detector changed match by match (from `evidence/rerun_comparison.json`, made by
+`scripts/evaluation/compare_reruns.py --before <earlier datasets folder>`), the project's
+progress and every experiment. **All matches** compares every recording on one table, a
+choosable scatter plot, distributions, event mix and kit separation. **Single match** charts one
+recording model by model, and **Benchmarks** reads the saved training logs and labelled
+evaluations. The measurements come from each analysis's saved files and are cached in
+`studio_insights_cache.json`; a merged fixture counts once. Each model page opens on a
+**Dashboard** (benchmark results, this recording's charts and how it compares with the archive),
+with the annotated **Replay analysis** and its **Benchmark studies** one switch away.
+**Assign teams** (Match centre) lets you choose players and put them on Team A, Team B or mark them
+as referees or not players when the kit colours fail. The choices are stored per tracklet in the
+half's `team_overrides.json`, applied before attack directions, events and identities are
+derived, and the analysis stages re-run from the saved detections. They are ignored if the
+detections are produced again. **Player review desk** opens the detailed correction
+and export tools at `/review`.
 
 ## Verify and maintain
 

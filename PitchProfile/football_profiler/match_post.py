@@ -183,7 +183,7 @@ def assign_teams(t, seed=0):
     X = t.loc[outfield, ['kit_L', 'kit_a', 'kit_b']].to_numpy(float) * [.5, 1, 1]
     weight = np.sqrt(t.loc[outfield, 'observations'].to_numpy(float))
     if len(X) < 6:
-        return t, {'status': 'insufficient_colour_observations', 'centres': []}
+        return t, {'status': 'insufficient_colour_observations', 'centres': {}}
     rng = np.random.default_rng(seed)
     best = None
     for _ in range(12):

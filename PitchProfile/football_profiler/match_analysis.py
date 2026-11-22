@@ -180,8 +180,8 @@ def detection_pass(identifier, video_path, *, start_s=0.0, max_seconds=None, tar
     sample_hz = fps / step
     start_frame = int(round(max(0.0, start_s) * fps))
     stop_frame = info['frames'] if max_seconds is None else min(info['frames'], start_frame + int(max_seconds * fps))
-    if stop_frame - start_frame < step:
-        raise ValueError('The selected interval is shorter than one sampled frame')
+    if stop_frame <= start_frame:
+        raise ValueError('The selected interval contains no video frames')
     expected = (stop_frame - start_frame + step - 1) // step
     directory = S.dataset_dir(identifier, create=True)
     player_model = FM.player_detector()
