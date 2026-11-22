@@ -56,9 +56,15 @@ class CutDetector:
 def _tracker(sample_hz, overrides=None):
     from ultralytics.trackers.bot_sort import BOTSORT
     from ultralytics.utils import YAML, IterableSimpleNamespace
+    import inspect
     cfg = IterableSimpleNamespace(**{**YAML.load(S.ROOT / 'config' / TRACKER_CONFIG), **(overrides or {})})
-    # frame_rate scales the lost-track buffer: keep about one second of memory.
-    return BOTSORT(args=cfg, frame_rate=max(1, int(round(sample_hz))))
+    frame_rate = max(1, int(round(sample_hz)))
+    # Both releases keep about one second of lost-track memory. Ultralytics 8.3 scales track_buffer (frames at
+    # 30 fps) by frame_rate / 30; 8.4 takes track_buffer in frames and no frame rate.
+    if 'frame_rate' in inspect.signature(BOTSORT.__init__).parameters:
+        return BOTSORT(args=cfg, frame_rate=frame_rate)
+    cfg.track_buffer = int(frame_rate / 30.0 * cfg.track_buffer)
+    return BOTSORT(args=cfg)
 
 
 def _reader(path, start_frame, stop_frame, step, out, stop):

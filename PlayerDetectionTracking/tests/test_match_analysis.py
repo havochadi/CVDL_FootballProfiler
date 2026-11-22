@@ -1,5 +1,6 @@
-"""Group A's tests: the camera-cut detector and the detector the pipeline loads (no GPU or match data)."""
+"""Group A's tests: the camera-cut detector, the detector and the tracker the pipeline loads (no GPU or match data)."""
 import numpy as np
+import pytest
 
 from football_profiler.match_analysis import CutDetector
 
@@ -25,3 +26,14 @@ def test_the_retrained_football_detector_is_the_only_detector_the_pipeline_needs
     FM.player_weights().write_bytes(b'')
     assert FM.availability()['player_detector']            # no ball-only detector is asked for
     assert 'ball_detector' not in inspect.getsource(MA.detection_pass)
+
+
+def test_the_tracker_keeps_about_one_second_of_lost_tracks_in_both_ultralytics_releases():
+    pytest.importorskip('ultralytics')
+    from football_profiler.match_analysis import _tracker
+
+    def memory(tracker):                              # 8.3 calls it max_time_lost, 8.4 max_frames_lost
+        return getattr(tracker, 'max_time_lost', None) or tracker.max_frames_lost
+
+    assert memory(_tracker(12.5)) == 12              # 12.5 samples a second, rounded; track_buffer 30 at 30 fps
+    assert memory(_tracker(25)) == 25

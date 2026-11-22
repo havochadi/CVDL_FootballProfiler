@@ -63,7 +63,8 @@ None of their code or weights is copied into this repository.
 
 | Component | Source and revision | Licence | Use here |
 | --- | --- | --- | --- |
-| Football player/goalkeeper/referee/ball detector (YOLOv8x) | [roboflow/sports](https://github.com/roboflow/sports) `examples/soccer/setup.sh` weights | Repository MIT; YOLOv8 models are Ultralytics AGPL-3.0 | The starting weights of the detector this project trained further; that detector runs on every sampled frame |
+| YOLO26x (COCO weights, `yolo26x.pt`) | [Ultralytics](https://github.com/ultralytics/ultralytics), Ultralytics 8.4.214 (`requirements.txt`) | AGPL-3.0 | The starting weights of the football detector this project trained; that detector runs on every sampled frame |
+| Football player/goalkeeper/referee/ball detector (YOLOv8x) | [roboflow/sports](https://github.com/roboflow/sports) `examples/soccer/setup.sh` weights | Repository MIT; YOLOv8 models are Ultralytics AGPL-3.0 | The starting weights of the YOLOv8x this project trained and used until 22 November 2026 |
 | TrackEval | [JonathonLuiten/TrackEval](https://github.com/JonathonLuiten/TrackEval) commit `12c8791b303e0a0b50f753af204249e622d0281a` (`requirements-tracking-eval.txt`) | MIT | HOTA, CLEAR and Identity scores of the tracking tests |
 
 SoccerNet's datasets keep their own access terms. Their labels are used to train the detector and

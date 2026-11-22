@@ -14,12 +14,16 @@ from pathlib import Path
 
 from . import storage as S
 
-# The football detector: Roboflow's YOLOv8x (ball, goalkeeper, player, referee) trained further on
-# SoccerNet's hand-labelled tracking clips (scripts/training/train_football_detector.py). It finds the
-# ball as well; there is no second, ball-only detector (docs/EXPERIMENTS.md). The trained file is
-# attached to a release of the project's repository (scripts/fetch_football_models.py).
-PLAYER_WEIGHTS = 'detector_v3/yolov8x_football/weights/best.pt'
-# Roboflow's weights as downloaded (scripts/fetch_football_models.py): what PLAYER_WEIGHTS is trained from.
+# The football detector: YOLO26x (ball, goalkeeper, player, referee) trained from its COCO weights on
+# SoccerNet's hand-labelled tracking clips (scripts/training/train_football_detector.py). It needs
+# Ultralytics 8.4 or later. It finds the ball as well; there is no second, ball-only detector
+# (docs/EXPERIMENTS.md). The trained file is attached to a release of the project's repository
+# (scripts/fetch_football_models.py).
+PLAYER_WEIGHTS = 'detector_v3/yolo26x/weights/best.pt'
+# The YOLOv8x that the pipeline used until 22 November 2026 (Roboflow's football weights trained the same way).
+# The halves analysed before the switch hold its output.
+PREVIOUS_PLAYER_WEIGHTS = 'detector_v3/yolov8x_football/weights/best.pt'
+# Roboflow's weights as downloaded (scripts/fetch_football_models.py): what PREVIOUS_PLAYER_WEIGHTS is trained from.
 ROBOFLOW_PLAYER_WEIGHTS = 'football-player-detection.pt'
 NBJW_KEYPOINT_WEIGHTS = 'SV_kp'
 # Class ids of the football detector.

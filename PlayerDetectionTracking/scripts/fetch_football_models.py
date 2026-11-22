@@ -2,13 +2,13 @@
 
 Files go to the data-drive weights folder (football_profiler.football_models.weights_dir);
 nothing is written into the project. Already-present files with the right hash are kept.
-Roboflow's football detector is what the pipeline's detector is trained from. The other
-groups' models (pitch keypoints, shirt-number reader, action spotter) are downloaded by the
+Roboflow's football detector is downloaded because the YOLOv8x the pipeline used before (football_models.
+PREVIOUS_PLAYER_WEIGHTS) is trained from it. The other groups' models (pitch keypoints, shirt-number reader, action spotter) are downloaded by the
 main repository's copy of this script.
 
-The football detector was trained by this project (scripts/training/train_football_detector.py, from the
-downloaded football-player-detection.pt) and is kept as a file of the release DETECTOR_RELEASE
-of the project's repository. That repository is private, so the download needs a login: it is
+The football detector the pipeline loads is the YOLO26x this project trained
+(scripts/training/train_football_detector.py, from Ultralytics' COCO weights). It is kept as a file of the
+release DETECTOR_RELEASE of the project's repository. That repository is private, so the download needs a login: it is
 made with the GitHub CLI (gh) when that is installed and signed in. Without it, download the
 file from the release page in a browser, save it where the message says and run this again;
 the file is then checked like the others.
@@ -34,8 +34,8 @@ WEIGHTS = {
                                      '75b09c377fbf9d0791d23f6cfb689f5aed6eaa43a6818bd1fb884cf7507fffaf'),
 }
 # The football detector trained by this project: repository, release tag, file name, sha256.
-DETECTOR_RELEASE = ('havochadi/CVDL_FootballProfiler', 'detector-v3', 'best.pt',
-                    'fd92067941ccb22e4bb130b70b7ead546bd9f5a7a47d702e305576461fddd463')
+DETECTOR_RELEASE = ('havochadi/CVDL_FootballProfiler', 'detector-v4', 'best.pt',
+                    'e002a9124e0cf6265884d6a222747ccfaf4e0a98d99d78a4a94edad20b3a3cf0')
 
 
 def sha256(path):

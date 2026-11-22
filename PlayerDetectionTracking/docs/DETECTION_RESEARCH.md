@@ -8,6 +8,10 @@
 > (the ball-only detector and its fine-tune, the ball gate, the ball-path costs, the tracker
 > settings, `redetect_ball`, `retrack`) have been removed from the branch; their results are in
 > [EXPERIMENTS.md](EXPERIMENTS.md) and in the report files it lists.
+>
+> **Note, 22 November 2026.** The pipeline's detector is now the YOLO26x of section 7, no longer
+> the retrained YOLOv8x that section 7's "What the code does now" describes (EXPERIMENTS.md E17).
+> The figures in this report are the ones measured at the time and are kept as they were.
 
 ## 1. September and October: what was measured about detection and tracking
 
