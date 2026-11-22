@@ -1,0 +1,99 @@
+INFO:     Started server process [36920]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:61989 (Press CTRL+C to quit)
+INFO:     127.0.0.1:55401 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63036 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63036 - "GET /static/studio.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52914 - "GET /static/studio.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64690 - "GET /static/studio-mark.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64690 - "GET /static/studio-views.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63036 - "GET /static/studio-segments.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52914 - "GET /static/studio-replay.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54067 - "GET /static/studio-diagnostics.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52914 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54067 - "GET /api/datasets/sn-20160207-chelsea-manchester-united/frame?seconds=2080.32 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63036 - "GET /api/datasets/sn-20141105-ajax-barcelona/frame?seconds=35 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62806 - "GET /api/datasets/sn-20150221-chelsea-burnley/frame?seconds=61 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54421 - "GET /api/datasets/sn-20150310-real-madrid-schalke/frame?seconds=74 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64690 - "GET /api/datasets/sn-20141209-benfica-bayer-leverkusen/frame?seconds=48 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64690 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63036 - "GET /api/datasets/sn-20150517-sassuolo-ac-milan/frame?seconds=113 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54067 - "GET /api/datasets/sn-20150425-espanyol-barcelona/frame?seconds=87 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62806 - "GET /api/datasets/sn-20150516-inter-juventus/frame?seconds=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54421 - "GET /api/datasets/sn-20150829-barcelona-malaga/frame?seconds=126 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62806 - "GET /api/datasets/sn-20150926-liverpool-aston-villa/frame?seconds=165 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63036 - "GET /api/datasets/sn-20150915-real-madrid-shakhtar-donetsk/frame?seconds=139 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54421 - "GET /api/datasets/sn-20151107-paris-sg-toulouse/frame?seconds=178 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54067 - "GET /api/datasets/sn-20150923-ath-bilbao-real-madrid/frame?seconds=152 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64690 - "GET /api/datasets/sn-20151124-zenit-petersburg-valencia/frame?seconds=191 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63036 - "GET /api/datasets/sn-20160207-chelsea-manchester-united/frame?seconds=2080.24 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54421 - "GET /api/datasets/sn-20160123-west-ham-manchester-city/frame?seconds=204 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64690 - "GET /api/datasets/sn-20160213-real-madrid-ath-bilbao/frame?seconds=230 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54067 - "GET /api/datasets/sn-20160207-chelsea-manchester-united/frame?seconds=217 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63036 - "GET /api/datasets/sn-20160827-tottenham-liverpool/frame?seconds=243 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54421 - "GET /api/datasets/sn-20160913-barcelona-celtic/frame?seconds=256 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64690 - "GET /api/datasets/sn-20160924-napoli-chievo/frame?seconds=269 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63036 - "GET /api/datasets/sn-20170218-dortmund-wolfsburg/frame?seconds=295 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54067 - "GET /api/datasets/sn-20170115-napoli-pescara/frame?seconds=282 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54067 - "GET /media/sn-20160207-chelsea-manchester-united/sn-20160207-chelsea-manchester-united.mkv HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:63036 - "GET /media/sn-20160207-chelsea-manchester-united/sn-20160207-chelsea-manchester-united.mkv HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54421 - "GET /api/datasets/sn-20170226-villarreal-real-madrid/frame?seconds=308 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54421 - "GET /media/sn-20160207-chelsea-manchester-united/sn-20160207-chelsea-manchester-united.mkv HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:63036 - "GET /media/sn-20160207-chelsea-manchester-united/sn-20160207-chelsea-manchester-united.mkv HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:64690 - "GET /api/datasets/sn-20170521-malaga-real-madrid/frame?seconds=321 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64690 - "GET /media/sn-20160207-chelsea-manchester-united/sn-20160207-chelsea-manchester-united.mkv HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:52914 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=173 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62806 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=173&raw=true&spatial=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62806 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=173&raw=false&spatial=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62806 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=173&raw=true&spatial=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62806 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=173&raw=false&spatial=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62806 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/diagnostics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52914 - "GET /media/sn-20160207-chelsea-manchester-united/sn-20160207-chelsea-manchester-united.mkv HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:62806 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=178&raw=true&spatial=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64670 - "GET /review HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64670 - "GET /static/app.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61124 - "GET /static/labelling.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51955 - "GET /static/stadium.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52017 - "GET /static/app.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52405 - "GET /static/match.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57753 - "GET /static/analysis.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64670 - "GET /static/labelling.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61124 - "GET /static/match_context.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51955 - "GET /static/event_maps.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52017 - "GET /static/player_identity.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52405 - "GET /static/naming.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57753 - "GET /static/event_live.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61124 - "GET /static/model_performance.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64670 - "GET /static/identity_live.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61124 - "GET /static/model_performance.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64670 - "GET /static/event_live.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64670 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52017 - "GET /api/datasets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52017 - "GET /api/datasets/sn-20141105-ajax-barcelona HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52017 - "GET /api/datasets/sn-20141105-ajax-barcelona/players/A-10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52017 - "GET /api/datasets/sn-20141105-ajax-barcelona/players/A-10/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64670 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52017 - "GET /api/datasets/sn-20141105-ajax-barcelona/match HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57854 - "GET /api/match-assets/f76d053fd2d394d07b04e73f622cf3df HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61122 - "GET /api/match-assets/545419bb2f40a648c6467e8a10bd01a2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52017 - "GET /api/datasets/sn-20141105-ajax-barcelona/match/crops/A-10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51448 - "GET /api/datasets/sn-20141105-ajax-barcelona/match/boxes/A-10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51448 - "GET /api/match-assets/9d0248954ff0bb80a2cae2fee6f2cc39 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52017 - "GET /media/sn-20141105-ajax-barcelona/sn-20141105-ajax-barcelona.mkv HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:57854 - "GET /media/sn-20141105-ajax-barcelona/sn-20141105-ajax-barcelona.mkv HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:57854 - "GET /media/sn-20141105-ajax-barcelona/sn-20141105-ajax-barcelona.mkv HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:51448 - "GET /api/datasets/sn-20141105-ajax-barcelona/match/live-events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51448 - "GET /api/datasets/sn-20141105-ajax-barcelona/match/event-map?player=A-10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51448 - "GET /api/datasets/sn-20141105-ajax-barcelona/players/B-GK HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51448 - "GET /api/datasets/sn-20141105-ajax-barcelona/players/B-GK/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51448 - "GET /api/datasets/sn-20141105-ajax-barcelona/match/crops/B-GK HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61122 - "GET /api/datasets/sn-20141105-ajax-barcelona/match/boxes/B-GK HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61122 - "GET /api/matches/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61122 - "GET /api/datasets/sn-20141105-ajax-barcelona-h1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61122 - "GET /api/datasets/sn-20141105-ajax-barcelona-h1/players/A-10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61122 - "GET /api/datasets/sn-20141105-ajax-barcelona-h1/players/A-10/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61122 - "GET /api/datasets/sn-20141105-ajax-barcelona-h1/match HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61122 - "GET /api/datasets/sn-20141105-ajax-barcelona-h1/match/crops/A-10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50812 - "GET /api/datasets/sn-20141105-ajax-barcelona-h1/match/boxes/A-10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51380 - "GET /api/datasets/sn-20141105-ajax-barcelona-h1/match-events HTTP/1.1" 200 OK

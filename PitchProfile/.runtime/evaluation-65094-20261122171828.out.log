@@ -1,0 +1,275 @@
+INFO:     127.0.0.1:61117 - "GET /api/studio/research HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64416 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64416 - "GET /static/studio.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51921 - "GET /static/studio-lab.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52673 - "GET /static/studio.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50123 - "GET /static/studio-mark.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51921 - "GET /static/studio-views.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64416 - "GET /static/studio-diagnostics.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50123 - "GET /static/studio-replay.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52673 - "GET /static/studio-segments.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63414 - "GET /static/studio-lab.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63414 - "GET /static/studio-research.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63414 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63414 - "GET /api/studio/research HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63414 - "GET /api/studio/corpus HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50700 - "GET /api/datasets/sn-20150221-chelsea-burnley/frame?seconds=61 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57431 - "GET /api/datasets/sn-20160207-chelsea-manchester-united/frame?seconds=2080.32 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59120 - "GET /api/datasets/sn-20150310-real-madrid-schalke/frame?seconds=74 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54313 - "GET /api/datasets/sn-20141209-benfica-bayer-leverkusen/frame?seconds=48 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63703 - "GET /api/datasets/sn-20141105-ajax-barcelona/frame?seconds=35 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57431 - "GET /api/datasets/sn-20150516-inter-juventus/frame?seconds=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54313 - "GET /api/datasets/sn-20150517-sassuolo-ac-milan/frame?seconds=113 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63703 - "GET /api/datasets/sn-20150926-liverpool-aston-villa/frame?seconds=165 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50700 - "GET /api/datasets/sn-20150425-espanyol-barcelona/frame?seconds=87 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59120 - "GET /api/datasets/sn-20150923-ath-bilbao-real-madrid/frame?seconds=152 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57431 - "GET /api/datasets/sn-20150829-barcelona-malaga/frame?seconds=126 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57431 - "GET /api/studio/research HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63703 - "GET /api/datasets/sn-20151107-paris-sg-toulouse/frame?seconds=178 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54313 - "GET /api/datasets/sn-20150915-real-madrid-shakhtar-donetsk/frame?seconds=139 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50700 - "GET /api/datasets/sn-20151124-zenit-petersburg-valencia/frame?seconds=191 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59120 - "GET /api/datasets/sn-20160123-west-ham-manchester-city/frame?seconds=204 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63703 - "GET /api/datasets/sn-20160213-real-madrid-ath-bilbao/frame?seconds=230 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57431 - "GET /api/datasets/sn-20160207-chelsea-manchester-united/frame?seconds=217 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54313 - "GET /api/datasets/sn-20160827-tottenham-liverpool/frame?seconds=243 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50700 - "GET /api/datasets/sn-20160913-barcelona-celtic/frame?seconds=256 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59120 - "GET /api/datasets/sn-20160924-napoli-chievo/frame?seconds=269 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57431 - "GET /api/datasets/sn-20170218-dortmund-wolfsburg/frame?seconds=295 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63703 - "GET /api/datasets/sn-20170115-napoli-pescara/frame?seconds=282 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54313 - "GET /api/datasets/sn-20170226-villarreal-real-madrid/frame?seconds=308 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50700 - "GET /api/datasets/sn-20170521-malaga-real-madrid/frame?seconds=321 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63068 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=173 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63068 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63068 - "GET /static/studio-lab.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:50700 - "GET /static/studio.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:50700 - "GET /static/studio-lab.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:50700 - "GET /static/studio-research.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:50700 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50700 - "GET /api/studio/research HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52678 - "GET /api/studio/corpus HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50060 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50060 - "GET /static/studio.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52868 - "GET /static/studio-lab.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50060 - "GET /static/studio.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65246 - "GET /static/studio-mark.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65246 - "GET /static/studio-views.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50060 - "GET /static/studio-replay.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65246 - "GET /static/studio-segments.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50060 - "GET /static/studio-diagnostics.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52868 - "GET /static/studio-lab.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52868 - "GET /static/studio-research.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50060 - "GET /static/studio-mark.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52868 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52868 - "GET /api/studio/matches/sn-20141105-ajax-barcelona HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65246 - "GET /media/sn-20141105-ajax-barcelona/sn-20141105-ajax-barcelona.mkv HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:62904 - "GET /media/sn-20141105-ajax-barcelona/sn-20141105-ajax-barcelona.mkv HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:50060 - "GET /api/datasets/sn-20141105-ajax-barcelona/frame?seconds=19.76 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49759 - "GET /api/studio/matches/sn-20141105-ajax-barcelona HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49759 - "GET /api/studio/matches/sn-20141105-ajax-barcelona/frames?window=1&raw=true&spatial=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54571 - "GET /api/datasets/sn-20141105-ajax-barcelona/frame?seconds=19.76 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54571 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=173 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49759 - "GET /api/datasets/sn-20160207-chelsea-manchester-united/frame?seconds=2080.32 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55787 - "GET /api/datasets/sn-20150310-real-madrid-schalke/frame?seconds=74 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55409 - "GET /api/datasets/sn-20150221-chelsea-burnley/frame?seconds=61 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52011 - "GET /api/datasets/sn-20141209-benfica-bayer-leverkusen/frame?seconds=48 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52742 - "GET /api/datasets/sn-20141105-ajax-barcelona/frame?seconds=35 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55787 - "GET /api/datasets/sn-20150516-inter-juventus/frame?seconds=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49759 - "GET /api/datasets/sn-20150923-ath-bilbao-real-madrid/frame?seconds=152 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54571 - "GET /api/datasets/sn-20150425-espanyol-barcelona/frame?seconds=87 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52742 - "GET /api/datasets/sn-20150926-liverpool-aston-villa/frame?seconds=165 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55409 - "GET /api/datasets/sn-20150915-real-madrid-shakhtar-donetsk/frame?seconds=139 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52011 - "GET /api/datasets/sn-20150829-barcelona-malaga/frame?seconds=126 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55787 - "GET /api/datasets/sn-20151107-paris-sg-toulouse/frame?seconds=178 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49759 - "GET /api/datasets/sn-20150517-sassuolo-ac-milan/frame?seconds=113 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54571 - "GET /api/datasets/sn-20151124-zenit-petersburg-valencia/frame?seconds=191 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52742 - "GET /api/datasets/sn-20160123-west-ham-manchester-city/frame?seconds=204 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55409 - "GET /api/datasets/sn-20160207-chelsea-manchester-united/frame?seconds=217 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52011 - "GET /api/datasets/sn-20160213-real-madrid-ath-bilbao/frame?seconds=230 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55787 - "GET /api/datasets/sn-20160827-tottenham-liverpool/frame?seconds=243 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49759 - "GET /api/datasets/sn-20160913-barcelona-celtic/frame?seconds=256 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54571 - "GET /api/datasets/sn-20160924-napoli-chievo/frame?seconds=269 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55409 - "GET /api/datasets/sn-20170218-dortmund-wolfsburg/frame?seconds=295 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52742 - "GET /api/datasets/sn-20170115-napoli-pescara/frame?seconds=282 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52011 - "GET /api/datasets/sn-20170226-villarreal-real-madrid/frame?seconds=308 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55787 - "GET /api/datasets/sn-20170521-malaga-real-madrid/frame?seconds=321 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55787 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52742 - "GET /media/sn-20160207-chelsea-manchester-united/sn-20160207-chelsea-manchester-united.mkv HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:55409 - "GET /media/sn-20160207-chelsea-manchester-united/sn-20160207-chelsea-manchester-united.mkv HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:55787 - "GET /api/datasets/sn-20160207-chelsea-manchester-united/frame?seconds=2080.24 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54571 - "GET /media/sn-20160207-chelsea-manchester-united/sn-20160207-chelsea-manchester-united.mkv HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:55787 - "GET /media/sn-20160207-chelsea-manchester-united/sn-20160207-chelsea-manchester-united.mkv HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:52011 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=173&raw=true&spatial=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62216 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=173 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59289 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59289 - "GET /static/studio.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:58460 - "GET /static/studio-insights.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /static/studio-lab.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:60151 - "GET /static/studio.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60151 - "GET /static/studio-views.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58460 - "GET /static/studio-replay.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:52613 - "GET /static/studio-teams.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59289 - "GET /static/studio-segments.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:64636 - "GET /static/studio-diagnostics.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:59647 - "GET /static/studio-lab.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /static/studio-research.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:59647 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /static/studio-insights.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /static/studio-journey.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /static/studio-charts.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52613 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52613 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59647 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59647 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52613 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52613 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59647 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59647 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52613 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52613 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59647 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59647 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52613 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52613 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59647 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59647 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52613 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52613 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59647 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59647 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52613 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52613 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59647 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59647 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52613 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52613 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /static/studio.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /static/studio-lab.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63952 - "GET /static/studio.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49609 - "GET /static/studio-insights.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64967 - "GET /static/studio-mark.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64967 - "GET /static/studio-views.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /static/studio-lab.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /static/studio-diagnostics.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49609 - "GET /static/studio-replay.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55854 - "GET /static/studio-teams.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63952 - "GET /static/studio-segments.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55854 - "GET /static/studio-research.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59647 - "GET /static/studio-mark.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55854 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55854 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59647 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64088 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64088 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=173 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65089 - "GET /api/datasets/sn-20160207-chelsea-manchester-united/frame?seconds=2080.32 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53486 - "GET /api/datasets/sn-20150310-real-madrid-schalke/frame?seconds=74 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51573 - "GET /api/datasets/sn-20141105-ajax-barcelona/frame?seconds=35 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65089 - "GET /api/datasets/sn-20150926-liverpool-aston-villa/frame?seconds=165 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65210 - "GET /api/datasets/sn-20150221-chelsea-burnley/frame?seconds=61 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64182 - "GET /api/datasets/sn-20141209-benfica-bayer-leverkusen/frame?seconds=48 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53486 - "GET /api/datasets/sn-20150516-inter-juventus/frame?seconds=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64088 - "GET /api/datasets/sn-20150425-espanyol-barcelona/frame?seconds=87 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65089 - "GET /api/datasets/sn-20151107-paris-sg-toulouse/frame?seconds=178 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51573 - "GET /api/datasets/sn-20150915-real-madrid-shakhtar-donetsk/frame?seconds=139 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64182 - "GET /api/datasets/sn-20150517-sassuolo-ac-milan/frame?seconds=113 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65210 - "GET /api/datasets/sn-20150923-ath-bilbao-real-madrid/frame?seconds=152 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53486 - "GET /api/datasets/sn-20150829-barcelona-malaga/frame?seconds=126 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65089 - "GET /api/datasets/sn-20160123-west-ham-manchester-city/frame?seconds=204 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64088 - "GET /api/datasets/sn-20151124-zenit-petersburg-valencia/frame?seconds=191 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64182 - "GET /api/datasets/sn-20160213-real-madrid-ath-bilbao/frame?seconds=230 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51573 - "GET /api/datasets/sn-20160207-chelsea-manchester-united/frame?seconds=217 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65210 - "GET /api/datasets/sn-20160827-tottenham-liverpool/frame?seconds=243 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53486 - "GET /api/datasets/sn-20160913-barcelona-celtic/frame?seconds=256 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65089 - "GET /api/datasets/sn-20160924-napoli-chievo/frame?seconds=269 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64182 - "GET /api/datasets/sn-20170218-dortmund-wolfsburg/frame?seconds=295 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64088 - "GET /api/datasets/sn-20170115-napoli-pescara/frame?seconds=282 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51573 - "GET /api/datasets/sn-20170226-villarreal-real-madrid/frame?seconds=308 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65210 - "GET /api/datasets/sn-20170521-malaga-real-madrid/frame?seconds=321 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65210 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65210 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65210 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65210 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=173&raw=true&spatial=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51573 - "GET /api/datasets/sn-20160207-chelsea-manchester-united/frame?seconds=2080.24 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51573 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51573 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=173 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51573 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=173 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51573 - "GET /api/datasets/upload-4e3cf9e7b3a84db2859225b62fd7488b/frame?seconds=35 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51573 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56766 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=173 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56766 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56766 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56766 - "GET /api/studio/insights/recordings/sn-20160207-chelsea-manchester-united HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62680 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62680 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62680 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62680 - "GET /static/studio-insights.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:56766 - "GET /static/studio.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:56766 - "GET /static/studio-teams.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:56766 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56766 - "GET /static/studio-insights.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:56766 - "GET /static/studio-charts.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:62680 - "GET /static/studio-journey.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:62680 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62680 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56766 - "GET /api/studio/insights/recordings/sn-20160207-chelsea-manchester-united HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54718 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53566 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62680 - "GET /api/datasets/sn-20160207-chelsea-manchester-united/frame?seconds=2080.24 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62680 - "GET /api/studio/insights/recordings/sn-20160207-chelsea-manchester-united HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54718 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54718 - "GET /api/studio/insights/recordings/sn-20160207-chelsea-manchester-united HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62680 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53560 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53561 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53562 - "GET /review HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59395 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/frames?window=173&raw=true&spatial=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59395 - "GET /api/studio/insights/recordings/sn-20160207-chelsea-manchester-united HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55209 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55209 - "GET /api/studio/insights/recordings/sn-20160207-chelsea-manchester-united HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59395 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59395 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59395 - "GET /static/studio-insights.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:55209 - "GET /static/studio-lab.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:55209 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55209 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55209 - "GET /static/studio-insights.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:58987 - "GET /api/studio/insights/recordings/sn-20160207-chelsea-manchester-united HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62735 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51147 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59395 - "GET /api/datasets/sn-20160207-chelsea-manchester-united/frame?seconds=2080.24 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59395 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59395 - "GET /api/studio/matches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59395 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62735 - "GET /api/studio/insights/recordings/sn-20160207-chelsea-manchester-united HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58987 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63679 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59395 - "GET /api/datasets/sn-20160207-chelsea-manchester-united/frame?seconds=2080.24 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51174 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51175 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51176 - "GET /api/studio/insights/retraining HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51177 - "GET /api/studio/insights/corpus HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51178 - "GET /api/studio/matches/sn-20160207-chelsea-manchester-united/teams HTTP/1.1" 404 Not Found
