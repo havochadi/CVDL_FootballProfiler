@@ -1,6 +1,6 @@
-# Sources for slide 2 ("Why it matters")
+# Sources for the introduction slide ("Why this project")
 
-Each claim on the slide, the article behind it, and how far it can be trusted. Checked on 7 October 2026.
+Each claim on the slide, the article behind it, and how far it can be trusted. Checked on 7 October 2026; the Deloitte row was added on 22 November 2026.
 "Opened" means the page itself was read; "search extract" means only a search-result summary was available.
 
 ## Why football
@@ -8,6 +8,7 @@ Each claim on the slide, the article behind it, and how far it can be trusted. C
 | Claim | Source | Notes |
 | --- | --- | --- |
 | About 5 billion people engaged with the 2022 World Cup; close to 1.5 billion reached the final | [FIFA, "One month on: 5 billion engaged with the FIFA World Cup Qatar 2022"](https://ipt.fifa.com/tournaments/mens/worldcup/qatar2022/news/one-month-on-5-billion-engaged-with-the-fifa-world-cup-qatar-2022-tm) | Opened. Primary source. "Engaged" is FIFA's broad measure of following tournament content across platforms, not unique viewers. |
+| European football revenue passed €40 billion for the first time in 2024/25 | Deloitte, [European football revenues surpass €40bn for the first time](https://www.deloitte.com/uk/en/about/press-room/european-football-revenues-surpass-40bn-for-the-first-time.html) (press release, July 2026) | Search extract only: the page itself was not opened, and the 2024/25 season and the €40.2bn figure come from search summaries of the press coverage. Check the release before quoting more than "past €40 billion". |
 
 ## How statistics help clubs
 

@@ -72,4 +72,4 @@ Two figures of 26.2% appear in the project: right identity on 29 September (EXPE
 
 - `Documentation/PitchProfile_Model_Documentation.docx`, `Documentation/PitchProfile Match Analysis.pdf` (Word and PDF documents kept with the course submission)
 - `PitchProfile_Model_Ownership_and_Mastery_Guide.pdf` — the brief
-- Slides touching Group A (`PitchProfileDeck/slides/`): `d_detector` (Problem 1 · seeing), `d_tracker` (Problem 2 · following), `seeing`, `perf_see` (89.7% / 97.1%), `pretrained`, `models`, `models_detail`, `hard` (cuts every ~8s), `pipeline`, `appendix_retired` (fine-tuned ball detector). They still describe the two Roboflow detectors.
+- The team presentation (PowerPoint, on branch `team-deck`): slides 5 to 7 are Group A's and describe the retrained detector. The earlier HTML slide sources were removed from the tree; they are in commit `9eb908a`.
