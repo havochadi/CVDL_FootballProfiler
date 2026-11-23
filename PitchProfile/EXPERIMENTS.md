@@ -194,8 +194,8 @@ detector of E4 used Ultralytics' default augmentations as well, with the first 1
 
 | Weights on the data drive | What it is | Status |
 | --- | --- | --- |
-| `weights\detector_v3\yolov8x_football\weights\best.pt` | Roboflow's football detector trained for 12 more epochs on the detector training set | The pipeline's detector |
-| `weights\detector_v3\yolo26x\weights\best.pt` | YOLO26x (COCO weights) trained the same way | Measured, not adopted (E13) |
+| `weights\detector_v3\yolov8x_football\weights\best.pt` | Roboflow's football detector trained for 12 more epochs on the detector training set | The detector used until 22 November 2026 (E13) |
+| `weights\detector_v3\yolo26x\weights\best.pt` | YOLO26x (COCO weights) trained the same way | The pipeline's detector since 22 November 2026 (E13) |
 | `weights\ball_v2\sn_tracking\` | Roboflow's ball-only detector trained for 8 more epochs on the ball training set | Measured, not adopted (E4) |
 
 ### Test data prepared by this project
@@ -258,7 +258,7 @@ these entries trains or tests anything in Group A's part, and none is a labelled
 | E11 | Tracker settings: 15 single, 7 combined | HOTA up to 51.3, but identities on FOOTPASS did not follow | Not adopted |
 | E12 | Cut detector against SoccerNet labels | 97% of abrupt cuts and logo wipes, 89% of fades; 1.2% false | Kept as it is |
 | E13 | Football detector retrained: YOLOv8x and YOLO26x | HOTA 62.4 and 62.8 against 48.4; passes to the right player 40.3% and 37.7% against 35.4% | Retrained YOLOv8x adopted |
-| E14 | Ultralytics 8.4 against the pinned 8.3.199 | Same scores for the same detectors | No upgrade needed |
+| E14 | Ultralytics 8.4 against 8.3.199 | Same scores for the same detectors | Upgraded to 8.4.214 for YOLO26x |
 | E15 | Ball-only detector beside the retrained detector | Under one point at best, at twice the detector time | Ball-only detector dropped |
 | E16 | Tracking scored on whole FOOTPASS halves, before and after segment joining | HOTA 52.9 → 55.8 with the retrained detector, identity switches down 64%; segment joining adds 1 HOTA and 2 IDF1 | Measurement; segment joining kept |
 
@@ -534,8 +534,19 @@ What it showed:
 - YOLO26x is slightly ahead on detection, the ball and shots; the retrained YOLOv8x is ahead on
   naming (passes to the right player in five of six halves).
 
-The retrained YOLOv8x was adopted: it runs in the pinned environment as it is, and YOLO26x's lead
-does not show in the credited passes.
+The retrained YOLOv8x was adopted on 17 November: it ran in the pinned environment as it was, and YOLO26x's lead
+did not show in the credited passes. On 22 November the pipeline was switched to YOLO26x (next paragraph).
+
+**Switch to YOLO26x (22 November).** YOLO26x was ahead in 18 of the 24 detection, tracking, ball and
+end-to-end measurements above, mostly by under a point (HOTA 62.8 against 62.4; ball right 81.6% against
+78.1%; shots credited 22 against 18 of 67). The retrained YOLOv8x was ahead in the other 6, which are about
+naming (passes to the right player 40.3% against 37.7%, carries 41.2% against 37.7%, identity right for 59.0%
+of visible time against 57.6%, segment purity 97.2% against 96.6%). The two differ by less than single halves
+swing (up to 10 points), and the naming thresholds were set with the earlier detector's tracks, which may
+favour it. YOLO26x was taken as the newer and slightly stronger detector. It needs Ultralytics 8.4, so
+`requirements.txt` pins 8.4.214 and `match_analysis._tracker` accepts both releases. Nothing was run again for the
+switch: halves analysed so far hold the YOLOv8x's output until they are analysed again, and the whole-pipeline
+figures in E16 and the closing tables were measured before it.
 
 ### E14. The newer Ultralytics release (16 November)
 
@@ -550,8 +561,8 @@ changes nothing, the Roboflow detectors and the tracker were scored under both:
 | Ball right at 0.1 (precision) | 51.1% (63.8%) | 51.1% (63.8%) |
 
 Release 8.4 takes the tracker's memory for lost tracks in frames and no frame rate, so the
-tracker call would need a small change to run under it. The pipeline stays on the pinned
-release.
+tracker call needed a small change to run under it (`match_analysis._tracker` now accepts both). The pipeline
+moved to 8.4.214 with the switch to YOLO26x.
 
 ### E15. The ball-only detector beside the retrained detector (16 November)
 
@@ -629,7 +640,7 @@ which the identity stage (Group C) exists to repair, not a fault of the tracker.
 | Part | What runs | Where |
 | --- | --- | --- |
 | Sampling | Every second frame of 25 frames/s video: 12.5 samples per second | `match_analysis.detection_pass` |
-| Detector | Retrained YOLOv8x, four classes (ball, goalkeeper, player, referee), 1280 pixels, confidence floor 0.1, NMS IoU 0.5 | `football_models.PLAYER_WEIGHTS` = `weights\detector_v3\yolov8x_football\weights\best.pt` |
+| Detector | Retrained YOLO26x, four classes (ball, goalkeeper, player, referee), 1280 pixels, confidence floor 0.1, NMS IoU 0.5 | `football_models.PLAYER_WEIGHTS` = `weights\detector_v3\yolo26x\weights\best.pt` |
 | Ball | The detector's own ball class, up to four candidates per frame; no second detector | `detection_pass`; the path is chosen later by `match_post.select_ball` |
 | Tracker | BoT-SORT, sparse optical-flow camera compensation, re-identification off, match threshold 0.85, new tracks from 0.25, lost tracks kept about 1 s | `config/botsort_match.yaml`, `match_analysis._tracker` |
 | Camera cuts | Distance between HSV histograms of consecutive samples above 0.35; the tracker restarts at a cut | `match_analysis.CutDetector` |
@@ -639,14 +650,14 @@ Roboflow's two detectors are no longer part of the pipeline. Its football detect
 what the pipeline's detector is trained from (`football_models.ROBOFLOW_PLAYER_WEIGHTS`); its
 ball-only detector is not loaded or downloaded any more.
 
-To get the detector on another machine: the trained file (`best.pt`, 137 MB, too large for
-GitHub's file limit) is attached to the repository's release `detector-v3`.
+To get the detector on another machine: the trained file (`best.pt`, 118 MB, too large for
+GitHub's file limit) is attached to the repository's release `detector-v4` (the YOLOv8x it replaced is in `detector-v3`).
 `scripts/fetch_football_models.py` downloads it with the GitHub CLI and checks its SHA-256; it
 can also be downloaded from the release page and saved as
-`weights\detector_v3\yolov8x_football\weights\best.pt`. To train it again instead:
+`weights\detector_v3\yolo26x\weights\best.pt`. To train it again instead:
 `scripts/training/prepare_detector_training.py` builds the training images from the SoccerNet tracking
-clips and `scripts/training/train_football_detector.py` trains from the downloaded Roboflow weights
-(about 3 hours on an RTX 3090).
+clips and `scripts/training/train_football_detector.py` trains from YOLO26x's COCO weights (`--base roboflow --name
+yolov8x_football` reproduces the YOLOv8x); about 3 hours on an RTX 3090.
 
 ## 7. What has not been done, and what to keep in mind
 
@@ -689,14 +700,14 @@ script and stays in `scripts/`; the tracking and detector scripts import it from
 | Script | What it does | Report |
 | --- | --- | --- |
 | `prepare_detector_training.py` | Builds the detector training set from the SoccerNet tracking training clips (section 3) | the image and label folders |
-| `train_football_detector.py` | Trains the pipeline's detector from Roboflow's football detector | `weights\detector_v3\yolov8x_football\` |
+| `train_football_detector.py` | Trains the pipeline's detector (YOLO26x from its COCO weights; `--base roboflow` for the earlier YOLOv8x) | `weights\detector_v3\yolo26x\` |
 | `evaluate_ball_detection.py` | The detector's ball class on the 49 test clips | `ball_detection_<tag>.json` |
 | `evaluate_tracking_sn.py`, `evaluate_tracking.py` | Cut detector, detector and tracker on the 49 test clips, scored with TrackEval (HOTA, MOTA, IDF1) | `tracking_sn_<tag>.json` |
 | `evaluate_detector_footpass.py` | Players found and ball candidates on FOOTPASS footage | `detector_footpass_<tag>.json` |
 | `analyse_footpass.py`, `evaluate_identity_footpass.py` | The whole pipeline on the FOOTPASS validation halves, scored against true identities and actions | `identity_footpass_<tag>.json` |
 | `evaluate_tracking_footpass.py` | Tracklets and joined segments of the analysed FOOTPASS halves, scored per camera shot and over the whole half with TrackEval (E16) | `tracking_footpass_<tag>.json` |
 | `evaluate_cuts.py` | Stored cuts against SoccerNet's camera-change labels | `cut_detection.json` |
-| `fetch_football_models.py` | Downloads the published weights the pipeline starts from and the retrained detector (release `detector-v3`) | none |
+| `fetch_football_models.py` | Downloads the published weights the pipeline starts from and the retrained detector (release `detector-v4`) | none |
 
 After the removal the three test scripts were run once more on 17 November (reports tagged
 `pipeline`), and each gave the figures recorded in this document:
@@ -723,7 +734,7 @@ checked above.
 | E10 tracking against hand labels | `tracking_sn_current.json`, `tracking_sn_buffer60.json`, `tracking_sn_every_frame.json` | Yes, for the pipeline as it is now |
 | E11 tracker settings | the other `tracking_sn_*.json`, `identity_footpass_tracker_*.json` | No |
 | E12 cut detector | `cut_detection.json` | Yes |
-| E13 retrained detectors | `tracking_sn_det_yolov8x_football_pinned.json`, `tracking_sn_det_yolo26x.json`, `ball_detection_yolov8x_football_*.json`, `ball_detection_yolo26x_*.json`, `detector_footpass_*.json`, `identity_footpass_detector_yolov8x_football.json`, `identity_footpass_detector_yolo26x.json` | Yes for the adopted YOLOv8x; no for YOLO26x |
+| E13 retrained detectors | `tracking_sn_det_yolov8x_football_pinned.json`, `tracking_sn_det_yolo26x.json`, `ball_detection_yolov8x_football_*.json`, `ball_detection_yolo26x_*.json`, `detector_footpass_*.json`, `identity_footpass_detector_yolov8x_football.json`, `identity_footpass_detector_yolo26x.json` | Yes for YOLO26x (adopted 22 November); the YOLOv8x was used before |
 | E14 newer Ultralytics | `tracking_sn_current_ultralytics84.json`, `ball_detection_current_always_ultralytics84.json` | No |
 | E15 ball-only detector beside the retrained one | `identity_footpass_detector_*_own_ball.json`, `identity_footpass_detector_*_ball_model_from_03.json`, `_05`, `_07` | No |
 | E16 tracking on whole FOOTPASS halves | `tracking_footpass_roboflow.json`, `tracking_footpass_retrained.json` | Yes |
@@ -731,7 +742,7 @@ checked above.
 Notes for anyone running the tests:
 
 - The weights of both retrained detectors are in `weights\detector_v3\` (`yolov8x_football`,
-  `yolo26x`). YOLO26x loads only under Ultralytics 8.4 or later and is not used.
+  `yolo26x`). YOLO26x loads only under Ultralytics 8.4 or later and is the pipeline's detector since 22 November 2026.
 - Run one detector job on the GPU at a time. When several share it, Ultralytics logs "NMS time
   limit exceeded" and silently drops boxes, which makes a run useless; search the log for it.
 - Run the scripts from `PitchProfile/` with the project's own environment (`PitchProfile/README.md`);

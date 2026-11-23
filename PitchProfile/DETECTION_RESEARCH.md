@@ -655,11 +655,13 @@ about 16 minutes of GPU per half, as much again as the football detector (15.5 t
 minutes). It was therefore dropped.
 
 **What the code does now (17 November).** The retrained YOLOv8x
-(`weights\detector_v3\yolov8x_football\weights\best.pt`, `football_models.PLAYER_WEIGHTS`) is
+(`weights\detector_v3\yolov8x_football\weights\best.pt`, `football_models.PREVIOUS_PLAYER_WEIGHTS`) was
 the pipeline's only detector: the detection pass stores its people and its own ball candidates
 and runs no ball-only detector. Roboflow's football detector remains as what the detector is
-trained from (`football_models.ROBOFLOW_PLAYER_WEIGHTS`). YOLO26x was not taken: it needs
-Ultralytics 8.4 and its lead does not show in the credited passes. Halves analysed before this
+trained from (`football_models.ROBOFLOW_PLAYER_WEIGHTS`). **Update, 22 November:** the pipeline now runs the
+YOLO26x (`weights\detector_v3\yolo26x\weights\best.pt`, `football_models.PLAYER_WEIGHTS`, Ultralytics 8.4.214): it
+leads 18 of the 24 measurements above, by under a point in most, while the YOLOv8x credits more passes to the right
+player (EXPERIMENTS.md E13). Nothing was run again for the switch. Halves analysed before this
 hold the Roboflow detector's tracklets and both detectors' ball candidates until they are
 analysed again; the figures elsewhere in this document are for those, and the 22 working-set
 halves have not been run again.

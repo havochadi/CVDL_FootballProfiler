@@ -10,7 +10,7 @@ pandas==2.3.2
 scipy==1.16.1
 scikit-learn==1.7.1
 opencv-python==4.12.0.88
-ultralytics==8.3.199
+ultralytics==8.4.214
 # ByteTrack dependency: runtime automatic installation is deliberately disabled.
 lap==0.5.12
 # Includes a local FFmpeg executable on supported wheel platforms.

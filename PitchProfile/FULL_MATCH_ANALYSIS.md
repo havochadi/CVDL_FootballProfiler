@@ -157,7 +157,7 @@ stage can be re-run with `--postprocess-only`.
 | Stage | What happens | Method / model |
 | --- | --- | --- |
 | Sampling | 12.5 samples per second from 25 fps video | — |
-| Detection | Players, goalkeepers, referees, ball | Roboflow's football YOLOv8x trained further on SoccerNet tracking clips, at 1280 px; it finds the ball as well, with no second detector |
+| Detection | Players, goalkeepers, referees, ball | YOLO26x trained on SoccerNet tracking clips (the YOLOv8x before 22 November 2026), at 1280 px; it finds the ball as well, with no second detector |
 | Camera cuts | Shot changes reset tracking; no identity is carried across a cut | HSV-histogram change (Bhattacharyya distance > 0.35) |
 | Tracking | Tracklets within each camera shot | BoT-SORT with sparse optical-flow camera-motion compensation (`config/botsort_match.yaml`) |
 | Pitch calibration | Image-to-pitch homography on every second sample, then outlier rejection, interpolation inside shots and smoothing | No-Bells-Just-Whistles HRNet pitch keypoints (57 points), RANSAC fit, white-line support check |

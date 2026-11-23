@@ -55,7 +55,7 @@ const comparison = (a, b) =>
   Object.keys({ ...a, ...b }).map((k) => [k, percent(a?.[k]), percent(b?.[k])]);
 export function researchView(d, key = 'A') {
   if (key === 'overview') {
-    const log = d.detector_epochs.yolov8x_football || [],
+    const log = d.detector_epochs.yolo26x || [],
       sets = Object.values(d.spotter);
     const items = [
       [
@@ -86,7 +86,7 @@ export function researchView(d, key = 'A') {
       ) +
       reportCard(
         'Inside the detector training run',
-        'YOLOv8x football · box-regression loss logged on training and validation examples. Lower values mean a closer box fit.',
+        'YOLO26x football · box-regression loss logged on training and validation examples. Lower values mean a closer box fit.',
         curves(
           log.map((r) => r.slice(0, 3)),
           ['Training', 'Validation'],
@@ -127,11 +127,11 @@ export function researchView(d, key = 'A') {
   if (key === 'A') {
     const a = d.detector.original,
       b = d.detector.trained,
-      log = d.detector_epochs.yolov8x_football || [];
+      log = d.detector_epochs.yolo26x || [];
     charts = [
       reportCard(
         'Detector learning curve',
-        'YOLOv8x football fine-tuning · training and validation box regression loss per epoch.',
+        'YOLO26x football training · training and validation box regression loss per epoch.',
         curves(
           log.map((r) => r.slice(0, 3)),
           ['Training', 'Validation'],
@@ -354,10 +354,10 @@ export function researchView(d, key = 'A') {
     A: [...Object.values(d.detector), ...Object.values(d.tracking)]
       .map((r) => r.source)
       .concat(
-        d.detector_epochs.yolov8x_football?.length ? ['detector_v3/yolov8x_football/results.csv'] : [],
+        d.detector_epochs.yolo26x?.length ? ['detector_v3/yolo26x/results.csv'] : [],
       ),
     B: [
-      d.ball.frames && 'ball_detection_yolov8x_football_ball_alone.json',
+      d.ball.frames && 'ball_detection_yolo26x_ball_alone.json',
       d.path_search.frames && 'ball_path_search.json',
     ],
     C: [

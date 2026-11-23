@@ -1,10 +1,12 @@
 """Train the football detector (ball, goalkeeper, player, referee) on SoccerNet tracking clips.
 
-Trains every layer on the frames written by scripts/training/prepare_detector_training.py, starting from
-Roboflow's football detector as downloaded (YOLOv8x, scripts/fetch_football_models.py).
+Trains every layer on the frames written by scripts/training/prepare_detector_training.py. The pipeline's
+detector is a YOLO26x started from its COCO weights (--base yolo26x.pt, Ultralytics 8.4). The YOLOv8x it
+replaced started from Roboflow's football detector as downloaded (--base roboflow --name yolov8x_football,
+scripts/fetch_football_models.py).
 
 Weights and training curves go to <weights>/detector_v3/<name>/ on the data drive; the pipeline
-loads <weights>/detector_v3/yolov8x_football/weights/best.pt (football_models.PLAYER_WEIGHTS).
+loads <weights>/detector_v3/yolo26x/weights/best.pt (football_models.PLAYER_WEIGHTS).
 Measure the result with scripts/evaluation/evaluate_ball_detection.py, scripts/evaluation/evaluate_tracking_sn.py and
 scripts/evaluation/evaluate_detector_footpass.py.
 
@@ -24,7 +26,9 @@ from football_profiler import soccernet as SN  # noqa: E402
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--name', default='yolov8x_football')
+    p.add_argument('--name', default='yolo26x')
+    p.add_argument('--base', default='yolo26x.pt',
+                   help="weights to start from: a file under <weights>/detector_v3/, or 'roboflow' for the downloaded football detector")
     p.add_argument('--epochs', type=int, default=12)
     p.add_argument('--imgsz', type=int, default=1280)
     p.add_argument('--batch', type=int, default=4)
@@ -35,7 +39,8 @@ def main():
     trained = FM.weights_dir() / 'detector_v3' / args.name / 'weights' / 'best.pt'
     if trained.is_file() and not args.overwrite:
         raise SystemExit(f'{trained} exists. Give another --name, or --overwrite to train over it.')
-    model = FM._yolo(FM.weights_dir() / FM.ROBOFLOW_PLAYER_WEIGHTS)
+    start = FM.weights_dir() / (FM.ROBOFLOW_PLAYER_WEIGHTS if args.base == 'roboflow' else 'detector_v3/' + args.base)
+    model = FM._yolo(start)
     model.train(data=str(data), epochs=args.epochs, imgsz=args.imgsz, batch=args.batch, workers=args.workers,
                 project=str(FM.weights_dir() / 'detector_v3'), name=args.name, exist_ok=True, cos_lr=True,
                 close_mosaic=2, plots=False, verbose=False)

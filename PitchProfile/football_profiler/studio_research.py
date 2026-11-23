@@ -45,7 +45,7 @@ def epochs(path):
 
 def collect(evidence, weights):
     detector, tracking = {}, {}
-    for tag, name in [('original', 'detector_footpass_current'), ('trained', 'detector_footpass_yolov8x_football')]:
+    for tag, name in [('original', 'detector_footpass_current'), ('trained', 'detector_footpass_yolo26x')]:
         r = load_report(evidence, name)
         if r.get('overall'):
             detector[tag] = {**fields(r, 'split', 'every_nth_sample'), 'games': sorted(r.get('games', {})),
@@ -57,7 +57,7 @@ def collect(evidence, weights):
             tracking[tag] = {**fields(r, 'split', 'halves', 'samples_scored', 'true_boxes', 'shot_sequences'),
                              'per_shot': (r['scores'].get('per_shot') or {}).get('segments', {}),
                              'source': name + '.json'}
-    ball = load_report(evidence, 'ball_detection_yolov8x_football_ball_alone')
+    ball = load_report(evidence, 'ball_detection_yolo26x_ball_alone')
     search = load_report(evidence, 'ball_path_search')
     # These three strategies used the same two legacy candidate sources in experiment E8.
     picked = next((r for r in search.get('results', []) if r.get('pipeline_costs')

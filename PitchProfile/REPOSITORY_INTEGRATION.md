@@ -123,8 +123,8 @@ Run these from the `PitchProfile` directory; activation is unnecessary.
 
 Detection training needs matching image boxes and tracking evaluation needs ground-truth
 identities; the SoccerNet tracking clips provide both, and the raw matches and their action
-labels do not. The pipeline's detector is the retrained YOLOv8x
-(`weights\detector_v3\yolov8x_football\weights\best.pt`, `football_models.PLAYER_WEIGHTS`);
+labels do not. The pipeline's detector is the retrained YOLO26x
+(`weights\detector_v3\yolo26x\weights\best.pt`, `football_models.PLAYER_WEIGHTS`);
 `scripts/fetch_football_models.py` downloads it. See [MODELS.md](MODELS.md) and
 [EXPERIMENTS.md](EXPERIMENTS.md).
 

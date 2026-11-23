@@ -16,7 +16,7 @@ PitchProfile/
   requirements.txt, requirements-tracking-eval.txt
 ```
 
-Weights are not in the repo's files (GitHub takes no file over 100 MB). The pipeline's detector, `weights\detector_v3\yolov8x_football\weights\best.pt` (137 MB), is attached to the repository's release `detector-v3`; `scripts/fetch_football_models.py` downloads it and checks its SHA-256, or it can be downloaded from the release page and saved under that path. It is Roboflow's `football-player-detection.pt` trained further by `scripts/training/train_football_detector.py`.
+Weights are not in the repo's files (GitHub takes no file over 100 MB). The pipeline's detector, `weights\detector_v3\yolo26x\weights\best.pt` (118 MB), is attached to the repository's release `detector-v4`; `scripts/fetch_football_models.py` downloads it and checks its SHA-256, or it can be downloaded from the release page and saved under that path. It is a YOLO26x trained from its COCO weights by `scripts/training/train_football_detector.py`; the YOLOv8x it replaced (Roboflow's `football-player-detection.pt` trained further, release `detector-v3`) is kept for comparison.
 
 **Start with `PitchProfile/EXPERIMENTS.md`**: every Group A experiment, what it measured and what was kept, with the pipeline's results from the first measurement (29 September 2026) to now.
 
@@ -49,8 +49,8 @@ These train and test the pipeline as it is now. Scripts written only for experim
 | `scripts/evaluation/evaluate_tracking_footpass.py` | Tracking on the six whole FOOTPASS halves, scored per camera shot, before and after segment joining: HOTA 56.8, IDF1 66.3 for the pipeline's segments (52.9 / 58.5 for the Roboflow detector's tracklets); segment joining adds 1 HOTA and 2 IDF1 (EXPERIMENTS.md E16) |
 | `scripts/evaluation/evaluate_detector_footpass.py` | The detector on FOOTPASS footage it was not trained on: players found against FOOTPASS's boxes (94.9%) and how often a ball is reported (63.8% of frames), per game |
 | `scripts/evaluation/evaluate_cuts.py` | Cut detector against SoccerNet's camera-change labels: recall by kind of change, false cuts, repeated firing (`evidence/cut_detection.json`) |
-| `scripts/training/prepare_detector_training.py`, `scripts/training/train_football_detector.py` | Build the training images from the SoccerNet tracking training clips and train the pipeline's detector: Roboflow's YOLOv8x football detector, 12 more epochs. The 89.7% / 97.1% and other working-set figures are from halves analysed with the Roboflow detectors as downloaded |
-| `scripts/fetch_football_models.py` | Downloads Roboflow's football detector and the project's own retrained detector (release `detector-v3`), each SHA-256 checked, and the other groups' models |
+| `scripts/training/prepare_detector_training.py`, `scripts/training/train_football_detector.py` | Build the training images from the SoccerNet tracking training clips and train the pipeline's detector: YOLO26x from its COCO weights, 12 epochs (the earlier YOLOv8x: Roboflow's football detector, 12 more epochs). The 89.7% / 97.1% and other working-set figures are from halves analysed with the Roboflow detectors as downloaded |
+| `scripts/fetch_football_models.py` | Downloads Roboflow's football detector and the project's own retrained detector (release `detector-v4`), each SHA-256 checked, and the other groups' models |
 
 Note: the script behind the original "115/133 cuts vs 19" measurement is not in the repo; that figure is only recorded as a comment above `CUT_THRESHOLD` in `match_analysis.py` and on the `d_tracker` slide. `scripts/evaluation/evaluate_cuts.py` now measures the cut detector on three labelled matches.
 

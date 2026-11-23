@@ -7,8 +7,8 @@ backbone of the identity model is fetched by timm on first use into weights/hf; 
 model is trained locally (scripts/train_identity_models.py).
 
 Roboflow's football detector is downloaded because the pipeline's detector is trained from it.
-The detector the pipeline loads is the one this project trained further
-(scripts/training/train_football_detector.py, from the downloaded football-player-detection.pt).
+The detector the pipeline loads is the YOLO26x this project trained
+(scripts/training/train_football_detector.py, from Ultralytics' COCO weights).
 It is kept as a file of the release DETECTOR_RELEASE of the project's repository. That repository
 is private, so the download needs a login: it is made with the GitHub CLI (gh) when that is
 installed and signed in. Without it, download the file from the release page in a browser, save
@@ -47,8 +47,8 @@ NBJW_KEYPOINTS = ('https://github.com/mguti97/No-Bells-Just-Whistles/releases/do
 SPOTTING_REPO = 'https://github.com/SoccerNet/sn-teamspotting.git'
 SPOTTING_CHECKPOINT = ('gdrive', '1Dp2tqDIrNwLmfuUJPPhpz1db7DZjxIzd')
 # The football detector trained by this project: repository, release tag, file name, sha256.
-DETECTOR_RELEASE = ('havochadi/CVDL_FootballProfiler', 'detector-v3', 'best.pt',
-                    'fd92067941ccb22e4bb130b70b7ead546bd9f5a7a47d702e305576461fddd463')
+DETECTOR_RELEASE = ('havochadi/CVDL_FootballProfiler', 'detector-v4', 'best.pt',
+                    'e002a9124e0cf6265884d6a222747ccfaf4e0a98d99d78a4a94edad20b3a3cf0')
 
 
 def sha256(path):

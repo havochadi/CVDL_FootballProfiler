@@ -74,7 +74,7 @@ export const groups = {
   A: {
     label: 'Detection & tracking',
     icon: 'detect',
-    models: 'YOLOv8x · BoT-SORT · camera-cut detection',
+    models: 'YOLO26x · BoT-SORT · camera-cut detection',
     title: 'Detection & tracking',
   },
   B: {
