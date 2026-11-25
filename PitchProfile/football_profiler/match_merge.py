@@ -264,6 +264,7 @@ def build(identifier, progress=lambda *a: None):
     stats = MS.build(c['people'], c['events'], c['spells'], c['identity'], c['directions'], c['hz'], c['live_seconds'])
     MP.write_dataset(identifier, meta, c['frames'], c['people'], c['ball'], c['events'], c['identity'], c['identities'],
                      stats, c['team_info'], c['directions'], c['numbers'], c['hz'], c['live_seconds'])
+    MP.write_possession(d, c['spells'])
     tracks = S.load_tracks(identifier)
     tracks['period'] = np.where(tracks.time_s >= offset, 2, 1)
     S.save_tracks(identifier, tracks)

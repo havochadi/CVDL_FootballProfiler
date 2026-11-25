@@ -115,10 +115,38 @@ export const tile = (name, value, note = '') =>
   `<div class="tile"><span>${esc(name)}</span><strong>${esc(value)}</strong>${note ? '<small>' + esc(note) + '</small>' : ''}</div>`;
 const head = (title, ico) => `<div class="panel-head"><h2>${icon(ico)}${title}</h2></div>`;
 
-export function statistics(m, elapsedEnd = null) {
-  if (elapsedEnd === null ? !m.team_stats.length : !m.events.length) {
+/* Possession spells as running totals, so "how long had each side had the ball by time t" is one binary search.
+   spells: [[start_s, end_s, team], ...] sorted by start (possession.json), end = start + the spell's duration. */
+export function possessionTimeline(spells) {
+  const starts = [], ends = [], teams = [], cumA = [], cumB = [];
+  let a = 0, b = 0;
+  for (const [start, end, team] of spells || []) {
+    starts.push(start); ends.push(end); teams.push(team);
+    if (team === 'A') a += end - start; else b += end - start;
+    cumA.push(a); cumB.push(b);
+  }
+  return { starts, ends, teams, cumA, cumB };
+}
+export function possessionAt(tl, t) {
+  let lo = 0, hi = tl.starts.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (tl.starts[mid] <= t) lo = mid + 1; else hi = mid;
+  }
+  const i = lo - 1;
+  if (i < 0) return [0, 0];
+  let a = tl.cumA[i], b = tl.cumB[i];
+  const unplayed = Math.max(0, tl.ends[i] - Math.max(t, tl.starts[i]));        // the spell in progress counts up to t
+  if (tl.teams[i] === 'A') a -= unplayed; else b -= unplayed;
+  return [a, b];
+}
+
+/* live: null for the whole recording, or { end, t, possession } for the replay up to time t: end = how many events have
+   happened, possession = [seconds A, seconds B] or null when this recording has no possession timeline saved. */
+export function statistics(m, live = null) {
+  if (live === null ? !m.team_stats.length : !m.events.length) {
     return '<p class="stats-note">' +
-      (elapsedEnd === null ? 'No saved team estimates for this recording.' : 'No model events recorded for this recording.') +
+      (live === null ? 'No saved team estimates for this recording.' : 'No model events recorded for this recording.') +
       '</p>';
   }
   let teams = ['A', 'B'].map((k) => m.team_stats.find((t) => t.team === k) || {});
@@ -130,20 +158,17 @@ export function statistics(m, elapsedEnd = null) {
     ['Shot attempts', 'shots'],
     ['Carries', 'carries'],
   ];
-  if (elapsedEnd !== null) {
-    items = [
-      ['Passes', 'pass'],
-      ['Shot attempts', 'shot'],
-      ['Carries', 'carry'],
-      ['Interceptions', 'interception'],
-    ];
-    const counts = { A: {}, B: {} };
-    for (const e of m.events.slice(0, elapsedEnd)) {
-      if (counts[e.team] && e.confident !== false)
-        counts[e.team][e.type] = (counts[e.team][e.type] || 0) + 1;
+  if (live !== null) {
+    // The same four rows as the whole-recording panel, counted from the events up to the playhead, so the last frame
+    // of the match shows the whole-recording figures.
+    const counts = { A: { pass: 0, shot: 0, carry: 0 }, B: { pass: 0, shot: 0, carry: 0 } };
+    for (const e of m.events.slice(0, live.end)) {
+      if (counts[e.team] && e.confident !== false && e.type in counts[e.team]) counts[e.team][e.type] += 1;
     }
-    teams = ['A', 'B'].map((key) => ({
-      on_ball: Object.fromEntries(items.map(([, type]) => [type, counts[key][type] || 0])),
+    const held = live.possession ? live.possession[0] + live.possession[1] : 0;
+    teams = ['A', 'B'].map((key, i) => ({
+      possession_share: live.possession && held > 0 ? live.possession[i] / held : null,
+      on_ball: { passes: counts[key].pass, shots: counts[key].shot, carries: counts[key].carry },
     }));
   }
   return (
@@ -166,12 +191,15 @@ export function statistics(m, elapsedEnd = null) {
       })
       .join('') +
     '<p class="stats-note">' +
-    (elapsedEnd === null
+    (live === null
       ? 'PitchProfile computed these totals from the video using player and ball tracking and action detection.' +
         (possessionSeconds > 0
           ? ' Possession is each group’s share of the ' + clock(Math.round(possessionSeconds)) + ' of possession assigned by the model.'
           : '')
-      : 'PitchProfile actions assigned to a kit group up to the current replay time.') +
+      : 'Up to ' + clock(live.t) + ' of the replay: actions assigned to a kit group so far.' +
+        (live.possession
+          ? ' Possession is each group’s share of the ' + clock(Math.round(live.possession[0] + live.possession[1])) + ' of possession assigned so far.'
+          : ' Possession is not available: this analysis did not save its possession timeline.')) +
     '</p>'
   );
 }

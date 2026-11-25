@@ -23,6 +23,7 @@ from .studio_research import router as studio_research_router
 from .studio_insights import router as studio_insights_router
 from .team_edit import router as team_edit_router
 from .live import router as live_mode_router
+from .studio_timeline import router as studio_timeline_router
 
 app=FastAPI(title="PitchProfile",version="0.1.0")
 app.include_router(match_router)
@@ -33,6 +34,7 @@ app.include_router(studio_research_router)
 app.include_router(studio_insights_router)
 app.include_router(team_edit_router)
 app.include_router(live_mode_router)
+app.include_router(studio_timeline_router)
 jobs={};jobs_lock=threading.Lock();pool=ThreadPoolExecutor(max_workers=1)
 STATIC=S.ROOT/"static"
 

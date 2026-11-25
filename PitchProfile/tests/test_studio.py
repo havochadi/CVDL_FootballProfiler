@@ -113,3 +113,66 @@ def test_video_upload_isolated_until_job_finishes(client, monkeypatch):
     assert client.get('/api/studio/matches').json() == []
     assert client.post('/api/studio/uploads?filename=empty', content=b'',
                        headers={'Content-Type':'application/octet-stream'}).status_code == 400
+
+
+def test_possession_spells_are_saved_with_their_true_duration_and_served(client, sample_dataset):
+    from football_profiler import match_pipeline as MP
+
+    identifier, _, manifest, _ = sample_dataset
+    folder = S.dataset_dir(identifier)
+    S.write_json(folder / 'manifest.json', {**manifest, 'analysis': 'full-match-1'})
+    url = f'/api/studio/matches/{identifier}/possession'
+    assert client.get(url).json() == {'available': False, 'spells': []}          # an analysis made before the file existed
+    spells = pd.DataFrame([
+        {'start_s': 5.0, 'duration_s': 2.08, 'team': 'B'},
+        {'start_s': 1.0, 'duration_s': 0.08, 'team': 'A'},                       # a one-sample spell still lasts a sample
+        {'start_s': 9.0, 'duration_s': 1.0, 'team': 'Unassigned'},               # not a kit group: left out
+    ])
+    MP.write_possession(folder, spells)
+    saved = client.get(url).json()
+    assert saved['available'] is True
+    assert saved['spells'] == [[1.0, 1.08, 'A'], [5.0, 7.08, 'B']]               # sorted; end = start + duration, so the sums are exact
+    MP.write_possession(folder, pd.DataFrame(columns=['start_s', 'duration_s', 'team']))
+    assert client.get(url).json() == {'available': True, 'spells': []}
+
+
+def test_player_timeline_ends_on_the_saved_whole_match_figures(client, sample_dataset):
+    import numpy as np
+    from football_profiler import match_stats as MS
+    from football_profiler import studio_timeline as T
+
+    identifier, _, manifest, _ = sample_dataset
+    folder = S.dataset_dir(identifier)
+    hz = 12.5
+    rows = []
+    def walk(player, track, start, seconds, speed_ms):
+        for k in range(int(seconds * hz)):
+            frame = int(start * hz) + k
+            rows.append({'frame': frame, 'time_s': frame / hz, 'player_id': player, 'track_id': track,
+                         'x': 10 + speed_ms * k / hz, 'y': 20.0})
+    walk('A-7', 'seg-1', 0, 20, 5.0)                          # 18 km/h: no sprint
+    walk('A-7', 'seg-2', 40, 20, 5.0)                         # seen again after a 20 s gap
+    walk('B-9', 'seg-3', 5, 6, 8.0)                           # 28.8 km/h for 6 s: one sprint
+    tracks = pd.DataFrame(rows)
+    tl = T.build_timeline(tracks, hz, 60.0, 10.0)
+    assert tl['players']['A-7']['visible_s'][-1] == 40         # the gap is not time on screen
+    assert tl['players']['A-7']['visible_s'][2] == 20 and tl['players']['A-7']['visible_s'][3] == 20
+    for pid, pr in tracks.groupby('player_id'):
+        rows_mine = pr.assign(segment=pr.track_id, sample=pr.frame, team='A')
+        want = MS.physical(rows_mine, hz)
+        got = tl['players'][pid]
+        assert abs(got['distance_m'][-1] - want['distance_m']) <= .5
+        assert got['sprints'][-1] == want['sprints']
+        assert abs(got['top_speed_kmh'][-1] - want['top_speed_kmh']) < .06 and want['top_speed_kmh'] is not None
+        assert got['top_speed_kmh'][0] is None                   # nothing measured at the first moment
+        assert got['distance_m'] == sorted(got['distance_m'])  # a running total never goes down
+    assert tl['players']['B-9']['sprints'][-1] == 1 and tl['players']['A-7']['sprints'][-1] == 0
+    assert tl['players']['A-7']['distance_m'][1] < tl['players']['A-7']['distance_m'][-1]
+    assert tl['step_s'] == 10.0 and len(tl['players']['A-7']['visible_s']) == 7
+
+    S.write_json(folder / 'manifest.json', {**manifest, 'analysis': 'full-match-1', 'sampling_hz': hz, 'duration_seconds': 60.0})
+    tracks.to_csv(folder / 'tracks.csv.gz', index=False, compression='gzip')
+    served = client.get(f'/api/studio/matches/{identifier}/timeline').json()
+    assert served['players']['B-9']['sprints'][-1] == 1
+    assert (folder / 'player_timeline.json').is_file()                  # kept for the next request
+    assert client.get(f'/api/studio/matches/{identifier}/timeline').json() == served

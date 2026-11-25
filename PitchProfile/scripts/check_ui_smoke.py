@@ -135,7 +135,7 @@ def run_checks(page, report, artifacts):
         expect(page.locator('#stage-detail')).to_be_visible()
         if key == 'C':
             expect(page.locator('#identity-crops img').first).to_be_visible()
-    expect(page.locator('#workspace-nav .nav-btn')).to_have_text(['Match centre', 'Match library', 'Live'])
+    expect(page.locator('#workspace-nav .nav-btn')).to_have_text(['Match centre', 'Match stats', 'Match library', 'Live'])
     page.evaluate("location.hash = '#performance'")          # the removed tab's old address opens the library
     expect(page.locator('#library')).to_be_visible()
     page.locator('#workspace-nav [data-tab="live"]').click()
@@ -155,6 +155,24 @@ def run_checks(page, report, artifacts):
     page.locator('#overlay').click()
     expect(page.locator('#overlay-groups')).to_be_visible()
     passed('no performance tab, its old address opens the library, the Live page loads and overlay groups switch')
+    page.locator('#stat-scope').select_option('elapsed')                      # Model estimates follows the video
+    expect(page.locator('#stat-clock')).to_be_visible()
+    expect(page.locator('#team-stats .stat-row')).to_have_count(4)
+    expect(page.locator('#team-stats')).to_contain_text('Observed possession')
+    page.locator('#scrub').evaluate("(s) => { s.value = Number(s.max) * .5; s.dispatchEvent(new Event('input', {bubbles: true})); }")
+    page.wait_for_function("document.querySelector('#stat-clock').textContent !== '00:00'")
+    page.locator('#stat-scope').select_option('full')
+    expect(page.locator('#stat-clock')).to_be_hidden()
+    page.locator('#workspace-nav [data-tab="stats"]').click()
+    expect(page.locator('#match-stats .ms-teams')).to_be_visible()
+    expect(page.locator('#match-stats table')).to_have_count(2)
+    assert page.locator('#match-stats tbody tr').count() > 10
+    page.locator('#match-stats [data-sort="5"]').first.click()
+    expect(page.locator('#match-stats [data-sort="5"]').first).to_have_attribute('aria-pressed', 'true')
+    page.screenshot(path=str(artifacts / 'match-stats.png'))
+    page.locator('#workspace-nav [data-tab="centre"]').click()
+    expect(page.locator('#replay-workspace')).to_be_visible()
+    passed('Model estimates follows the video, and the Match stats page shows both teams and sorts the players')
     page.set_viewport_size({'width': 390, 'height': 844})
     page.locator('#map-enlarge').click()
     expect(page.locator('#map-dialog #pitch')).to_be_visible()

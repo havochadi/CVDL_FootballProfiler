@@ -42,4 +42,41 @@
 .overlay-chip[aria-pressed='true'] { color: #d4edab; border-color: #465638; }
 .overlay-chip[aria-pressed='true'] b { background: #c2f36b; color: #10140c; }
 .overlay-chip.all { color: #c4cbd1; }
+.run-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 8px 0 6px; }
+.run-head strong { font: 600 .8rem var(--mono); color: #d4edab; }
+.run-head small { color: var(--muted); font-size: .72rem; }
+.run-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.run-cell { display: grid; gap: 1px; padding: 7px 8px; border-radius: 7px; background: #20242b; min-width: 0; }
+.run-cell b { font: 700 1.02rem var(--mono); color: #f2f5f7; }
+.run-cell small { color: #8d969e; font-size: .68rem; min-height: 1em; }
+.run-cell span { color: #b3bdc5; font-size: .7rem; line-height: 1.2; }
+@media (max-width: 1100px) { .run-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Match stats page */
+.ms-wrap { display: grid; gap: 18px; padding: 4px 0 28px; }
+.ms-intro h1 { margin: 2px 0 6px; font-size: 1.5rem; }
+.ms-intro p { margin: 0; color: var(--muted); }
+.ms-teamhead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.ms-team { display: flex; align-items: center; gap: 9px; font-size: 1.05rem; min-width: 0; }
+.ms-team.right { justify-content: flex-end; }
+.ms-team em { font: 700 1.5rem var(--mono); font-style: normal; }
+.ms-vs { color: var(--muted); font: .8rem var(--mono); }
+.ms-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 4px 40px; padding: 10px 18px 6px; }
+.ms-group h3 { margin: 12px 0 2px; color: var(--muted); font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; }
+.ms-teams .stats-note { margin: 4px 18px 14px; }
+.ms-players h2 { display: flex; align-items: center; gap: 8px; }
+.ms-count { color: var(--muted); font: .75rem var(--mono); }
+.ms-scroll { overflow-x: auto; }
+.ms-players table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.ms-players th, .ms-players td { padding: 6px 9px; text-align: right; white-space: nowrap; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.ms-players th { border-top: 0; }
+.ms-players .who { text-align: left; }
+.ms-players td.who small { display: block; color: var(--muted); font-size: .68rem; text-transform: capitalize; }
+.ms-players td.num { width: 3.2em; color: var(--muted); font: .78rem var(--mono); text-align: left; }
+.ms-players td.best { color: #d4edab; font-weight: 700; }
+.ms-players th button { padding: 2px 4px; border: 0; background: none; color: #b3bdc5; font: 600 .74rem var(--mono); cursor: pointer; }
+.ms-players th button[aria-pressed='true'] { color: #d4edab; }
+.ms-more { margin: 10px 18px 14px; }
+@media (max-width: 700px) { .ms-groups { grid-template-columns: 1fr; } }
+.stat-clock { margin-left: auto; margin-right: 8px; font: 600 .78rem var(--mono); color: #d4edab; }
+.stat-clock[hidden] { display: none; }
 .overlay-note { align-self: center; max-width: 100%; margin-right: 8px; color: #8d969e; font-size: .72rem; }

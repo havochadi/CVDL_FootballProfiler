@@ -88,6 +88,7 @@
           <section id="stage-banner" hidden></section>
           <section id="model-research" hidden></section>
           <section id="model-dashboard" hidden></section>
+          <section id="match-stats" hidden></section>
           <div id="replay-workspace">
             <section
               id="model-overview"
@@ -249,9 +250,10 @@
               <section class="panel">
                 <div class="panel-head">
                   <h2><i data-icon="stats"></i>Model estimates</h2>
+                  <span id="stat-clock" class="stat-clock" hidden></span>
                   <select id="stat-scope" aria-label="Match statistics time range">
                     <option value="full">Full recording</option>
-                    <option value="elapsed">To playhead</option>
+                    <option value="elapsed">Live · follows the video</option>
                   </select>
                 </div>
                 <div id="team-stats"></div>

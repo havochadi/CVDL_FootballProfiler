@@ -49,6 +49,14 @@ def run_info(m, directory):
                            (r.get('action_spotting') or {}).get('status') == 'run' for r in runs)}
 
 
+@router.get('/api/studio/matches/{identifier}/possession')
+def possession(identifier: str):
+    """Possession spells [start_s, end_s, team] for the live statistics, or none if this analysis predates them."""
+    d, _ = _analysed(identifier)
+    saved = S.read_json(d / 'possession.json', None)
+    return {'available': saved is not None, 'spells': (saved or {}).get('spells', [])}
+
+
 @router.get('/api/studio/matches/{identifier}')
 def match(identifier: str):
     from .fieldcal import pitch_polylines

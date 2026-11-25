@@ -10,6 +10,7 @@ import os
 import re
 import time
 import zipfile
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -426,6 +427,7 @@ def postprocess(identifier, progress=lambda *a: None, confirmed=None):
     progress(.9, 'Writing the dataset')
     write_dataset(identifier, meta, h['frames'], people, h['ball'], h['events'], identity, identities, stats,
                   h['team_info'], h['directions'], numbers, h['hz'], h['live_seconds'])
+    write_possession(d, h['spells'])
     # Ratings, bookmarks and corrections follow each player to his new id (renames, re-analysis).
     moves = player_moves(old_segments, identity, people.groupby('segment').size().to_dict())
     moved = S.move_player_records(identifier, moves)
@@ -553,6 +555,18 @@ def fill_from_spotter(found, ev):
                          'x': r.x, 'y': r.y, 'score': float(r.score), 'confident': True,
                          'outcome': 'unknown' if kind == 'pass' else None, 'attack_sign': r.attack_sign})
     return pd.DataFrame(rows)
+
+
+def write_possession(directory, spells):
+    """possession.json: every possession spell as [start_s, end_s, team], on the same clock as events.json.
+
+    The Studio sums them up to the video's playhead for the live "Model estimates" panel; over the whole
+    recording they add up to the possession share saved in match_stats.json."""
+    rows = []
+    if spells is not None and len(spells):
+        rows = [[round(float(r.start_s), 2), round(float(r.start_s) + float(r.duration_s), 2), str(r.team)]
+                for r in spells.sort_values('start_s').itertuples() if r.team in ('A', 'B')]
+    S.write_json(Path(directory) / 'possession.json', {'spells': rows})
 
 
 def write_dataset(identifier, meta, frames, people, ball, events, identity, identities, stats, team_info,

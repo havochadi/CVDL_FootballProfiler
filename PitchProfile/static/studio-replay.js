@@ -1,3 +1,4 @@
+import { runningHTML } from './studio-playerstats.js';
 import {
   el,
   esc,
@@ -425,7 +426,7 @@ export function drawOverlay(m, frame, tab, enabled, selected, action, layers = {
   return drawn;
 }
 
-export function profileCard(m, id, expanded, frame, latest, next, t) {
+export function profileCard(m, id, expanded, frame, latest, next, t, running = null) {
   const p = m.players[id];
   if (!p)
     return (
@@ -464,7 +465,7 @@ export function profileCard(m, id, expanded, frame, latest, next, t) {
       html += `<div class="profile-location"><strong>${zone} third</strong><span>${number(x, 1)}, ${number(y, 1)} m</span>${nearest ? '<small>Nearest mapped opponent · ' + esc(nearest.name) + ' · ' + number(nearest.d, 1) + ' m</small>' : ''}</div>`;
     }
     const role = (p.position_group || p.role || 'Player').replace(/_/g, ' ');
-    html += `<div class="profile-more"><p>${esc(role)} · ${number(p.visible_seconds == null ? null : p.visible_seconds / 60, 1)} min observed</p><p>${number(p.actions?.passes)} passes · ${number(p.actions?.dribbles)} dribbles · ${number(p.physical?.top_speed_kmh, 1)} km/h peak</p><div class="moment-list">${latest ? `<button data-jump="${latest.time_s}">Last · ${esc(stamp)}</button>` : '<small class="muted">No credited action yet.</small>'}${next ? `<button data-jump="${next.time_s}">Next · ${clock(next.time_s)} ${esc(eventName(next))}</button>` : ''}</div></div>`;
+    html += `<div class="profile-more"><p>${esc(role)}</p>${running ? runningHTML(running) : `<p>${number(p.visible_seconds == null ? null : p.visible_seconds / 60, 1)} min observed · ${number(p.actions?.passes)} passes · ${number(p.actions?.dribbles)} dribbles · ${number(p.physical?.top_speed_kmh, 1)} km/h peak</p>`}<div class="moment-list">${latest ? `<button data-jump="${latest.time_s}">Last · ${esc(stamp)}</button>` : '<small class="muted">No credited action yet.</small>'}${next ? `<button data-jump="${next.time_s}">Next · ${clock(next.time_s)} ${esc(eventName(next))}</button>` : ''}</div></div>`;
   }
   return html;
 }

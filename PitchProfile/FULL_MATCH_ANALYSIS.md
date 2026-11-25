@@ -149,6 +149,45 @@ To cache new downloaded fixtures and available images:
 .\.venv\Scripts\python.exe scripts\sync_match_context.py --match Chelsea --refresh
 ```
 
+## Match stats and figures that follow the video
+
+Three pages of the Studio show the match's statistics. All of them are built from what the analysis saved; none re-runs a model.
+
+**Match stats** (a tab beside Match centre) shows the whole match for both teams: possession, passing, attacking,
+defending and movement, side by side with bars, and a sortable table of every player of each team (time on screen,
+distance, top speed, sprints, touches, passes and pass accuracy, carries, shots, tackles, interceptions, recoveries; the
+best value in a column is highlighted). Players seen for under a minute are listed on request. Tackles, blocks and
+headers are the video model's expected counts, and movement covers only the time a player is on screen.
+
+**Model estimates** in the Match centre has a second choice, "Live · follows the video". It shows the same four rows
+(observed possession, passes, shot attempts, carries) counted up to the video's current time, with that time on the
+panel; it updates as the video plays or is moved. On the last frame it shows the whole-recording figures. The event
+counts come from the events the page already has; possession needs the possession spells, which are saved as
+`possession.json` (`[start, end, team]`, on the same clock as `events.json`) by post-processing and the whole-match
+build. For analyses made before that file existed, write it without re-running anything else:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\write_possession_timeline.py            # every half and whole match
+.\.venv\Scripts\python.exe scripts\write_possession_timeline.py --match Chelsea
+```
+
+The script checks that each recording's spells add up to the possession already in `match_stats.json` and says so when
+they do not. It must run with the settings the analysis ran with: the six matches re-run on 22 and 23 November used
+`PITCHPROFILE_KIT_REFERENCE` (kit groups A and B keep their meaning from an earlier analysis), code that is on the
+`rerun-pipeline` branch and not on `main`. Without it, one of the six matches, Chelsea v Manchester United (both halves; its two
+kit colours have almost equal shares, so which is "larger" flips between analyses), comes out with Team A and Team B swapped and
+its check fails. The other five were unaffected in all twelve halves (checked on `main` without the setting), but only the
+reference guarantees it. The setting does nothing on `main`: it has to run with the `rerun-pipeline` code.
+
+**A selected player** (click a marker on the tactical map) shows that player's figures up to the video's current time,
+beside the whole-match figure ("21 of 45 passes"): time on screen, distance, peak speed, sprints, passes, pass accuracy,
+carries, shots, tackles and interceptions. Event counts use the definitions of `match_stats.on_ball`. The movement
+figures come from `GET /api/studio/matches/{id}/timeline`, which `studio_timeline.py` rebuilds from `tracks.csv.gz` with
+the rules of `match_stats.physical` (the same smoothing, step and speed limits), every 10 seconds, and keeps as
+`player_timeline.json`. Every player's last point equals the whole-match figure in `match_stats.json`; this was checked
+for all 335 players of the six studio matches. The peak speed is a 98th percentile of all steps, so a percentile taken
+part-way can be higher than the final one: the figure shown so far is never above the whole-match peak.
+
 ## The model overlay
 
 In **Match centre** and **All models**, the **Model overlay** button draws what the models found on the footage.

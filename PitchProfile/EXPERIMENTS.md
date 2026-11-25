@@ -719,6 +719,45 @@ Not tested: why the scores moved. The likely reason is that these detectors' sco
 the box fits the label, and the retraining labels are tight hand-drawn boxes that include small and partly hidden
 people, so the detector is rightly less sure of them. Checking would need a calibration test against the labels.
 
+### E20. BoT-SORT against other trackers (25 November)
+
+The tracker was chosen early (the first prototype used ByteTrack, BoT-SORT with optical-flow camera motion came before
+29 September) without a measured comparison. `scripts/evaluation/compare_trackers.py` makes one: every tracker gets
+the saved boxes of the YOLO26x detector on the 49 SoccerNet test clips (`detections-test-0.667-1280-step2-yolo26x-weights`),
+the same camera-cut resets and the same TrackEval scoring, with Ultralytics 8.4's implementations and the one settings file
+`config/botsort_match.yaml`, so only the tracker differs. Tracklets are scored before segment joining.
+
+| | HOTA | DetA | AssA | IDF1 | MOTA | ID switches | Tracks | Tracker ms a frame |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BoT-SORT, optical-flow camera motion (the pipeline) | 62.8 | 74.1 | 53.4 | 71.3 | 89.8 | 1,771 | 2,528 | 6.7 |
+| BoT-SORT, ORB camera motion | 62.9 | 74.0 | 53.6 | 71.6 | 89.7 | 1,782 | 2,542 | 27.0 |
+| BoT-SORT, no camera motion | 52.5 | 68.6 | 40.3 | 58.4 | 82.5 | 4,011 | 3,556 | 0.8 |
+| ByteTrack | 50.4 | 65.8 | 38.8 | 57.7 | 80.5 | 3,949 | 3,565 | 0.7 |
+| SORT-style, one stage (ByteTrack without its second stage) | 50.4 | 65.7 | 38.8 | 57.8 | 80.5 | 3,966 | 3,581 | 0.7 |
+
+The pipeline's row reproduces the published run (E13, E17: HOTA 62.8, AssA 53.4, IDF1 71.3, 2,528 tracks), so the harness
+is set up like the original. Scores are all 49 clips. The times are the tracker alone on the first five clips with nothing
+else running (an earlier timing of all 49 clips shared the CPU with another job and read higher); the scores do not depend
+on them.
+
+What it showed:
+
+- Camera-motion cancelling is the difference. With it off BoT-SORT falls from 62.8 to 52.5 HOTA (AssA 53.4 to 40.3) and
+  identity switches go from 1,771 to 4,011. Of the 12.4 HOTA between BoT-SORT and ByteTrack, 10.3 is that step; the other
+  2.1 come from other differences in how BoT-SORT matches boxes. With the original detector's boxes (E11) the same switch
+  was worth 6.7.
+- ORB features score the same as optical flow (62.9 against 62.8, inside what one clip can move) and take four times as
+  long, so optical flow stays.
+- ByteTrack's second stage (matching the low-score boxes) adds nothing here: with and without it the scores are the same
+  within 0.1. The "SORT-style" row is that approximation of SORT, not the original SORT code.
+- All the trackers are cheap next to the 80 ms between samples; none of the cost matters for the choice.
+
+Not done: DeepSORT, StrongSORT and OC-SORT with re-identification, and the global tracklet linking of the SoccerNet
+game-state winners. They need an appearance model run on every box, which this pipeline's tracker does not have (identity is
+restored after tracking, by the shirt-number reader and the CLIP model), so nothing is claimed about how they would score.
+Appearance matching inside BoT-SORT (`with_reid`) is not tested for the same reason (E11). One dataset of 49 short clips,
+before segment joining: what the identity stages after the tracker do with the differences was not measured.
+
 ## 6. The pipeline now
 
 | Part | What runs | Where |

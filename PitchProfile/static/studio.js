@@ -1,4 +1,6 @@
 import {
+  possessionTimeline,
+  possessionAt,
   el,
   esc,
   icon,
@@ -13,12 +15,13 @@ import {
   statistics,
 } from './studio-views.js';
 import { FrameStore, mapFrame, drawOverlay, profileCard, validPoint } from './studio-replay.js';
+import { loadTimeline, playerRunning } from './studio-playerstats.js';
 import { overview, updateOverview, segmentSnapshot, stageOutput } from './studio-segments.js';
 import { openDiagnostic } from './studio-diagnostics.js';
 import { modelHeader, study, instrument, cropStrip } from './studio-lab.js';
 import { openTeamEditor } from './studio-teams.js';
 
-const labels = { centre: 'Match centre', library: 'Match library', live: 'Live' };
+const labels = { centre: 'Match centre', stats: 'Match stats', library: 'Match library', live: 'Live' };
 const featuredId = 'sn-20160207-chelsea-manchester-united';
 const store = {
   library: [],
@@ -240,9 +243,44 @@ function intro(m) {
     .sort((a, b) => b.physical.distance_m - a.physical.distance_m);
   el('model-overview').innerHTML = overview();
   el('stat-scope').options[0].textContent = scope(m);
-  el('stat-scope').value = 'full';
-  store.statEnd = null;
-  el('team-stats').innerHTML = statistics(m);
+  store.possession = undefined;                                  // undefined: not asked for yet, null: not saved
+  store.statKey = null;
+  el('stat-scope').value = recall('studio-stat-scope') === 'elapsed' ? 'elapsed' : 'full';
+  if (el('stat-scope').value === 'elapsed') loadPossession(m);
+  showStats();
+}
+async function loadPossession(m) {
+  if (store.possession !== undefined) return;
+  store.possession = null;
+  try {
+    const r = await request('/api/studio/matches/' + encodeURIComponent(m.id) + '/possession');
+    if (store.m?.id === m.id && r.available) store.possession = possessionTimeline(r.spells);
+  } catch {}
+  if (store.m?.id === m.id) {
+    store.statKey = null;
+    showStats();
+  }
+}
+// The Model estimates panel: the whole recording, or what the video has shown so far (counts from the events up to the
+// playhead, possession from the saved spells). Re-drawn only when a figure changes; the clock follows every frame.
+function showStats(t = null, end = null) {
+  const m = store.m;
+  const live = el('stat-scope').value === 'elapsed';
+  el('stat-clock').hidden = !live;
+  if (!m) return;
+  if (!live) {
+    if (store.statKey !== 'full') el('team-stats').innerHTML = statistics(m);
+    store.statKey = 'full';
+    return;
+  }
+  if (t === null) t = timeNow();
+  if (end === null) end = eventsUntil(m.events, t);
+  el('stat-clock').textContent = clock(t);
+  const possession = store.possession ? possessionAt(store.possession, t) : null;
+  const key = [end, possession && Math.round(possession[0]), possession && Math.round(possession[1]), Math.floor(t)].join(':');
+  if (store.statKey === key) return;
+  store.statKey = key;
+  el('team-stats').innerHTML = statistics(m, { end, t, possession });
 }
 function initialMoment(m) {
   if (m.scope === 'upload') return 0;
@@ -283,7 +321,7 @@ async function route() {
   const requestId = ++store.request;
   if (el('performance-dialog').open) el('performance-dialog').close();
   if (el('map-dialog').open) el('map-dialog').close();
-  if (tab === 'library' || tab === 'live') video.pause();
+  if (tab === 'library' || tab === 'live' || tab === 'stats') video.pause();
   store.tab = tab;
   store.inspect = groups[tab] ? 'dashboard' : 'live';
   el('model-research').hidden = true;
@@ -332,6 +370,16 @@ async function route() {
     video.src = '/media/' + encodeURIComponent(m.id) + '/' + encodeURIComponent(m.video);
   }
   el('workspace').hidden = false;
+  el('match-stats').hidden = tab !== 'stats';
+  if (tab === 'stats') {
+    el('replay-workspace').hidden = true;
+    el('stage-banner').hidden = true;
+    el('model-dashboard').hidden = true;
+    import('./studio-matchstats.js')
+      .then(({ matchStats }) => requestId === store.request && matchStats(el('match-stats'), store.m))
+      .catch((e) => showError(e.message));
+    return;
+  }
   el('replay-workspace').hidden = store.inspect === 'dashboard';
   const g = groups[tab];
   el('model-instrument').hidden = !g || tab === 'B';
@@ -416,7 +464,7 @@ function paint(force = false) {
   if (
     !m ||
     ['research', 'dashboard'].includes(store.inspect) ||
-    ['library', 'live'].includes(store.tab) ||
+    ['library', 'live', 'stats'].includes(store.tab) ||
     !store.frames
   )
     return;
@@ -451,10 +499,7 @@ function paint(force = false) {
     ),
     frame,
   );
-  if (el('stat-scope').value === 'elapsed' && store.statEnd !== end) {
-    store.statEnd = end;
-    el('team-stats').innerHTML = statistics(m, end);
-  }
+  showStats(t, end);
   const lastPass = store.mappedPasses[eventsUntil(store.mappedPasses, t) - 1];
   const pass = lastPass && t - lastPass.time_s <= 3 ? lastPass : null;
   const trails = store.mapLayers.paths && frame ? store.frames.trail(t, mode, store.selected) : null;
@@ -464,7 +509,16 @@ function paint(force = false) {
   const lastPlayer = selectedEvents[playerEnd - 1];
   updateHTML(
     el('profile'),
-    profileCard(m, store.selected, store.expanded, frame, lastPlayer, selectedEvents[playerEnd], t),
+    profileCard(
+      m,
+      store.selected,
+      store.expanded,
+      frame,
+      lastPlayer,
+      selectedEvents[playerEnd],
+      t,
+      store.selected && store.timeline?.id === m.id ? playerRunning(m, store.selected, t, store.timeline.data) : null,
+    ),
   );
   const filtered = el('feed-filter').value === 'player';
   const list = filtered ? selectedEvents : m.events,
@@ -498,6 +552,16 @@ function selectPlayer(id) {
   if (el('model-player')) el('model-player').value = id;
   store.expanded = true;
   store.selectedEvents = store.m.events.filter((e) => e.identity === id || e.receiver_identity === id);
+  const match = store.m;
+  if (store.timeline?.id !== match.id) {                       // undefined while loading, null if it could not be
+    store.timeline = { id: match.id, data: undefined };
+    loadTimeline(match).then((data) => {
+      if (store.timeline?.id === match.id) {
+        store.timeline.data = data;
+        paint(true);
+      }
+    });
+  }
   paint(true);
 }
 let animation = null;
@@ -607,9 +671,10 @@ el('map-dialog').addEventListener('close', () => {
   el('map-enlarge').focus();
 });
 el('stat-scope').onchange = () => {
-  store.statEnd = null;
-  if (el('stat-scope').value === 'full') el('team-stats').innerHTML = statistics(store.m);
-  else paint(true);
+  remember('studio-stat-scope', el('stat-scope').value);
+  store.statKey = null;
+  if (el('stat-scope').value === 'elapsed' && store.m) loadPossession(store.m);
+  showStats();
 };
 el('change-match').onclick = () => navigate('library');
 el('edit-teams').onclick = () => {
@@ -697,7 +762,7 @@ document.addEventListener('keydown', (e) => {
     el('upload-dialog').open ||
     e.target.closest('input,button,select,a,label') ||
     !store.m ||
-    ['library', 'live'].includes(store.tab)
+    ['library', 'live', 'stats'].includes(store.tab)
   )
     return;
   if (e.key === ' ' || e.key === 'k') {
