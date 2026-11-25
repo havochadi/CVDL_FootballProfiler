@@ -100,6 +100,12 @@ def run_checks(page, report, artifacts):
     marker.press('Enter')
     expect(page.locator('.profile-open')).to_be_visible()
     expect(page.locator('.profile-location')).to_contain_text('third')
+    heights = []                                                               # the layout must not move as the time changes
+    for share in (.2, .35, .5, .7):
+        page.locator('#scrub').evaluate("(s, v) => { s.value = Number(s.max) * v; s.dispatchEvent(new Event('input', {bubbles: true})); }", share)
+        page.wait_for_timeout(500)
+        heights.append(page.evaluate("[...document.querySelectorAll('#profile, #board-key, #feed, .analysis-grid')].map(e => Math.round(e.getBoundingClientRect().height)).join()"))
+    assert len(set(heights)) == 1, ('the page shifts as the time changes', heights)
     expect(page.locator('#board-teams > div')).to_have_count(2)
     page.locator('[data-map-layer="shape"]').click()
     expect(page.locator('#team-shapes polygon')).to_have_count(0)

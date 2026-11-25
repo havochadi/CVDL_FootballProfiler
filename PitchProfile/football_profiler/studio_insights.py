@@ -332,10 +332,3 @@ def detail(identifier: str):
     if not (directory / 'manifest.json').is_file():
         raise HTTPException(404, 'Unknown recording.')
     return recording(identifier)
-
-
-@router.get('/api/studio/insights/retraining')
-def retraining():
-    """Before and after the detector was retrained, per match (evidence/rerun_comparison.json)."""
-    report = S.read_json(S.EVIDENCE / 'rerun_comparison.json', {})
-    return report if isinstance(report, dict) else {}

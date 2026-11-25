@@ -672,7 +672,7 @@ What it showed:
 
 ### E19. Why the detector's mean confidence fell after retraining (25 November)
 
-The studio's "Before and after retraining" card showed the mean confidence of player boxes falling (for example
+The studio's "Before and after retraining" card (taken off the dashboard on 26 November) showed the mean confidence of player boxes falling (for example
 Dortmund v Wolfsburg 82.5% to 61.8%). `scripts/evaluation/compare_confidence.py` reads the tracker output and the hand
 labels saved for the 49 SoccerNet test clips (E10, E13) and asks whether the retrained detectors got worse or only
 score differently.

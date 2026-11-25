@@ -518,6 +518,7 @@ function paint(force = false) {
       selectedEvents[playerEnd],
       t,
       store.selected && store.timeline?.id === m.id ? playerRunning(m, store.selected, t, store.timeline.data) : null,
+      selectedEvents[playerEnd - 2],
     ),
   );
   const filtered = el('feed-filter').value === 'player';

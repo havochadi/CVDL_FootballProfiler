@@ -426,18 +426,21 @@ export function drawOverlay(m, frame, tab, enabled, selected, action, layers = {
   return drawn;
 }
 
-export function profileCard(m, id, expanded, frame, latest, next, t, running = null) {
+// The jump lands a frame after the action, so that action counts as reached and the next press moves on
+const momentButton = (label, e, stampOf, none) =>
+  e
+    ? `<button data-jump="${(e.time_s + 0.04).toFixed(3)}" title="${esc(label + ' · ' + stampOf(e))}">${label} · ${esc(stampOf(e))}</button>`
+    : `<button disabled>${none}</button>`;
+export function profileCard(m, id, expanded, frame, latest, next, t, running = null, before = null) {
   const p = m.players[id];
   if (!p)
     return (
       '<div class="profile-hint">' + icon('pointer') + 'Select a player on the pitch to inspect</div>'
     );
   const visible = frame?.players.some((r) => r[1] === id);
-  const stamp = latest
-    ? clock(latest.time_s) +
-      ' · ' +
-      (latest.receiver_identity === id && latest.identity !== id ? 'Received pass' : eventName(latest))
-    : '';
+  const stampOf = (e) =>
+    clock(e.time_s) + ' · ' + (e.receiver_identity === id && e.identity !== id ? 'Received pass' : eventName(e));
+  const stamp = latest ? stampOf(latest) : '';
   const status =
     latest && t - latest.time_s <= 3
       ? stamp
@@ -462,10 +465,14 @@ export function profileCard(m, id, expanded, frame, latest, next, t, running = n
       const nearest = opponents
         .map((r) => ({ name: m.players[r[1]].name, d: Math.hypot(x - r[2], y - r[3]) }))
         .sort((a, b) => a.d - b.d)[0];
-      html += `<div class="profile-location"><strong>${zone} third</strong><span>${number(x, 1)}, ${number(y, 1)} m</span>${nearest ? '<small>Nearest mapped opponent · ' + esc(nearest.name) + ' · ' + number(nearest.d, 1) + ' m</small>' : ''}</div>`;
+      html += `<div class="profile-location"><strong>${zone} third</strong><span>${number(x, 1)}, ${number(y, 1)} m</span>${nearest ? '<small>Nearest mapped opponent · ' + esc(nearest.name) + ' · ' + number(nearest.d, 1) + ' m</small>' : '<small>No opponent mapped</small>'}</div>`;
+    } else {
+      html += '<div class="profile-location idle"><strong>Not on the map right now</strong><span></span><small>His position shows when he is in view</small></div>';
     }
+    // "Last" is the action before the one he is on: sitting on an action, a second press goes one further back
+    const lastEvent = latest && t - latest.time_s > 0.75 ? latest : before;
     const role = (p.position_group || p.role || 'Player').replace(/_/g, ' ');
-    html += `<div class="profile-more"><p>${esc(role)}</p>${running ? runningHTML(running) : `<p>${number(p.visible_seconds == null ? null : p.visible_seconds / 60, 1)} min observed · ${number(p.actions?.passes)} passes · ${number(p.actions?.dribbles)} dribbles · ${number(p.physical?.top_speed_kmh, 1)} km/h peak</p>`}<div class="moment-list">${latest ? `<button data-jump="${latest.time_s}">Last · ${esc(stamp)}</button>` : '<small class="muted">No credited action yet.</small>'}${next ? `<button data-jump="${next.time_s}">Next · ${clock(next.time_s)} ${esc(eventName(next))}</button>` : ''}</div></div>`;
+    html += `<div class="profile-more"><p>${esc(role)}</p>${running ? runningHTML(running) : `<p>${number(p.visible_seconds == null ? null : p.visible_seconds / 60, 1)} min observed · ${number(p.actions?.passes)} passes · ${number(p.actions?.dribbles)} dribbles · ${number(p.physical?.top_speed_kmh, 1)} km/h peak</p>`}<div class="moment-list">${momentButton('Last', lastEvent, stampOf, 'No earlier action')}${momentButton('Next', next, stampOf, 'No later action')}</div></div>`;
   }
   return html;
 }

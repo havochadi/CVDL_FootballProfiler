@@ -76,5 +76,4 @@ def test_a_recording_is_measured_from_its_halves_and_cached_until_a_file_changes
 def test_unknown_recordings_and_missing_comparisons_are_handled(client, isolated_data, tmp_path, monkeypatch):
     monkeypatch.setattr(S, 'EVIDENCE', tmp_path / 'evidence')
     assert client.get('/api/studio/insights/recordings/nothing').status_code == 404
-    assert client.get('/api/studio/insights/retraining').json() == {}
     assert client.get('/api/studio/insights/corpus').json() == {'recordings': []}

@@ -410,37 +410,6 @@ a.ch-bar:hover .ch-bar-label span {
   font: 0.8rem var(--mono);
   margin: 8px 0 0;
 }
-.ins-deltas {
-  display: grid;
-  gap: 6px;
-}
-.ins-delta {
-  display: grid;
-  grid-template-columns: 1fr auto auto auto;
-  gap: 10px;
-  align-items: baseline;
-  padding: 7px 0;
-  border-bottom: 1px solid #2c353a;
-  font-size: 0.86rem;
-}
-.ins-delta em {
-  font: 0.82rem var(--mono);
-  color: #9aa7ad;
-  font-style: normal;
-}
-.ins-delta i {
-  color: #7d8a93;
-  font-style: normal;
-}
-.ins-delta strong {
-  font: 600 0.9rem var(--mono);
-}
-.ins-delta .up {
-  color: var(--lime);
-}
-.ins-delta .down {
-  color: #ff977c;
-}
 .ins-stacked {
   display: grid;
   gap: 8px;

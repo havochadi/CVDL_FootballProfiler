@@ -21,17 +21,12 @@ async function getJSON(url) {
   if (!r.ok) throw Error((await r.json().catch(() => ({}))).detail || 'The local engine did not answer.');
   return r.json();
 }
-let corpusRequest = null,
-  retrainRequest = null;
+let corpusRequest = null;
 const details = new Map();
 export function loadCorpus(force = false) {
   if (force || !corpusRequest)
     corpusRequest = getJSON('/api/studio/insights/corpus').catch((e) => ((corpusRequest = null), Promise.reject(e)));
   return corpusRequest;
-}
-export function loadRetraining() {
-  retrainRequest ??= getJSON('/api/studio/insights/retraining').catch(() => ({}));
-  return retrainRequest;
 }
 export function loadDetail(id) {
   if (!details.has(id))
@@ -128,22 +123,11 @@ function playerRows(r, field, limit = 10) {
 const confidenceLabels = ['0', '.1', '.2', '.3', '.4', '.5', '.6', '.7', '.8', '.9'];
 
 /* Each group gives four headline numbers, the charts worth looking at first, and the rest. */
-function sectionA(r, corpus, retrain) {
+function sectionA(r, corpus) {
   const players = continuous(r, 'players_per_minute');
   const cuts = continuous(r, 'cuts_per_minute');
   const classes = [['player', 'Players', C.lime], ['goalkeeper', 'Goalkeepers', C.amber], ['referee', 'Referees', C.grey]].map(([k, label, colour]) => ({ label, value: sum(r.halves, (h) => h.class_counts?.[k]), colour }));
-  const old = (retrain.matches || []).find((m) => m.id === r.id);
-  const delta = (key, label, format, better = 'high') => {
-    const a = old?.before?.[key],
-      b = old?.after?.[key];
-    if (!finite(a) || !finite(b)) return '';
-    const up = better === 'high' ? b >= a : better === 'low' ? b <= a : null;      // null: a score, not a quality: no colour
-    return `<div class="ins-delta"><span>${esc(label)}</span><em>${esc(format(a))}</em><i>→</i><strong class="${up === null ? '' : up ? 'up' : 'down'}">${esc(format(b))}</strong></div>`;
-  };
   const confidence = card('Detection confidence', 'How sure the detector was about each player box. A tall right-hand side is a confident detector.', ch.columns({ labels: confidenceLabels, series: [{ name: 'Boxes', values: sum2(r.halves.map((h) => h.confidence_hist)), colour: C.blue }], format: fixed(0), title: 'Confidence histogram' }));
-  const retrained = old
-    ? card('Before and after retraining', 'This recording with the Roboflow detectors, then with the retrained detector. Mean confidence is a score, not accuracy: it fell because the retrained detector is less sure of small, distant players, while it finds more of them and fits its boxes more tightly (EXPERIMENTS.md, E19).', `<div class="ins-deltas">${delta('players_per_frame', 'Players per frame', fixed(1))}${delta('confidence_mean', 'Mean confidence', percent, 'none')}${delta('tracklets', 'Tracklets (fewer is better)', fixed(0), 'low')}${delta('named_share', 'Shirt-number coverage', percent)}</div>`)
-    : '';
   return {
     stats: [
       stat('Players per frame', number(metric('ppf').get(r), 1), 'on pitch-view frames'),
@@ -153,10 +137,9 @@ function sectionA(r, corpus, retrain) {
     ],
     primary: [
       card('Players found through the match', 'Mean players and goalkeepers per pitch-view frame, minute by minute.', ch.lines({ x: players.x, series: [{ name: 'Players per frame', values: players.values, colour: C.lime }], area: true, yMax: 24, marks: players.markers, xFormat: minuteLabel, height: 220, title: 'Players found per minute' })),
-      retrained || confidence,
+      confidence,
     ],
     secondary: [
-      retrained ? confidence : '',
       card('Size of the players in the picture', 'Box height in pixels. Small players far from the camera are the hardest to detect.', ch.columns({ labels: ['< 40 px', '40–80', '80–150', '150–300', '> 300'], series: [{ name: 'Boxes', values: sum2(r.halves.map((h) => h.height_hist)), colour: C.coral }], format: fixed(0), title: 'Box height histogram' })),
       card('How long each track lasts', 'Tracklets by length. Camera cuts end every track, so most are short.', ch.columns({ labels: ['< 2 s', '2–5 s', '5–10 s', '10–30 s', '> 30 s'], series: [{ name: 'Tracklets', values: sum2(r.halves.map((h) => h.tracklet_hist)), colour: C.teal }], format: fixed(0), title: 'Tracklet length histogram' })),
       card('Camera cuts per minute', 'Each cut restarts the tracker. Replays and close-ups appear as bursts of cuts.', ch.columns({ labels: cuts.x.map(minuteLabel), series: [{ name: 'Cuts', values: cuts.values, colour: C.violet }], format: fixed(0), height: 190, title: 'Cuts per minute' })),
@@ -254,7 +237,7 @@ function sectionD(r, corpus) {
   };
 }
 
-function sectionE(r, corpus, retrain, selected) {
+function sectionE(r, corpus, selected) {
   const stats = r.stats || {};
   const zones = ['walk', 'jog', 'run', 'high_speed', 'sprint'];
   const people = (r.players || []).filter((p) => finite(p.distance_m) && finite(p.top_speed_kmh) && p.distance_m > 0);
@@ -288,16 +271,16 @@ const sectionNames = { A: 'Detection & tracking', B: 'Pitch mapping & teams', C:
 
 async function dashboard(node, id, keys, withPicker, rows) {
   node.innerHTML = loading('Measuring this recording…');
-  let r, corpus, retrain;
+  let r, corpus;
   try {
-    [r, corpus, retrain] = await Promise.all([loadDetail(id), loadCorpus().catch(() => ({ recordings: [] })), loadRetraining()]);
+    [r, corpus] = await Promise.all([loadDetail(id), loadCorpus().catch(() => ({ recordings: [] }))]);
   } catch (e) {
     node.innerHTML = failure(e);
     return;
   }
   let selected = null;
   const draw = () => {
-    const parts = Object.fromEntries(keys.map((k) => [k, sections[k](r, corpus, retrain, selected)]));
+    const parts = Object.fromEntries(keys.map((k) => [k, sections[k](r, corpus, selected)]));
     if (keys.length === 1) {
       const p = parts[keys[0]];
       node.innerHTML =

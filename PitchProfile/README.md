@@ -164,9 +164,7 @@ opponent, or expand the board to follow it during playback.
 **All models** shows the five groups together at the replay clock. Open a segment
 for its detector boxes, calibration evidence, shirt readings, action decisions
 or movement statistics. **Model overlay** toggles the video annotations.
-**Performance** has four views. **Overview** shows what the whole archive measured, what
-retraining the detector changed match by match (from `evidence/rerun_comparison.json`, made by
-`scripts/evaluation/compare_reruns.py --before <earlier datasets folder>`), the project's
+**Performance** has four views. **Overview** shows what the whole archive measured, the project's
 progress and every experiment. **All matches** compares every recording on one table, a
 choosable scatter plot, distributions, event mix and kit separation. **Single match** charts one
 recording model by model, and **Benchmarks** reads the saved training logs and labelled
