@@ -149,6 +149,60 @@ To cache new downloaded fixtures and available images:
 .\.venv\Scripts\python.exe scripts\sync_match_context.py --match Chelsea --refresh
 ```
 
+## The model overlay
+
+In **Match centre** and **All models**, the **Model overlay** button draws what the models found on the footage.
+The chips beside it (A to E) choose which groups are drawn; they are remembered between visits.
+
+| Chip | Draws |
+| --- | --- |
+| A Detection | Every box the detector found, and the ball |
+| B Pitch & teams | The pitch lines (when the pitch is fitted) and team colours: on the boxes, or as a dot at the feet when boxes are off |
+| C Identity | Shirt numbers on the boxes and the selected player's name |
+| D Events | The player involved in the latest event, highlighted, with the event's name |
+| E Speed | The selected player's peak speed |
+
+The pages of one group (Detection & tracking, Pitch mapping and so on) always draw that group; the chips apply to the
+combined view only. The heading on the picture lists the groups drawn, and the line beside the chips says what was
+drawn in this shot (for example "32 boxes · 16 labels · pitch lines") or why nothing was: a crowd shot with no players,
+no pitch fit, or no shirt numbers read. A chip can look like it does nothing when its group has nothing to draw in
+that shot; the Dortmund v Wolfsburg halves, for instance, often have no pitch fit or numbers in a wide shot.
+
+## Live mode
+
+**Live** in the Studio runs the stages that need only the past on a video as it plays. It is for watching the
+detector, the camera-cut rule, the tracker and the team colours work in real time; the analysis of a whole half
+is still the batch pipeline below.
+
+1. Open **Live** in the side bar.
+2. Choose **Replay a match** (any analysed match or half, from a start minute, at real time, half or double
+   speed) or **Stream or camera** (an `rtsp://`, `rtmp://`, `http(s)://` or `udp://` address, or a camera
+   number such as `0`).
+3. Press **Start**. The models take about 15 seconds to load, then the annotated picture appears with boxes
+   in team colours and the tracker's IDs, the ball, and (when the pitch lines are in view) a pitch map.
+
+| Runs live | Left to the analysis afterwards (it needs the whole half) |
+| --- | --- |
+| YOLO26x detection every second frame (12.5 samples a second), the camera-cut rule (tracks end at a cut), BoT-SORT tracking, torso-colour team groups A and B, pitch fit and map every fourth sample | Shirt numbers and names, the ball path, attack direction, events, statistics, the link between camera shots |
+
+- A YouTube or Twitch link is a web page, not a video stream, so OpenCV cannot open it. With the optional
+  packages in `requirements-live.txt` (`pip install -r requirements-live.txt`: `yt-dlp` and `yt-dlp-ejs`; YouTube
+  also needs Node.js on the PATH) the app lets yt-dlp fetch the stream, decodes it with ffmpeg at up to 720p, and
+  paces it to the broadcast. Without them the page says what to install. A direct `.m3u8`, `.mp4` or `rtsp://`
+  address always works. Use it only on footage you are allowed to analyse: downloading from YouTube is limited
+  by its terms of service.
+- Team groups A and B are colour clusters formed while playing; they are not tied to a club.
+- When processing is late, whole samples are skipped and counted ("Skipped to keep up") so the delay does not
+  grow. The page shows the delay, the processing rate and the skipped samples.
+- One session runs at a time, and it uses the GPU: do not run `analyse_matches.py` at the same time. A session
+  nobody is watching stops after 60 seconds.
+- Endpoints: `GET /api/live/sources`, `POST /api/live/start`, `POST /api/live/stop`, `GET /api/live/status`,
+  `GET /api/live/stream` (motion JPEG), `GET /api/live/frame.jpg`. Code: `football_profiler/live.py`,
+  `static/studio-live.js`; tests: `tests/test_live.py`; speed test: `scripts/evaluation/measure_live.py`.
+
+Measured on the RTX 3090 (EXPERIMENTS.md, E18): 12.51 samples a second against 12.5 needed, none skipped, a mean
+delay of 52 ms over 3 minutes with the pitch map on.
+
 ## Pipeline
 
 Detection is the only GPU-heavy stage. Its raw evidence is saved, so every later

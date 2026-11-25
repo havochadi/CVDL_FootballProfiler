@@ -635,6 +635,90 @@ Scored with one identity per player over the whole half, every cut ends every id
 8.9 to 9.9 and IDF1 4.0 to 4.6 for all four rows. That is the cost of a cut every 8 seconds,
 which the identity stage (Group C) exists to repair, not a fault of the tracker.
 
+### E18. Running the pipeline live (25 November)
+
+`football_profiler/live.py` runs the detector, the camera-cut rule, the tracker, online team colours and the
+pitch fit on a video at the clock's pace (Studio, **Live**). `scripts/evaluation/measure_live.py` replays Chelsea v
+Manchester United's first half from minute 10 through the web API for 3 minutes and reads the status.
+
+| | Samples a second (12.5 needed) | Samples | Skipped | Delay, mean | Delay, worst average | Camera cuts |
+| --- | --- | --- | --- | --- | --- | --- |
+| YOLO26x, tracker, cuts, team colours, pitch map | 12.51 | 2,265 | 0 | 52 ms | 75 ms | 23 |
+
+Processing time only (the time from a picture arriving to its annotated picture being ready), 45-second windows
+after a 30-sample warm-up, on the same GPU:
+
+| Source | Samples a second | Skipped | Work per sample (80 ms available) |
+| --- | --- | --- | --- |
+| Chelsea v Manchester United first half, replayed from a file, pitch map on | 12.50 | 0 of 565 | 49 ms |
+| A YouTube link (Manchester United v Ipswich highlights, 720p), via yt-dlp and ffmpeg, pitch map on | 12.49 | 0 of 564 | 47 ms |
+| The same YouTube link, pitch map off | 12.49 | 0 of 563 | 33 ms |
+
+What it showed:
+
+- The detection side keeps up with real time on one RTX 3090 with a little room (80 ms is the budget per
+  sample), so the pipeline cannot be called too slow to run live. What is not live is the stages that need the
+  whole half (shirt numbers and names, the ball path, attack direction, events, statistics).
+- Other work on the GPU takes that room: in the batch re-run of 23 November two detector jobs at once fell
+  from 15 to 6 samples a second each. Run nothing else on the GPU during a live session.
+- The pitch map costs about 14 ms of the 80 ms per sample; switching it off leaves most of the room for a slower GPU.
+- The delay figure of a stream also counts the wait for the next picture (up to 80 ms), so it reads higher than
+  the same work on a file: compare the work per sample instead.
+- Straight after a server restart, one YouTube run ran for about 40 seconds at 9 samples a second with 51 skipped;
+  repeated runs afterwards did not. The cause was not found (nothing else was using the GPU when it was checked).
+- A YouTube link starts about 8 seconds later than a file (yt-dlp finds the stream, ffmpeg starts decoding).
+- Start-up takes about 15 seconds (models and warm-up). The first samples can be skipped while it settles.
+- Team groups A and B are found while playing and are not bound to a club; shirt-number names are not shown.
+
+### E19. Why the detector's mean confidence fell after retraining (25 November)
+
+The studio's "Before and after retraining" card showed the mean confidence of player boxes falling (for example
+Dortmund v Wolfsburg 82.5% to 61.8%). `scripts/evaluation/compare_confidence.py` reads the tracker output and the hand
+labels saved for the 49 SoccerNet test clips (E10, E13) and asks whether the retrained detectors got worse or only
+score differently.
+
+Every tracked person box (a box counts as on a labelled person at IoU 0.5):
+
+| | Boxes | Mean confidence | Boxes on a labelled person | Boxes not on one | Under 0.3 | 0.8 or more | Labelled people found | Boxes that are right |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Roboflow | 238,125 | 0.836 | 0.859 | 0.656 | 2.2% | 79.4% | 79.6% | 88.7% |
+| Retrained YOLOv8x | 258,288 | 0.734 | 0.745 | 0.474 | 1.1% | 46.0% | 93.5% | 96.0% |
+| YOLO26x | 258,583 | 0.750 | 0.760 | 0.493 | 0.8% | 47.7% | 94.0% | 96.4% |
+
+The same 206,559 people (same frame, found by all three detectors):
+
+| | Mean confidence | Median | Mean IoU with the label | Correlation of confidence with IoU |
+| --- | --- | --- | --- | --- |
+| Roboflow | 0.860 | 0.908 | 0.793 | 0.19 |
+| Retrained YOLOv8x | 0.757 | 0.802 | 0.831 | 0.37 |
+| YOLO26x | 0.774 | 0.803 | 0.833 | 0.32 |
+
+Mean confidence of those people by their height (pixels at 720p), Roboflow / YOLOv8x / YOLO26x: under 60 px
+0.813 / 0.688 / 0.725, 60 to 100 px 0.873 / 0.722 / 0.749, 100 to 160 px 0.863 / 0.779 / 0.789, over 160 px
+0.776 / 0.819 / 0.826.
+
+What it showed:
+
+- The drop is not extra weak boxes. The share of boxes under 0.3 fell (2.2% to about 1%), and so did the score of the
+  boxes that are not on anyone (0.66 to 0.47 or 0.49). The correct boxes score lower (0.86 to 0.75).
+- It is the scores, not the people: on the same 206,559 people the retrained detectors score 0.09 to 0.10 lower,
+  while their boxes fit the hand labels better (IoU 0.79 to 0.83) and they find 14 points more of the labelled people.
+- Roboflow's scores were bunched at the top (79% of boxes at 0.8 or more) whatever the box: 89% of its boxes were right
+  and it found 80% of the people. The retrained scores are spread out and tell right from wrong more clearly (right
+  boxes 0.75 against wrong 0.47, a gap of 0.27; Roboflow 0.86 against 0.66, 0.20), and follow the box fit more
+  closely (correlation with IoU 0.19 to 0.37). Confidence is a score, not accuracy, and is not comparable between detectors.
+- The drop is concentrated on small, distant people (under 100 px: 0.81 to 0.87 falls to 0.69 to 0.75); for the
+  largest people (over 160 px) the retrained detectors score higher than Roboflow.
+- The size of the drop depends on the broadcast. The four studio matches that have a Roboflow run: Chelsea v
+  Manchester United 0.810 to 0.760, Tottenham v Liverpool 0.837 to 0.725, Villarreal v Real Madrid 0.856 to 0.685,
+  Dortmund v Wolfsburg 0.825 to 0.618. The test clips come from the data the retrained detectors were trained on, so
+  they probably understate the fall on other broadcasts. Accuracy on those broadcasts has not been measured (they have
+  no hand labels); E13's three unseen FOOTPASS games found 94.1% of player time with the same detector.
+
+Not tested: why the scores moved. The likely reason is that these detectors' scores are trained to follow how well
+the box fits the label, and the retraining labels are tight hand-drawn boxes that include small and partly hidden
+people, so the detector is rightly less sure of them. Checking would need a calibration test against the labels.
+
 ## 6. The pipeline now
 
 | Part | What runs | Where |

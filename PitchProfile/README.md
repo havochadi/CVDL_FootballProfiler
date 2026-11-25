@@ -85,6 +85,12 @@ Advanced track merging is kept in a separate collapsed section. **Stats & maps**
 To add matches, `scripts\download_soccernet_720p.py --sample N --download`
 fetches N more games (720p halves only) with your Hugging Face login.
 
+## Run it live
+
+**Live** in the Studio replays a match at real time (or follows a stream or camera) and shows the detector,
+camera-cut rule, tracker, team colours and a pitch map as it goes. Names, events and statistics still come from
+the analysis of the whole half. Details, limits and measured speed: `FULL_MATCH_ANALYSIS.md`, section "Live mode".
+
 ## Review players
 
 1. In **Review players**, select a match and use the team filter to work through
