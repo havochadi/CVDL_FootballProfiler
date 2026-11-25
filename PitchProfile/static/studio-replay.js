@@ -271,28 +271,33 @@ export function mapFrame(m, frame, selected, options, trails, pass, t) {
   el('map-empty').textContent = frame ? 'No mapped players in this frame' : 'Loading tracking…';
 }
 
-export function drawOverlay(m, frame, tab, enabled, selected, action) {
+export function drawOverlay(m, frame, tab, enabled, selected, action, layers = {}) {
+  // In the combined view every group can be switched off: A boxes and ball, B pitch lines and team colours,
+  // C numbers and names, D event highlights, E speed labels. A single group's own page always draws that group.
+  const combined = tab === 'all';
+  const on = (k) => !combined || layers[k] !== false;
+  const drawn = { boxes: 0, labels: 0, dots: 0, pitch: false, ball: false };
   const canvas = el('boxes'),
     video = el('video'),
     ctx = canvas.getContext('2d');
   const cw = canvas.clientWidth,
     ch = canvas.clientHeight,
     dpr = window.devicePixelRatio || 1;
-  if (!cw || !ch) return;
+  if (!cw || !ch) return drawn;
   if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cw, ch);
-  if (!m || !enabled || !frame || !m.width || !m.height) return;
+  if (!m || !enabled || !frame || !m.width || !m.height) return drawn;
   const ratio = (video.videoWidth || m.width) / (video.videoHeight || m.height);
   const w = Math.min(cw, ch * ratio),
     h = w / ratio,
     sx = w / m.width,
     sy = h / m.height;
   ctx.translate((cw - w) / 2, (ch - h) / 2);
-  if (frame.calibration) {
+  if (frame.calibration && on('B')) {
     const H = frame.calibration[1];
     ctx.lineWidth = tab === 'B' ? 1.8 : 1;
     ctx.strokeStyle = tab === 'B' ? '#d6fc86' : '#d1ff926e';
@@ -313,25 +318,28 @@ export function drawOverlay(m, frame, tab, enabled, selected, action) {
         connected = true;
       }
       ctx.stroke();
+      if (connected) drawn.pitch = true;
     }
     ctx.setLineDash([]);
   }
-  function box(x, y, bw, bh, tint, label, active = false) {
+  function box(x, y, bw, bh, tint, label, active = false, outline = true) {
     if (![x, y, bw, bh].every(Number.isFinite)) return;
     x *= sx;
     y *= sy;
     bw *= sx;
     bh *= sy;
     const c = Math.min(6, bw / 2, bh / 2);
+    if (outline) drawn.boxes++;
+    if (label) drawn.labels++;
     ctx.strokeStyle = tint;
     ctx.lineWidth = active ? 2 : 1.3;
     ctx.beginPath();
-    for (const [a, b, hdir, vdir] of [
+    for (const [a, b, hdir, vdir] of outline ? [
       [x, y, 1, 1],
       [x + bw, y, -1, 1],
       [x, y + bh, 1, -1],
       [x + bw, y + bh, -1, -1],
-    ]) {
+    ] : []) {
       ctx.moveTo(a + hdir * c, b);
       ctx.lineTo(a, b);
       ctx.lineTo(a, b + vdir * c);
@@ -347,7 +355,7 @@ export function drawOverlay(m, frame, tab, enabled, selected, action) {
       ctx.fillText(label, labelX + 3, Math.max(10, y - 4), w - 6);
     }
   }
-  if (tab === 'all' && frame.rawAvailable) {
+  if (tab === 'all' && frame.rawAvailable && on('A')) {
     frame.detections.forEach(([, , , x, y, bw, bh]) => box(x, y, bw, bh, '#e4e8ea80', ''));
   }
   if (tab === 'A' && frame.rawAvailable) {
@@ -365,7 +373,7 @@ export function drawOverlay(m, frame, tab, enabled, selected, action) {
     for (const [, id, px, py, x, y, bw, bh, conf] of frame.players) {
       const p = m.players[id];
       if (!p) continue;
-      const tint = selected === id ? '#c6ff6d' : colour(p.team_key);
+      const tint = selected === id ? '#c6ff6d' : combined && !on('B') ? '#e4e8eacc' : colour(p.team_key);
       if (tab === 'B') {
         if (!validPoint(px, py)) continue;
         ctx.fillStyle = tint;
@@ -373,27 +381,38 @@ export function drawOverlay(m, frame, tab, enabled, selected, action) {
         ctx.arc((x + bw / 2) * sx, (y + bh) * sy, 3, 0, 2 * Math.PI);
         ctx.fill();
       } else {
-        const acting = action?.identity === id;
+        const acting = action?.identity === id && on('D');
         if (tab === 'D' && !acting && id !== selected) continue;
-        let label = p.jersey != null ? '#' + p.jersey : '';
+        let label = p.jersey != null && on('C') ? '#' + p.jersey : '';
         if (tab === 'A') label = pct(conf);
-        if (tab === 'C' || id === selected) label = p.name;
+        if (tab === 'C' || (id === selected && !combined)) label = p.name;
         if (tab === 'E' && Number.isFinite(p.physical?.top_speed_kmh))
           label = number(p.physical.top_speed_kmh, 1) + ' km/h peak';
-        if (tab === 'all' && (acting || id === selected))
-          label =
-            p.name +
-            (Number.isFinite(p.physical?.top_speed_kmh)
-              ? ' · peak ' + number(p.physical.top_speed_kmh, 1) + ' km/h'
-              : '');
+        if (combined && (acting || id === selected)) {
+          const parts = [];
+          if (on('C')) parts.push(p.name);
+          if (on('E') && Number.isFinite(p.physical?.top_speed_kmh))
+            parts.push('peak ' + number(p.physical.top_speed_kmh, 1) + ' km/h');
+          label = parts.join(' · ');
+        }
         if (acting && ['centre', 'D', 'all'].includes(tab))
-          label = (tab === 'all' ? label + ' · ' : '') + eventName(action);
-        box(x, y, bw, bh, tint, label, id === selected || acting);
+          label = (combined && label ? label + ' · ' : '') + eventName(action);
+        const outline = !combined || on('A') || id === selected || acting;
+        if (combined && !outline && on('B') && validPoint(px, py)) {
+          // boxes are off but pitch & teams are on: a team-coloured dot at the feet, as on the pitch page
+          ctx.fillStyle = tint;
+          ctx.beginPath();
+          ctx.arc((x + bw / 2) * sx, (y + bh) * sy, 3, 0, 2 * Math.PI);
+          ctx.fill();
+          drawn.dots++;
+        }
+        if (!outline && !label) continue;
+        box(x, y, bw, bh, tint, label, id === selected || acting, outline);
       }
     }
   }
   const b = frame.ball;
-  if (b && Number.isFinite(b[3]) && Number.isFinite(b[4])) {
+  if (b && Number.isFinite(b[3]) && Number.isFinite(b[4]) && on('A')) {
     ctx.strokeStyle = '#eaff90';
     ctx.lineWidth = 1.6;
     ctx.setLineDash(b[5] ? [2, 2] : []);
@@ -401,7 +420,9 @@ export function drawOverlay(m, frame, tab, enabled, selected, action) {
     ctx.arc(b[3] * sx, b[4] * sy, 6, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.setLineDash([]);
+    drawn.ball = true;
   }
+  return drawn;
 }
 
 export function profileCard(m, id, expanded, frame, latest, next, t) {

@@ -1,6 +1,6 @@
 import { esc, number, pct, clock, groups, matchTitle, scope } from './studio-views.js';
 import * as ch from './studio-charts.js';
-import { journey, benchmarks } from './studio-journey.js';
+import { benchmarks } from './studio-journey.js';
 
 const { C, card, stat, legend } = ch;
 const finite = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -65,7 +65,6 @@ export const METRICS = [
 const metric = (key) => METRICS.find((m) => m.key === key);
 const title = (r) => (r.fixture_teams?.home && r.fixture_teams.away ? r.fixture_teams.home + ' v ' + r.fixture_teams.away : r.title);
 const shortTitle = (r) => (r.fixture_teams?.home && r.fixture_teams.away ? r.fixture_teams.home + ' v ' + r.fixture_teams.away : r.title);
-const link = (r) => '#performance/' + encodeURIComponent(r.id);
 const clubName = (r, key) => r.teams?.clubs?.[key] || 'Kit group ' + key;
 const dateText = (r) => (r.date || '').slice(0, 10);
 
@@ -113,174 +112,6 @@ function continuous(r, key) {
 }
 const minuteLabel = (v) => v + '′';
 
-function pickerRow(rows, id) {
-  return `<label class="recording-picker">Recording<select data-recording-tab="performance">${rows
-    .map((row) => `<option value="${esc(row.id)}" ${row.id === id ? 'selected' : ''}>${esc(matchTitle(row) + ' · ' + scope(row))}</option>`)
-    .join('')}</select></label>`;
-}
-
-/* ---------- overview ---------- */
-function retrainingCards(report) {
-  const rows = (report.matches || []).filter((m) => m.before && m.after);
-  if (!rows.length) return '';
-  const best = (key) => rows.map((m) => ({ label: shortTitle(m), before: m.before[key], after: m.after[key], href: '#performance/' + encodeURIComponent(m.id) }));
-  const better = (key) => rows.filter((m) => finite(m.after[key]) && finite(m.before[key]) && m.after[key] > m.before[key]).length;
-  const total = rows.length;
-  const ppf = best('players_per_frame');
-  const names = best('named_share');
-  const events = best('events');
-  const fewer = rows.filter((m) => m.after.players_per_frame < m.before.players_per_frame - 0.5).map((m) => shortTitle(m));
-  const callout = `<div class="ins-callout"><strong>${better('players_per_frame')} of ${total} matches</strong> show more players per frame with the retrained detector; ${fewer.length ? `<strong>${fewer.length} show fewer</strong> (${esc(fewer.join(', '))}), so the gains on the labelled clips did not carry over to every broadcast.` : 'none show fewer.'} Shirt numbers cover more on-screen time in <strong>${better('named_share')} of ${total}</strong>.</div>`;
-  return section(
-    'What retraining the detector changed',
-    `The same ${total} matches analysed before (Roboflow detectors) and after (retrained detector), measured from their saved output.`,
-    callout +
-      grid([
-        card('Players found per frame', 'Players and goalkeepers per pitch-view frame, confidence 0.3 or more.', ch.dumbbell({ rows: ppf, format: fixed(1), domain: [0, 20] })),
-        card('Shirt-number coverage', 'Share of on-screen player time carried by profiles with a shirt number.', ch.dumbbell({ rows: names, format: percent, domain: [0, 1] })),
-      ]) +
-      more('Tracking and events', [
-        card('Tracklets per recording', 'Fewer, longer tracks mean fewer breaks to repair. Lower is better.', ch.dumbbell({ rows: best('tracklets'), format: fixed(0), better: 'low' })),
-        card('Events detected', 'Events found per recording (video model and rules).', ch.dumbbell({ rows: events, format: fixed(0) })),
-      ]),
-  );
-}
-
-function journeyCards() {
-  const x = journey.stages.map((_, i) => i);
-  const fmt = (i) => journey.stages[Math.round(i)] || '';
-  const series = journey.series.map((s) => ({ name: s.name, values: s.values, colour: s.colour }));
-  const experiments = journey.experiments;
-  const count = (verdict) => experiments.filter((e) => e.verdict === verdict).length;
-  return section(
-    'How the models improved over the project',
-    'Measured on three unseen FOOTPASS games (2.03 million player samples). Each step is a change recorded in EXPERIMENTS.md.',
-    grid([
-      card('Accuracy at each stage of the project', 'Share of visible player time and credited actions that were right.', ch.lines({ x, series, yMax: 100, format: (v) => v + '%', xFormat: fmt, height: 250, title: 'Accuracy at each stage' }) + legend(series.map((s) => [s.name, s.colour]))),
-      card('Detector and tracker on SoccerNet clips', 'Tracking score (HOTA) after each experiment on the 49 hand-labelled test clips.', ch.hbars({ rows: journey.hota.map((h) => ({ label: h.name, note: h.note, value: h.value, colour: h.colour })), max: 70, format: fixed(1) })),
-    ]) +
-      `<details class="ins-more"><summary>All sixteen experiments <span>${count('adopted')} adopted · ${count('dropped')} not adopted · ${count('measured')} measurements</span></summary>` + card(
-        'Every change was measured before it was kept',
-        'Each experiment was compared with the previous version on data the model did not train on.',
-        `<div class="ins-experiments">${experiments.map((e) => `<div class="exp ${e.verdict}"><b>${esc(e.id)}</b><span><strong>${esc(e.name)}</strong><small>${esc(e.result)}</small></span><em>${e.verdict === 'adopted' ? 'Adopted' : e.verdict === 'dropped' ? 'Not adopted' : 'Measured'}</em></div>`).join('')}</div>`,
-        'wide',
-      ) + '</details>',
-  );
-}
-
-export async function overview(node) {
-  node.innerHTML = loading('Reading the match archive…');
-  let corpus, retrain;
-  try {
-    [corpus, retrain] = await Promise.all([loadCorpus(), loadRetraining()]);
-  } catch (e) {
-    node.innerHTML = failure(e);
-    return;
-  }
-  const rs = corpus.recordings;
-  const halves = rs.flatMap((r) => r.halves);
-  const stats = strip([
-    stat('Matches analysed', number(rs.length), number(halves.length) + ' halves, end to end'),
-    stat('Footage', hours(sum(rs, (r) => r.duration_s)), compact(sum(halves, (h) => h.samples)) + ' frames analysed'),
-    stat('Events found', number(sum(rs, (r) => r.events?.total)), 'passes, shots, tackles and more'),
-    stat('Player profiles', number(sum(rs, (r) => r.identity?.profiles)), number(sum(rs, (r) => r.identity?.with_number)) + ' with a shirt number'),
-  ]);
-  node.innerHTML =
-    stats +
-    retrainingCards(retrain) +
-    journeyCards() +
-    `<p class="ins-next"><a href="#performance/compare">Compare every match →</a><a href="#performance/${encodeURIComponent(rs[0]?.id || '')}">Open one match →</a></p>`;
-}
-
-const OVERVIEW_KEYS = ['ppf', 'view', 'named', 'credit', 'events'];
-const TABLE_KEYS = ['ppf', 'view', 'fit', 'ball', 'named', 'credit'];
-function bindHeat(node, rs, keys = OVERVIEW_KEYS, state = { sort: 'ppf', down: true }) {
-  const target = node.querySelector('[data-matrix]');
-  if (!target) return;
-  target.onclick = (e) => {
-    const b = e.target.closest('[data-heat-sort]');
-    if (!b) return;
-    const key = b.dataset.heatSort;
-    state.down = state.sort === key ? !state.down : true;
-    state.sort = key;
-    target.innerHTML = ch.heat({
-      rows: rs.map((r) => ({ ...r, label: shortTitle(r), href: link(r) })),
-      cols: keys.map((k) => metric(k)),
-      sort: key,
-      descending: state.down,
-    });
-  };
-}
-
-/* ---------- all matches ---------- */
-function eventMix(rs) {
-  const types = ['pass', 'carry', 'pressure', 'block', 'header', 'throw_in', 'recovery', 'interception', 'tackle', 'cross', 'shot'];
-  const palette = [C.lime, C.blue, C.coral, C.amber, C.violet, C.teal, C.grey, '#e9e47a', '#f08bc2', '#6fa8ff', '#ff6e6e'];
-  const totals = rs.map((r) => types.map((t) => (r.events?.by_type?.[t] ? r.events.by_type[t].video + r.events.by_type[t].rules : 0)));
-  const share = totals.map((row) => {
-    const s = row.reduce((a, b) => a + b, 0) || 1;
-    return row.map((v) => (100 * v) / s);
-  });
-  return (
-    ch.columns({ labels: rs.map((r) => (r.fixture_teams?.home || r.title || '').slice(0, 4)), series: types.map((t, k) => ({ name: t.replace('_', ' '), values: share.map((row) => row[k]), colour: palette[k] })), stacked: true, height: 250, format: (v) => number(v, 0) + '%', yMax: 100, title: 'Event mix per match' }) +
-    legend(types.map((t, k) => [t.replace('_', ' '), palette[k]]))
-  );
-}
-
-function kitTable(rs) {
-  return `<div class="ins-kits">${[...rs]
-    .sort((a, b) => (mean(a.teams?.separation || []) ?? 0) - (mean(b.teams?.separation || []) ?? 0))
-    .map((r) => {
-      const sep = mean(r.teams?.separation || []);
-      const c = r.teams?.colours || {};
-      return `<a class="kit" href="${link(r)}"><span class="swatches"><i style="background:${esc(c.A || '#555')}"></i><i style="background:${esc(c.B || '#555')}"></i></span><span class="kit-name">${esc(shortTitle(r))}</span><span class="kit-bar"><em style="width:${Math.min(100, (100 * (sep || 0)) / 80)}%"></em></span><strong>${number(sep, 0)}</strong>${r.teams?.bound ? '' : '<small>no club names</small>'}</a>`;
-    })
-    .join('')}</div>`;
-}
-
-export async function matches(node) {
-  node.innerHTML = loading('Reading the match archive…');
-  let corpus;
-  try {
-    corpus = await loadCorpus();
-  } catch (e) {
-    node.innerHTML = failure(e);
-    return;
-  }
-  const rs = corpus.recordings;
-  const keys = METRICS.map((m) => m.key);
-  const state = { sort: 'ppf', down: true };
-  const options = (selected) => keys.map((k) => `<option value="${k}" ${k === selected ? 'selected' : ''}>${esc(metric(k).label)}</option>`).join('');
-  const points = (kx, ky) => rs.map((r) => ({ x: metric(kx).get(r), y: metric(ky).get(r), label: shortTitle(r), href: link(r), colour: r.teams?.bound ? C.lime : C.coral }));
-  const drawScatter = (kx, ky) => ch.scatter({ points: points(kx, ky), xLabel: metric(kx).label, yLabel: metric(ky).label, xFormat: metric(kx).format, yFormat: metric(ky).format });
-  const bins = (k, n = 8) => histogram(rs.map((r) => metric(k).get(r)), null, n, metric(k).format, 'Recordings', true);
-  node.innerHTML =
-    strip([
-      stat('Recordings', number(rs.length)),
-      stat('Players per frame', number(mean(rs.map((r) => metric('ppf').get(r))), 1), 'archive mean'),
-      stat('Shirt-number coverage', pct(mean(rs.map((r) => metric('named').get(r)))), 'archive mean'),
-    ]) +
-    section('All measurements, all matches', 'Sort by any column to see which matches the models handled best and worst.', `<div class="ch-card wide"><div class="ch-body" data-matrix>${ch.heat({ rows: rs.map((r) => ({ ...r, label: shortTitle(r), href: link(r) })), cols: TABLE_KEYS.map((k) => metric(k)), sort: 'ppf' })}</div></div>`) +
-    section(
-      'How the measurements relate',
-      'Choose two measurements. Each point is a match; coral points have no club names saved.',
-      `<div class="ch-card wide"><div class="ins-pick"><label class="recording-picker">Horizontal<select data-axis="x">${options('view')}</select></label><label class="recording-picker">Vertical<select data-axis="y">${options('ppf')}</select></label></div><div class="ch-body" data-scatter>${drawScatter('view', 'ppf')}</div></div>`,
-    ) +
-    `<section class="ins-section">${more('More charts: distributions, event mix and kit separation', [
-      card('Kit separation', 'Larger bars mean the two kit clusters are further apart. The smallest bars are the matches where teams are least reliably told apart by colour.', kitTable(rs)),
-      card('Event mix', 'Each column is one match (first letters of the home team).', eventMix(rs)),
-      card('Players found per frame', 'Matches grouped by mean players per pitch-view frame.', bins('ppf')),
-      card('Pitch-fit success', 'Share of calibration attempts that gave a valid pitch fit.', bins('fit')),
-      card('Shirt-number coverage', 'On-screen player time carried by numbered profiles.', bins('named')),
-      card('Events per minute', 'Events found per minute of footage.', bins('events')),
-    ])}</section>`;
-  bindHeat(node, rs, TABLE_KEYS, state);
-  const redraw = () => {
-    node.querySelector('[data-scatter]').innerHTML = drawScatter(node.querySelector('[data-axis="x"]').value, node.querySelector('[data-axis="y"]').value);
-  };
-  node.querySelectorAll('[data-axis]').forEach((s) => (s.onchange = redraw));
-}
-
 /* ---------- one recording ---------- */
 const teamColour = (k) => (k === 'A' ? C.a : k === 'B' ? C.b : C.grey);
 function teamsLegend(r) {
@@ -306,12 +137,12 @@ function sectionA(r, corpus, retrain) {
     const a = old?.before?.[key],
       b = old?.after?.[key];
     if (!finite(a) || !finite(b)) return '';
-    const up = better === 'high' ? b >= a : b <= a;
-    return `<div class="ins-delta"><span>${esc(label)}</span><em>${esc(format(a))}</em><i>→</i><strong class="${up ? 'up' : 'down'}">${esc(format(b))}</strong></div>`;
+    const up = better === 'high' ? b >= a : better === 'low' ? b <= a : null;      // null: a score, not a quality: no colour
+    return `<div class="ins-delta"><span>${esc(label)}</span><em>${esc(format(a))}</em><i>→</i><strong class="${up === null ? '' : up ? 'up' : 'down'}">${esc(format(b))}</strong></div>`;
   };
   const confidence = card('Detection confidence', 'How sure the detector was about each player box. A tall right-hand side is a confident detector.', ch.columns({ labels: confidenceLabels, series: [{ name: 'Boxes', values: sum2(r.halves.map((h) => h.confidence_hist)), colour: C.blue }], format: fixed(0), title: 'Confidence histogram' }));
   const retrained = old
-    ? card('Before and after retraining', 'This recording with the Roboflow detectors, then with the retrained detector.', `<div class="ins-deltas">${delta('players_per_frame', 'Players per frame', fixed(1))}${delta('confidence_mean', 'Mean confidence', percent)}${delta('tracklets', 'Tracklets (fewer is better)', fixed(0), 'low')}${delta('named_share', 'Shirt-number coverage', percent)}</div>`)
+    ? card('Before and after retraining', 'This recording with the Roboflow detectors, then with the retrained detector. Mean confidence is a score, not accuracy: it fell because the retrained detector is less sure of small, distant players, while it finds more of them and fits its boxes more tightly (EXPERIMENTS.md, E19).', `<div class="ins-deltas">${delta('players_per_frame', 'Players per frame', fixed(1))}${delta('confidence_mean', 'Mean confidence', percent, 'none')}${delta('tracklets', 'Tracklets (fewer is better)', fixed(0), 'low')}${delta('named_share', 'Shirt-number coverage', percent)}</div>`)
     : '';
   return {
     stats: [
@@ -475,35 +306,13 @@ async function dashboard(node, id, keys, withPicker, rows) {
         strip(p.stats) +
         grid(p.primary) +
         more('More charts', p.secondary);
-    } else {
-      const link = (k) => '#' + k + '/' + encodeURIComponent(id);
-      node.innerHTML =
-        `<div class="ins-top">${pickerRow(rows, id)}<p>${esc(title(r))} · ${esc(dateText(r))} · ${clock(r.duration_s)} of footage</p></div>` +
-        keys
-          .map(
-            (k) =>
-              `<div class="ins-score"><div class="ins-score-head"><h2><i>${k}</i>${esc(sectionNames[k])}</h2><a href="${link(k)}">Open the ${esc(sectionNames[k].toLowerCase())} page →</a></div>${strip(parts[k].stats)}</div>`,
-          )
-          .join('') +
-        grid([parts.A.primary[0], parts.D.primary[1]]);
     }
     node.querySelectorAll('[data-heat-player]').forEach((s) => (s.onchange = () => ((selected = s.value), draw())));
   };
   draw();
 }
 
-/* ---------- entry points ---------- */
-export function performance(node, mode, m, rows) {
-  if (mode === 'overview') return overview(node);
-  if (mode === 'matches') return matches(node);
-  const id = m?.id || rows.find((x) => x.scope === 'match')?.id || rows[0]?.id;
-  if (!id) {
-    node.innerHTML = failure('No analysed recordings are available.');
-    return;
-  }
-  return dashboard(node, id, ['A', 'B', 'C', 'D', 'E'], true, rows);
-}
-
+/* ---------- entry point ---------- */
 export function modelPage(node, key, m, rows) {
   return dashboard(node, m.id, [key], false, rows);
 }

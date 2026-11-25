@@ -15,10 +15,10 @@ import {
 import { FrameStore, mapFrame, drawOverlay, profileCard, validPoint } from './studio-replay.js';
 import { overview, updateOverview, segmentSnapshot, stageOutput } from './studio-segments.js';
 import { openDiagnostic } from './studio-diagnostics.js';
-import { lab, modelHeader, study, instrument, cropStrip } from './studio-lab.js';
+import { modelHeader, study, instrument, cropStrip } from './studio-lab.js';
 import { openTeamEditor } from './studio-teams.js';
 
-const labels = { centre: 'Match centre', library: 'Match library', performance: 'Performance' };
+const labels = { centre: 'Match centre', library: 'Match library', live: 'Live' };
 const featuredId = 'sn-20160207-chelsea-manchester-united';
 const store = {
   library: [],
@@ -49,6 +49,52 @@ const recall = (key) => {
     return null;
   }
 };
+const OVERLAY_GROUPS = { A: 'Detection', B: 'Pitch & teams', C: 'Identity', D: 'Events', E: 'Speed' };
+store.overlayGroups = Object.fromEntries(Object.keys(OVERLAY_GROUPS).map((k) => [k, true]));
+try {
+  const saved = JSON.parse(recall('studio-overlay-groups') || '{}');
+  for (const k of Object.keys(OVERLAY_GROUPS)) if (saved[k] === false) store.overlayGroups[k] = false;
+} catch {}
+function overlayHud() {
+  if (!store.overlay) return '';
+  if (groups[store.tab]) return 'GROUP ' + store.tab;
+  const off = Object.keys(OVERLAY_GROUPS).filter((k) => !store.overlayGroups[k]);
+  const shown = Object.keys(OVERLAY_GROUPS).filter((k) => store.overlayGroups[k]);
+  return off.length ? 'MODEL OVERLAY · ' + (shown.join(' ') || 'NONE') : 'MODEL OVERLAY';
+}
+function overlayChips() {
+  const chips = el('overlay-groups');
+  chips.hidden = !store.overlay || !!groups[store.tab];
+  el('overlay-note').hidden = chips.hidden;
+  if (chips.hidden) el('overlay-note').textContent = '';
+  chips.querySelectorAll('[data-group]').forEach((b) =>
+    b.setAttribute('aria-pressed', String(store.overlayGroups[b.dataset.group])),
+  );
+  el('stage-hud').textContent = overlayHud();
+}
+// What the overlay drew in this shot, so a press that changes nothing still says why.
+function overlayNote(drawn, frame) {
+  const note = el('overlay-note');
+  if (!note || !drawn || el('overlay-groups').hidden) return;
+  const g = store.overlayGroups;
+  const parts = [];
+  if (g.A && drawn.boxes) parts.push(drawn.boxes + ' boxes');
+  if ((g.C || g.D || g.E) && drawn.labels) parts.push(drawn.labels + ' labels');
+  if (g.B && drawn.pitch) parts.push('pitch lines');
+  if (g.B && drawn.dots) parts.push(drawn.dots + ' team dots');
+  if (g.A && drawn.ball) parts.push('ball');
+  const empty = !(drawn.boxes + drawn.labels + drawn.dots) && !drawn.pitch && !drawn.ball;
+  const people = frame ? (frame.detections?.length || 0) + (frame.players?.length || 0) : 0;
+  const missing = [];
+  if (g.B && !drawn.pitch && !drawn.dots) missing.push('pitch lines (the pitch is not fitted in this shot)');
+  if (g.C && !drawn.labels) missing.push('shirt numbers (none read in this shot)');
+  let text;
+  if (!Object.values(g).some(Boolean)) text = 'No group selected';
+  else if (empty && !people) text = 'Nothing to draw in this shot: no players in view';
+  else if (empty) text = 'Nothing to show for the chosen groups: no ' + (missing.join(' or no ') || 'event or speed at this moment');
+  else text = parts.join(' · ') + (missing.length ? ' · no ' + missing.map((m) => m.split(' (')[0]).join(' or ') : '');
+  if (note.textContent !== text) note.textContent = text;
+}
 const showError = (message) => {
   el('notice').textContent = message;
   el('notice').hidden = false;
@@ -58,7 +104,8 @@ const frameURL = (m, t) =>
   encodeURIComponent(m.id) +
   '/frame?seconds=' +
   Math.max(0, Math.min(t, m.duration_seconds - 0.01));
-const hashFor = (tab, id) => '#' + tab + (tab !== 'library' && id ? '/' + encodeURIComponent(id) : '');
+const hashFor = (tab, id) =>
+  '#' + tab + (tab !== 'library' && tab !== 'live' && id ? '/' + encodeURIComponent(id) : '');
 
 async function request(url) {
   const r = await fetch(url);
@@ -224,41 +271,35 @@ function resetVideo() {
 async function route() {
   const [wanted, encodedId] = location.hash.slice(1).split('/');
   let tab = wanted === 'all' || labels[wanted] || groups[wanted] ? wanted : 'library';
-  const globalPerformance =
-    tab === 'performance' && (!encodedId || ['compare', 'benchmarks'].includes(encodedId));
   const id = encodedId
     ? decodeURIComponent(encodedId)
     : store.m?.id || recall('studio-match') || featured()?.id;
   let row = store.library.find((m) => m.id === id);
   if (!row && !encodedId) row = featured();
-  if (tab !== 'library' && !globalPerformance && !row) {
+  if (tab !== 'library' && tab !== 'live' && !row) {
     tab = 'library';
     if (encodedId) showError('This analysis is unavailable in the local library.');
   }
   const requestId = ++store.request;
   if (el('performance-dialog').open) el('performance-dialog').close();
   if (el('map-dialog').open) el('map-dialog').close();
-  if (tab === 'library' || tab === 'performance') video.pause();
+  if (tab === 'library' || tab === 'live') video.pause();
   store.tab = tab;
   store.inspect = groups[tab] ? 'dashboard' : 'live';
   el('model-research').hidden = true;
   el('model-dashboard').hidden = true;
-  document.querySelector('.fixture-heading').hidden = !!groups[tab] || tab === 'performance';
+  document.querySelector('.fixture-heading').hidden = !!groups[tab];
   navigation(tab);
-  el('workspace').hidden = tab === 'library';
-  el('library').hidden = tab !== 'library';
-  if (globalPerformance) {
-    el('stage-banner').hidden = true;
-    el('replay-workspace').hidden = true;
-    el('performance').hidden = false;
-    lab(
-      el('performance'),
-      { compare: 'matches', benchmarks: 'studies' }[encodedId] || 'overview',
-      store.m,
-      store.library,
-    );
+  el('live').hidden = tab !== 'live';
+  if (tab !== 'live' && el('live').firstChild) el('live').replaceChildren();
+  if (tab === 'live') {
+    el('workspace').hidden = true;
+    el('library').hidden = true;
+    import('./studio-live.js').then(({ livePage }) => livePage(el('live'))).catch((e) => showError(e.message));
     return;
   }
+  el('workspace').hidden = tab === 'library';
+  el('library').hidden = tab !== 'library';
   if (tab === 'library') {
     sourceOptions();
     libraryGrid();
@@ -270,7 +311,6 @@ async function route() {
     el('competition').textContent = 'Loading analysis';
     el('fixture-meta').replaceChildren();
     el('replay-workspace').hidden = true;
-    el('performance').hidden = true;
     el('stage-banner').hidden = true;
     let m;
     try {
@@ -292,13 +332,11 @@ async function route() {
     video.src = '/media/' + encodeURIComponent(m.id) + '/' + encodeURIComponent(m.video);
   }
   el('workspace').hidden = false;
-  el('performance').hidden = tab !== 'performance';
-  el('replay-workspace').hidden = tab === 'performance' || store.inspect === 'dashboard';
+  el('replay-workspace').hidden = store.inspect === 'dashboard';
   const g = groups[tab];
   el('model-instrument').hidden = !g || tab === 'B';
   el('map-panel').hidden = !!g && tab !== 'B';
   document.querySelector('.analysis-grid').hidden = !!g;
-  if (tab === 'performance') lab(el('performance'), 'match', store.m, store.library);
   if (store.inspect === 'dashboard') {
     video.pause();
     el('model-dashboard').hidden = false;
@@ -325,7 +363,7 @@ async function route() {
         : '';
     if (el('model-player')) el('model-player').value = store.selected || '';
   }
-  el('stage-hud').textContent = store.overlay ? (g ? 'GROUP ' + tab : 'MODEL OVERLAY') : '';
+  overlayChips();
   paint(true);
 }
 const timeNow = () =>
@@ -378,7 +416,7 @@ function paint(force = false) {
   if (
     !m ||
     ['research', 'dashboard'].includes(store.inspect) ||
-    ['library', 'performance'].includes(store.tab) ||
+    ['library', 'live'].includes(store.tab) ||
     !store.frames
   )
     return;
@@ -401,7 +439,18 @@ function paint(force = false) {
   const end = eventsUntil(m.events, t),
     latest = m.events[end - 1],
     live = latest && t - latest.time_s <= 2 ? latest : null;
-  drawOverlay(m, frame, store.tab === 'centre' ? 'all' : store.tab, store.overlay, store.selected, live);
+  overlayNote(
+    drawOverlay(
+      m,
+      frame,
+      store.tab === 'centre' ? 'all' : store.tab,
+      store.overlay,
+      store.selected,
+      live,
+      store.overlayGroups,
+    ),
+    frame,
+  );
   if (el('stat-scope').value === 'elapsed' && store.statEnd !== end) {
     store.statEnd = end;
     el('team-stats').innerHTML = statistics(m, end);
@@ -512,14 +561,27 @@ el('fullscreen').onclick = async () => {
     showError(e.message);
   }
 };
+el('overlay-groups').innerHTML =
+  Object.entries(OVERLAY_GROUPS)
+    .map(
+      ([k, name]) =>
+        `<button type="button" class="overlay-chip" data-group="${k}" title="${esc(groups[k].title)}" aria-pressed="true"><b>${k}</b>${esc(name)}</button>`,
+    )
+    .join('') +
+  '<button type="button" class="overlay-chip all" data-group="all" title="Show every group">All</button>';
+el('overlay-groups').onclick = (e) => {
+  const chip = e.target.closest('[data-group]');
+  if (!chip) return;
+  if (chip.dataset.group === 'all') for (const k of Object.keys(OVERLAY_GROUPS)) store.overlayGroups[k] = true;
+  else store.overlayGroups[chip.dataset.group] = !store.overlayGroups[chip.dataset.group];
+  remember('studio-overlay-groups', JSON.stringify(store.overlayGroups));
+  overlayChips();
+  paint(true);
+};
 el('overlay').onclick = () => {
   store.overlay = !store.overlay;
   el('overlay').setAttribute('aria-pressed', String(store.overlay));
-  el('stage-hud').textContent = store.overlay
-    ? groups[store.tab]
-      ? 'GROUP ' + store.tab
-      : 'MODEL OVERLAY'
-    : '';
+  overlayChips();
   paint(true);
 };
 el('feed-filter').onchange = () => paint(true);
@@ -568,14 +630,13 @@ document.addEventListener('click', (e) => {
     btn.setAttribute('aria-pressed', String(store.mapLayers[key]));
     paint(true);
   } else if (btn.dataset.tab)
-    navigate(btn.dataset.tab, btn.dataset.tab === 'performance' ? null : store.m?.id);
+    navigate(btn.dataset.tab, btn.dataset.tab === 'live' ? null : store.m?.id);
   else if (btn.dataset.open) navigate('centre', btn.dataset.open);
   else if (btn.dataset.filter) {
     store.filter = btn.dataset.filter;
     libraryGrid();
   } else if (btn.dataset.player) selectPlayer(btn.dataset.player);
   else if (btn.dataset.jump != null) {
-    if (store.tab === 'performance') navigate('centre');
     seek(Number(btn.dataset.jump));
   } else {
     store.expanded = !store.expanded;
@@ -636,7 +697,7 @@ document.addEventListener('keydown', (e) => {
     el('upload-dialog').open ||
     e.target.closest('input,button,select,a,label') ||
     !store.m ||
-    ['library', 'performance'].includes(store.tab)
+    ['library', 'live'].includes(store.tab)
   )
     return;
   if (e.key === ' ' || e.key === 'k') {

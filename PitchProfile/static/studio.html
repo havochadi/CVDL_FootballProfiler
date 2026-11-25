@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/static/studio.css" />
     <link rel="stylesheet" href="/static/studio-lab.css" />
     <link rel="stylesheet" href="/static/studio-insights.css" />
+    <link rel="stylesheet" href="/static/studio-live.css" />
     <script type="module" src="/static/studio.js"></script>
   </head>
   <body>
@@ -50,6 +51,7 @@
           <i data-icon="activity"></i><span id="job-text"></span
           ><progress id="job-progress" max="1"></progress>
         </div>
+        <section id="live" hidden></section>
         <section id="library" hidden>
           <div class="section-intro">
             <div>
@@ -57,9 +59,6 @@
               <h1>Match library</h1>
               <p>Open a saved analysis or process your own footage.</p>
             </div>
-            <a class="secondary library-results" href="#performance"
-              ><i data-icon="performance"></i>Explore model results</a
-            >
           </div>
           <div id="source-options"></div>
           <h2 class="library-heading">Saved analyses <span id="library-count"></span></h2>
@@ -102,6 +101,8 @@
                   <button id="overlay" class="layer-toggle" aria-pressed="true">
                     <i data-icon="layers"></i>Model overlay<span class="toggle-track"></span>
                   </button>
+                  <div id="overlay-groups" class="overlay-groups" role="group" aria-label="Overlay groups"></div>
+                  <span id="overlay-note" class="overlay-note" role="status"></span>
                 </div>
                 <div id="player-shell">
                   <div id="screen">
@@ -267,7 +268,6 @@
               </section>
             </div>
           </div>
-          <section id="performance" hidden></section>
         </div>
       </main>
     </div>

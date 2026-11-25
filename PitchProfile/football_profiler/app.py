@@ -22,6 +22,7 @@ from .studio_corpus import router as studio_corpus_router
 from .studio_research import router as studio_research_router
 from .studio_insights import router as studio_insights_router
 from .team_edit import router as team_edit_router
+from .live import router as live_mode_router
 
 app=FastAPI(title="PitchProfile",version="0.1.0")
 app.include_router(match_router)
@@ -31,6 +32,7 @@ app.include_router(studio_corpus_router)
 app.include_router(studio_research_router)
 app.include_router(studio_insights_router)
 app.include_router(team_edit_router)
+app.include_router(live_mode_router)
 jobs={};jobs_lock=threading.Lock();pool=ThreadPoolExecutor(max_workers=1)
 STATIC=S.ROOT/"static"
 
@@ -253,4 +255,12 @@ def index():return FileResponse(STATIC/"studio.html")
 @app.get("/review")
 def review():return FileResponse(STATIC/"index.html")
 
-app.mount("/static",StaticFiles(directory=STATIC),name="static")
+class RevalidatedStatic(StaticFiles):
+    """The app's own scripts and styles change while it is developed: browsers must check them on every load, or a page
+    can run a new script beside an older cached module it imports. Unchanged files still answer 304 (no download)."""
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+app.mount("/static",RevalidatedStatic(directory=STATIC),name="static")

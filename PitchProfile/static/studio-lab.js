@@ -96,18 +96,6 @@ export function instrument(s, k) {
     ),
   );
 }
-function groupsNav(key) {
-  return (
-    '<div class="study-tabs">' +
-    Object.entries({ overview: { icon: 'performance', label: 'Project results' }, ...groups })
-      .map(
-        ([k, g]) =>
-          `<button data-study-key="${k}" aria-pressed="${k === key}">${icon(g.icon)}${esc(g.label)}</button>`,
-      )
-      .join('') +
-    '</div>'
-  );
-}
 export async function cropStrip(node, m, id) {
   const key = m.id + '/' + (id || '');
   if (node.dataset.profile === key) return;
@@ -139,33 +127,4 @@ export async function cropStrip(node, m, id) {
   } catch {
     if (node.dataset.profile === key) node.textContent = 'Saved crops are unavailable for this profile.';
   }
-}
-export async function lab(node, mode, m, rows) {
-  const rec = m?.id || rows.find((r) => r.scope === 'match')?.id || rows[0]?.id;
-  const tabs = [
-    ['overview', 'Overview', '#performance'],
-    ['matches', 'All matches', '#performance/compare'],
-    ...(rec ? [['match', 'Single match', '#performance/' + encodeURIComponent(rec)]] : []),
-    ['studies', 'Benchmarks', '#performance/benchmarks'],
-  ];
-  node.innerHTML = `<header class="lab-mast"><div><p class="kicker">Computer vision &amp; deep learning</p><h1>Model performance</h1><p>What the models measured across every analysed match, one match at a time, and on labelled benchmarks.</p></div></header>
-  <nav class="lab-switch" aria-label="Evaluation scope">${tabs.map(([k, name, url]) => `<a href="${url}" aria-current="${mode === k ? 'page' : 'false'}">${name}</a>`).join('')}</nav><div class="lab-body"></div>`;
-  const body = node.querySelector('.lab-body');
-  if (mode === 'studies') {
-    body.innerHTML = groupsNav('overview') + '<section class="study-content"></section>';
-    const section = body.querySelector('section');
-    body.onclick = (e) => {
-      const b = e.target.closest('[data-study-key]');
-      if (b) {
-        body
-          .querySelectorAll('[data-study-key]')
-          .forEach((x) => x.setAttribute('aria-pressed', x === b));
-        study(section, b.dataset.studyKey);
-      }
-    };
-    await study(section, 'overview');
-    return;
-  }
-  const { performance } = await import('./studio-insights.js');
-  await performance(body, mode, m, rows);
 }

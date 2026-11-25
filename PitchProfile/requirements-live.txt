@@ -1,0 +1,4 @@
+# Optional: lets Live mode open YouTube and Twitch links (the app works without it).
+# YouTube also needs Node.js on the PATH. See FULL_MATCH_ANALYSIS.md, section "Live mode".
+yt-dlp==2026.11.23
+yt-dlp-ejs==0.8.0

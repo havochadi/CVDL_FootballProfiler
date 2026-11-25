@@ -1,0 +1,45 @@
+/* Live mode: the annotated picture and its controls. */
+.live-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+.live-screen { position: relative; aspect-ratio: 16 / 9; background: #0b0d10; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
+.live-screen img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.live-idle { display: grid; gap: 10px; justify-items: center; color: var(--muted); text-align: center; padding: 24px; }
+.live-idle .icon { width: 44px; height: 44px; stroke: var(--muted); fill: none; stroke-width: 1.5; }
+.live-badge { position: absolute; top: 12px; right: 12px; padding: 4px 12px; border-radius: 999px; font: 600 12px/1.6 var(--mono); letter-spacing: .08em; text-transform: uppercase; background: #2a2f37; color: var(--text); }
+.live-badge.on { background: #d8402e; color: #fff; }
+.live-badge.on::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #fff; animation: live-pulse 1.2s ease-in-out infinite; }
+.live-badge.busy { background: #6b5b1f; color: #ffe9a3; }
+.live-badge.bad { background: #7b2d26; color: #ffd8d2; }
+@keyframes live-pulse { 50% { opacity: .25; } }
+.live-message { min-height: 1.4em; margin: 10px 2px 4px; color: var(--muted); }
+.live-legend { margin: 0 2px; color: var(--muted); font-size: 13px; }
+.live-legend i { display: inline-block; width: 10px; height: 10px; margin: 0 5px 0 12px; border-radius: 2px; vertical-align: -1px; }
+.live-legend i:first-child { margin-left: 0; }
+.live-legend .a { background: #65b5ff; } .live-legend .b { background: #ff977c; } .live-legend .k { background: #f2b134; }
+.live-legend .r { background: #aaaaaa; } .live-legend .o { background: #ffd700; border-radius: 50%; }
+.live-panel { display: grid; gap: 16px; }
+.live-form { display: grid; gap: 12px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.live-form label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+.live-form select, .live-form input[type='number'], .live-form input[type='text'] { width: 100%; box-sizing: border-box; }
+.live-kind { display: flex; gap: 16px; flex-wrap: wrap; }
+.live-form .live-kind label, .live-form .live-check { display: flex; flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
+.live-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.live-actions { display: flex; gap: 10px; }
+.live-error { margin: 0; color: #ff9d8f; font-size: 13px; }
+.live-stats { display: grid; gap: 1px; margin: 0; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.live-stats:empty { display: none; }
+.live-stat { display: flex; justify-content: space-between; gap: 12px; padding: 9px 14px; background: var(--panel); }
+.live-stat dt { color: var(--muted); font-size: 13px; }
+.live-stat dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.live-stat.warn dd { color: #f4c680; }
+.live-stat .a { color: #65b5ff; } .live-stat .b { color: #ff977c; }
+@media (max-width: 1000px) { .live-grid { grid-template-columns: 1fr; } }
+
+/* Match centre overlay: which model groups are drawn. */
+.overlay-groups { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; margin-right: 8px; }
+.overlay-groups[hidden] { display: none; }
+.overlay-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 5px; border: 1px solid #373d43; background: #24282d; color: #8d969e; font-size: .74rem; font-weight: 600; }
+.overlay-chip b { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 3px; background: #30343b; color: #c4cbd1; font: 700 .66rem/1 var(--mono); }
+.overlay-chip[aria-pressed='true'] { color: #d4edab; border-color: #465638; }
+.overlay-chip[aria-pressed='true'] b { background: #c2f36b; color: #10140c; }
+.overlay-chip.all { color: #c4cbd1; }
+.overlay-note { align-self: center; max-width: 100%; margin-right: 8px; color: #8d969e; font-size: .72rem; }

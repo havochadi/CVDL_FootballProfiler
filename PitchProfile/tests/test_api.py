@@ -95,3 +95,10 @@ def test_observed_path_and_track_download(client, sample_dataset):
     exported = client.get(f"/api/datasets/{identifier}/export")
     assert exported.status_code == 200
     assert exported.content[:2] == b"\x1f\x8b"
+
+
+def test_static_files_are_revalidated_on_every_load(client):
+    first = client.get('/static/studio.js')
+    assert first.status_code == 200 and first.headers['cache-control'] == 'no-cache'
+    again = client.get('/static/studio.js', headers={'If-None-Match': first.headers['etag']})
+    assert again.status_code == 304 and not again.content        # unchanged: nothing is downloaded again
