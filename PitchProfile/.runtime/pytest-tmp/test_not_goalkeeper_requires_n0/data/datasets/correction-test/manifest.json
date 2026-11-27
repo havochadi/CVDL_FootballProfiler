@@ -1,0 +1,26 @@
+{
+  "id": "correction-test",
+  "match_id": "artificial-correction-test",
+  "analysis": "full-match-1",
+  "title": "Artificial correction fixture",
+  "duration_seconds": 300,
+  "players": [
+    {
+      "player_id": "A-GK",
+      "team_key": "A",
+      "team": "Team A",
+      "name": "Team A \u00b7 goalkeeper",
+      "role": "Goalkeeper",
+      "jersey": null,
+      "position_group": "goalkeeper"
+    }
+  ],
+  "teams": {
+    "A": {
+      "name": "Team A"
+    },
+    "B": {
+      "name": "Team B"
+    }
+  }
+}

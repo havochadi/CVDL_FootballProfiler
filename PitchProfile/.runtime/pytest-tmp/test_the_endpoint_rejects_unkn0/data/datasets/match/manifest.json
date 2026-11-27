@@ -1,0 +1,13 @@
+{
+  "id": "match",
+  "analysis": "full-match-1",
+  "whole_match": true,
+  "halves": [
+    "match-h1",
+    "match-h2"
+  ],
+  "kit_mapping_second_half": {
+    "A": "B",
+    "B": "A"
+  }
+}

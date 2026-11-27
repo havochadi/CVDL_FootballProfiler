@@ -1,0 +1,12 @@
+{
+  "segments": {
+    "seg-1": {
+      "identity": "A-3"
+    }
+  },
+  "segment_tracks": {
+    "seg-1": [
+      "s1-t4"
+    ]
+  }
+}

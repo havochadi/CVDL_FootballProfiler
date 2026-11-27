@@ -1,0 +1,20 @@
+{
+  "overall": {
+    "actions": {
+      "Pass": {
+        "labels": 900,
+        "found": 0.9,
+        "credited_correctly": 0.34,
+        "credited_to_right_track": 0.59,
+        "accuracy_when_credited": 0.5
+      },
+      "Throw-in": {
+        "labels": 60,
+        "found": 0.68,
+        "credited_correctly": 0.15,
+        "credited_to_right_track": 0.2,
+        "accuracy_when_credited": 0.3
+      }
+    }
+  }
+}

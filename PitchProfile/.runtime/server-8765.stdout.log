@@ -1,0 +1,2 @@
+INFO:     127.0.0.1:60747 - "GET /api/live/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60748 - "GET /static/studio-live.js HTTP/1.1" 200 OK

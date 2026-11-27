@@ -1,0 +1,14 @@
+{
+  "teams": [
+    {
+      "team": "A",
+      "possession_share": 0.6,
+      "on_ball": {
+        "passes": 1,
+        "shots": 0,
+        "carries": 0,
+        "time_on_ball_s": 0.3
+      }
+    }
+  ]
+}

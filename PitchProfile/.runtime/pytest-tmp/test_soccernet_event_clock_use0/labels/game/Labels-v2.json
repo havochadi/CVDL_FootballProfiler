@@ -1,0 +1,19 @@
+{
+  "annotations": [
+    {
+      "gameTime": "1 - 01:00",
+      "position": "60000",
+      "label": "Goal"
+    },
+    {
+      "gameTime": "2 - 46:00",
+      "position": "61000",
+      "label": "Foul"
+    },
+    {
+      "gameTime": "2 - 45:00",
+      "position": "nan",
+      "label": "bad"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "events": [
+    {
+      "type": "pass",
+      "segment": "seg1",
+      "team": "A",
+      "identity": "A-10",
+      "time_s": 10,
+      "x": 20,
+      "y": 30,
+      "end_x": 50,
+      "end_y": 40,
+      "attack_sign": -1,
+      "outcome": "complete"
+    },
+    {
+      "type": "shot",
+      "segment": "new-segment",
+      "team": "A",
+      "identity": "A-10",
+      "time_s": 15,
+      "x": 15,
+      "y": 34,
+      "attack_sign": -1,
+      "evidence": "model",
+      "probability": 0.8
+    },
+    {
+      "type": "tackle",
+      "segment": "seg1",
+      "team": "A",
+      "identity": "A-10",
+      "time_s": 20,
+      "x": 150,
+      "y": 40
+    }
+  ]
+}

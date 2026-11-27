@@ -1,0 +1,10 @@
+{
+  "id": "sn-x-whole",
+  "analysis": "full-match-v9",
+  "halves": [
+    "sn-x-h1",
+    "sn-x-h2"
+  ],
+  "players": [],
+  "teams": {}
+}

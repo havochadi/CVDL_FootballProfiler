@@ -1,0 +1,64 @@
+{
+  "events": [
+    {
+      "type": "pass",
+      "source": "rules",
+      "segment": "s1",
+      "team": "A",
+      "identity": "A-7",
+      "time_s": 10.0,
+      "x": 50.0,
+      "y": 30.0,
+      "outcome": "complete",
+      "receiver_identity": "A-9",
+      "length_m": 14.2
+    },
+    {
+      "type": "touch",
+      "source": "rules",
+      "segment": "s1",
+      "team": "A",
+      "identity": "A-7",
+      "time_s": 9.9
+    },
+    {
+      "type": "pressure",
+      "source": "rules",
+      "segment": "s3",
+      "team": "B",
+      "identity": "B-4",
+      "time_s": 10.1
+    },
+    {
+      "type": "shot",
+      "source": "action_spotter",
+      "label": "SHOT",
+      "score": 0.91,
+      "confident": true,
+      "team": "A",
+      "segment": "s2",
+      "identity": "A-9",
+      "time_s": 12.4,
+      "credited_by": "picture",
+      "uncredited": null,
+      "x": 90.0,
+      "y": 34.0,
+      "ball_distance_m": null
+    },
+    {
+      "type": "tackle",
+      "source": "action_spotter",
+      "label": "PLAYER SUCCESSFUL TACKLE",
+      "score": 0.2,
+      "confident": false,
+      "team": "B",
+      "segment": null,
+      "identity": null,
+      "time_s": 11.0,
+      "credited_by": null,
+      "uncredited": "no ball",
+      "x": null,
+      "y": null
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "datasets": [
+    "a",
+    "b"
+  ],
+  "reasons": [
+    "no team",
+    "team not on screen",
+    "no ball",
+    "ball away from players"
+  ],
+  "overall": {
+    "rule_off": {
+      "pass": {
+        "spots": 100,
+        "credited": 0.75,
+        "picture": 0.5,
+        "pitch": 0.25,
+        "touchline": 0,
+        "no ball": 0.095,
+        "ball away from players": 0.09,
+        "team not on screen": 0.055,
+        "no team": 0.01
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "raw": "run-1",
+  "tracklets": {
+    "t1": "B",
+    "t3": "referee",
+    "t4": "A",
+    "missing": "A"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "postprocess": {
+    "named_players": 3,
+    "action_spotter": {
+      "model": "tdeed",
+      "events": {
+        "shot": 1,
+        "pass": 4
+      }
+    }
+  }
+}

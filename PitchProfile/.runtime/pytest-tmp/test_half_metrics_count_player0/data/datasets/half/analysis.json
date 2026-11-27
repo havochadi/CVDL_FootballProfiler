@@ -1,0 +1,7 @@
+{
+  "detection": {
+    "wall_seconds": 10.0,
+    "frames_per_second": 30.0,
+    "player_weights": "/w/detector_v3/yolov8x_football/weights/best.pt"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "games": {
+    "a": "train",
+    "b": "val",
+    "c": "test"
+  }
+}

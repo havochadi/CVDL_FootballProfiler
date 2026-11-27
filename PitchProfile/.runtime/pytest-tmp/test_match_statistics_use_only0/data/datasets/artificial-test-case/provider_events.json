@@ -1,0 +1,9 @@
+{
+  "events": [
+    {
+      "type": "shot",
+      "time_s": 0.7,
+      "team": "B"
+    }
+  ]
+}

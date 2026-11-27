@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PitchProfile · Scouting room</title><link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/labelling.css"><link rel="stylesheet" href="/static/stadium.css"></head>
+<body>
+<header><a class="brand" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="3" width="30" height="30" rx="7"/><path d="M18 3v30M3 11h6v14H3m30-14h-6v14h6"/><circle cx="18" cy="18" r="5"/></svg>Pitch<span>Profile</span></a><span class="tagline">THE SCOUTING ROOM</span><details class="tools-menu"><summary>More tools</summary><div><button data-goto="analysis">Movement &amp; tactics</button><button data-goto="overview">Source profile &amp; corrections</button></div></details></header>
+<nav aria-label="Main navigation"><button class="active" data-tab="match" aria-current="page">Review players</button><button data-tab="data">Matches</button><span id="top-status"></span></nav>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<div id="job" hidden><div><strong id="job-message"></strong><span id="job-value"></span></div><progress id="job-progress" max="1" value="0"></progress></div>
+<div class="workspace">
+<aside id="player-sidebar"><p class="eyebrow">Your review queue</p><label for="dataset-select">Match / half</label><select id="dataset-select"></select><details class="source-details"><summary>About this source</summary><p id="source-note" class="small muted"></p></details><label for="player-search">Find a player</label><input id="player-search" type="search" placeholder="Name, team or shirt number"><div id="queue-filters"><label>Team<select id="queue-team"><option value="">Both teams</option></select></label></div><div id="queue-count" class="small muted"></div><div id="players" aria-label="Players"></div><div class="side-note">Confirm the player in the footage. Automatic identities can be wrong.</div></aside>
+<main>
+<section id="tab-overview" class="tab" hidden>
+  <div class="heading-row"><div><p id="match-title" class="eyebrow"></p><h1 id="player-name">Choose a player</h1><p id="player-subtitle" class="muted"></p></div><span id="source-kind" class="badge"></span></div>
+  <div class="metrics"><div><span>Position coverage</span><strong id="position-coverage">—</strong><small>Valid observed positions</small></div><div><span>Detection coverage</span><strong id="detection-coverage">—</strong><small>Detections in the eligible interval</small></div><div><span>Observed time</span><strong id="observed-time">—</strong><small>Used in the heatmap</small></div></div>
+  <div class="analysis-grid"><article><div class="article-head"><h2>Where the player was observed</h2><span id="direction-note" class="small"></span></div><canvas id="heatmap" width="840" height="544" aria-label="Observed player heatmap"></canvas><p id="heatmap-note" class="small muted"></p><div id="zones" class="zones"></div></article><article><h2>Supported event records</h2><div id="event-summary"></div><p id="event-note" class="small muted"></p></article></div>
+  <details id="identity-panel"><summary>Confirm or correct player identity</summary><form id="identity-form" class="form-grid"><label>Name<input id="identity-name" required></label><label>Team<input id="identity-team"></label><label>Listed position (free text)<input id="identity-role"></label><label>Position group<select id="identity-group"><option value="">Not set</option><option value="goalkeeper">Goalkeepers</option><option value="centre_back">Centre-backs</option><option value="full_back">Full-backs and wing-backs</option><option value="defensive_midfield">Defensive midfield</option><option value="central_midfield">Central midfield</option><option value="attacking_midfield">Attacking midfield</option><option value="wide_attacker">Wide attackers</option><option value="centre_forward">Centre-forwards</option></select></label><label>Persistent identity key<input id="identity-key" placeholder="Your dataset namespace and player ID"></label><label>Attack direction in this clip<select id="identity-direction"><option value="unknown">Unconfirmed</option><option value="right">Right</option><option value="left">Left</option></select></label><label class="check"><input type="checkbox" id="identity-verified">Identity checked against a reliable source</label><button class="primary">Save identity</button></form></details>
+  <article class="full"><h2>Video and evidence</h2><div id="media-container"></div><p id="media-note" class="small muted"></p></article>
+  <details><summary>Add a confirmed event from footage</summary><form id="event-form" class="form-grid"><label>Timestamp in seconds<input id="event-time" type="number" min="0" step="0.1" required></label><label>Event<select id="event-kind"><option>pass</option><option>shot</option><option>tackle</option><option>interception</option><option>run_behind</option><option>other</option></select></label><label>Reviewer<input id="event-reviewer" required></label><label>Evidence note<input id="event-notes"></label><button>Add event</button></form><p class="small muted">These are individually reviewed observations, not a complete event feed. They are kept separate from provider statistics and model features.</p><div id="manual-events"></div></details>
+  <article class="full"><h2>Earlier matches of this player</h2><div id="history"></div><p id="history-note" class="small muted"></p></article>
+</section>
+<section id="tab-match" class="tab">
+  <div class="heading-row workspace-heading"><div><p class="eyebrow">Player review</p><h1 id="match-heading">Choose a match to begin</h1></div><div class="actions footage-actions"><button type="button" id="mp-watch" class="primary" disabled>▶ Watch footage</button></div></div>
+  <p id="mp-loading" role="status" hidden>Loading player evidence…</p><button type="button" id="mp-retry" hidden>Retry loading player</button>
+  <div id="match-empty" class="empty"><h2>Start with an analysed match</h2><p>Open a ready half from <a href="#" data-goto="data">Matches</a> to watch and review its players.</p></div>
+  <div id="match-content" hidden>
+    <div id="fixture-banner" class="fixture-banner"></div>
+    <details id="match-context-panel" class="match-context"><summary>Match centre · line-ups, score &amp; kit groups</summary>
+      <div class="context-intro"><div><h2>Connect the match, meet the players</h2><p class="small muted">Pull the historical squad and result from ESPN. Then confirm which team wears each detected kit.</p></div><button type="button" id="context-connect" class="primary">Connect match data ↗</button></div>
+      <p id="context-status" role="status" class="small muted"></p>
+      <details class="compact-details"><summary>Use a specific ESPN match link</summary><label>ESPN match link or event ID<input id="context-event" placeholder="https://www.espn.com/soccer/match/_/gameId/…" maxlength="500"></label><label>Competition<select id="context-league"><option value="">Detect from this match</option><option value="eng.1">Premier League</option><option value="uefa.champions">Champions League</option><option value="esp.1">La Liga</option><option value="ita.1">Serie A</option><option value="ger.1">Bundesliga</option><option value="fra.1">Ligue 1</option></select></label></details>
+      <form id="kit-binding" class="form-grid" hidden><label>Kit A <span id="binding-swatch-a" class="swatch"></span><select id="binding-a" required></select></label><label>Kit B <span id="binding-swatch-b" class="swatch"></span><select id="binding-b" required></select></label><label>Confirmed by<input id="binding-reviewer" maxlength="80" required placeholder="Your name"></label><button class="primary">Confirm kit groups</button><p class="small muted">Use the footage and thumbnails to check the kits. A and B are colour clusters, not home and away.</p></form>
+      <details class="compact-details"><summary>View match-day line-ups</summary><div id="official-lineups" class="lineup-grid"></div></details>
+      <details id="manual-team-tools" class="compact-details"><summary>Team names &amp; analysis coverage</summary>
+      <form id="team-names" class="form-grid"><label>Kit group A <span id="team-a-swatch" class="swatch"></span><input id="team-a-name" maxlength="60" required></label><label>Kit group B <span id="team-b-swatch" class="swatch"></span><input id="team-b-name" maxlength="60" required></label><button>Save team names</button></form>
+      <p id="match-coverage" class="small muted"></p><div id="team-table"></div>
+      </details>
+    </details>
+    <details id="naming-panel" class="match-context naming-panel" hidden><summary>Name players · <span id="naming-count"></span></summary>
+      <div class="naming-intro"><p class="small">Each row is one consistent player whose shirt number the model could not read with confidence. Check the pictures, then type the number or choose who he is, and apply. A name covers every moment of that player, in both halves of a whole match, and a number already used on that team joins that player.</p><label for="naming-team">Team<select id="naming-team"><option value="">Both teams</option></select></label></div>
+      <div id="naming-list" class="naming-list"></div>
+      <div class="naming-footer"><p id="naming-status" role="status" class="small muted"></p><button type="button" id="naming-apply" class="primary" disabled>Apply names</button></div>
+      <details id="naming-given" class="compact-details" hidden><summary>Names you gave</summary><div id="naming-given-list"></div></details>
+    </details>
+    <article id="match-player" class="labelling-player" hidden>
+      <div class="heading-row player-heading"><div class="player-dossier"><div id="mp-portrait" class="player-portrait" aria-label="Player portrait"></div><div><p class="eyebrow" id="mp-team"></p><h2 id="mp-name"></h2><p class="muted small" id="mp-sub"></p><p id="mp-identity-status" class="identity-status"></p></div></div><div class="player-navigation"><div class="actions"><button type="button" id="mp-prev" aria-label="Previous player">←</button><button type="button" id="mp-next">Next player →</button></div></div></div>
+      <div class="label-workbench" id="label-workbench">
+        <div class="evidence-column">
+          <div class="watch-panel">
+            <div class="evidence-switch" role="group" aria-label="Evidence view"><button type="button" data-evidence-view="video" aria-pressed="true">▶ Match footage</button><button type="button" data-evidence-view="map" aria-pressed="false">⌖ Stats &amp; maps</button><span class="live-evidence">PLAYER EVIDENCE</span></div>
+            <div id="video-evidence">
+            <div class="video-box"><video id="mp-video" controls preload="auto" playsinline aria-label="Selected player footage"></video><canvas id="mp-video-overlay" aria-hidden="true"></canvas></div>
+            <p id="mp-video-note" class="small muted" role="status">Loading footage…</p>
+            <div class="footage-identity-actions"><button type="button" id="mp-correct-player">Identify player</button><button type="button" id="mp-not-goalkeeper" hidden>This is not the goalkeeper</button><span id="identity-save-status" class="small muted" role="status"></span></div>
+            <details id="mp-video-tools" class="compact-details"><summary>Playback help</summary><div id="mp-video-recovery" class="video-recovery" hidden><button type="button" id="mp-video-reload">Reload footage</button><a id="mp-video-open" class="button" target="_blank" rel="noopener">Open video ↗</a></div></details>
+            <div class="video-toolbar"><button type="button" id="mp-back" aria-label="Back 5 seconds">−5 s</button><button type="button" id="mp-forward" aria-label="Forward 5 seconds">+5 s</button><button type="button" id="mp-appearance">Next appearance</button><label class="speed-label">Speed<select id="mp-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
+            <div class="heading-row small"><strong>When this player is visible</strong><span id="mp-playback-time">0:00</span></div><div id="mp-timeline" aria-label="Player appearances"></div><p id="mp-visibility" class="small muted"></p>
+            <details class="compact-details"><summary>Keyboard shortcuts</summary><p class="small">Space / K: play or pause · J / L: back or forward 5 seconds. Shortcuts are inactive while typing.</p></details>
+            </div>
+            <div id="event-evidence" hidden>
+              <div id="event-kind-buttons" class="event-kind-buttons" aria-label="Statistic"></div>
+              <div id="profile-evidence" hidden><h3>Percentile profile</h3><div id="mp-profile"></div></div>
+              <div id="movement-evidence" hidden><h3>Movement &amp; positioning</h3><p id="movement-coverage" class="small muted"></p><canvas id="mp-heatmap" width="840" height="544" aria-label="Player movement heatmap"></canvas><div id="mp-zones" class="zones"></div><div id="mp-stats"></div></div>
+              <div id="event-map-content"><div id="stat-summary" class="stat-summary"></div>
+              <div class="map-options"><label>Display<select id="event-map-mode"><option value="events">Events &amp; pass routes</option><option value="heatmap">Origin heatmap</option></select></label><label>Direction<select id="event-map-direction"><option value="attack">Attacking right →</option><option value="stadium">Stadium view</option></select></label></div>
+              <div id="event-map-totals" class="event-map-totals"></div>
+              <div id="event-map-legend" class="map-legend" aria-label="Filter by outcome"></div>
+              <div class="event-pitch-wrap"><svg id="event-pitch" viewBox="0 0 1130 760" role="group" aria-label="Interactive event map"></svg><p id="event-map-empty" class="map-empty" hidden></p></div>
+              <div class="map-time-filter"><label>From (min)<input id="event-map-from" type="number" min="0" value="0" step="0.5"></label><label>To (min)<input id="event-map-to" type="number" min="0" step="0.5"></label><button type="button" id="event-map-reset">Whole half</button></div>
+              <p id="event-map-note" class="small muted"></p><div id="map-event-list" class="map-event-list" aria-label="Mapped events"></div>
+              </div>
+            </div>
+          </div>
+          <section id="event-inspector" class="event-inspector" hidden><div class="heading-row"><div><p class="eyebrow">Selected event</p><h3 id="selected-event-title"></h3></div><button type="button" id="selected-event-watch">▶ Watch moment</button></div><p id="selected-event-description" class="small muted"></p><form id="event-outcome-form"><div class="form-grid"><label>Outcome<select id="selected-event-outcome"></select></label><label>Reviewed by<input id="selected-event-reviewer" maxlength="80" required></label></div><label>Evidence note<input id="selected-event-note" maxlength="1000" placeholder="What confirms this outcome?"></label><button class="primary">Save reviewed outcome</button><span id="event-outcome-status" role="status" class="small muted"></span></form><details class="compact-details"><summary>Reported shot outcomes from this match</summary><p class="small muted">Match-clock reference from ESPN. Confirm the corresponding moment in the video before choosing an outcome.</p><div id="reported-player-shots"></div></details></section>
+          <details id="mp-identity" class="evidence-details"><summary>Advanced tracking tools</summary><p class="small">Merge only when two tracks show the same person throughout. This recomputes match statistics.</p><form id="mp-merge" class="form-grid"><label>Merge into or rename to<input id="mp-merge-target" list="mp-identities" maxlength="40" required></label><datalist id="mp-identities"></datalist><button>Apply and recompute</button></form></details>
+          
+        </div>
+        
+      </div>
+    </article>
+
+  </div>
+</section>
+<section id="tab-analysis" class="tab" hidden>
+  <p class="eyebrow">Observed movement</p><h1>Movement and tactics</h1>
+  <article><h2 id="motion-player">Choose a player</h2><div id="motion-summary"></div>
+    <canvas id="speed-chart" width="840" height="240" aria-label="Observed player speed over time"></canvas>
+    <div id="motion-zones"></div><p id="motion-note" class="small muted"></p><p id="kit-suggestion"></p>
+  </article>
+  <article><h2>Pitch radar and visible team shape</h2>
+    <form id="tactics-form" class="form-grid"><label>Seconds in analysed interval<input id="tactics-time" type="number" min="0" value="0" step="0.1"></label><button>Show positions</button></form>
+    <canvas id="tactics-pitch" width="840" height="544" aria-label="Player positions and team outlines"></canvas>
+    <div id="tactics-teams"></div><p id="tactics-note" class="small muted"></p>
+  </article>
+  <article><h2>Team occupancy</h2><button id="load-occupancy">Build observed occupancy maps on GPU</button><p id="occupancy-note" class="small muted"></p><div id="occupancy-maps" class="analysis-grid"></div></article>
+  <article><h2>Matched SoccerNet events</h2><p id="match-events-note" class="small muted"></p><div id="match-events"></div></article>
+  <div class="actions"><a id="export-mot" class="button" href="#">Export image tracks in MOT format</a><button id="render-overlay">Refresh overlay with kit colours, trails and calibrated speeds</button></div>
+</section>
+
+<section id="tab-data" class="tab" hidden>
+    <details class="match-context"><summary>Compare players in the selected half</summary>
+      <div class="form-grid"><label>Team<select id="match-team-filter"><option value="">Both teams</option><option value="A">Kit group A</option><option value="B">Kit group B</option></select></label><label>Rates<select id="match-basis"><option value="per90_visible">Per 90 minutes on screen</option><option value="per90">Per 90 minutes of team live play</option><option value="per100_touches">Per 100 touches (on-ball mix)</option></select></label><label>Sort by<select id="match-sort"><option value="visible_seconds">Visible time</option><option value="passes">Passes</option><option value="progressive_passes">Progressive passes</option><option value="carries">Carries</option><option value="dribbles">Dribbles</option><option value="shots">Shots</option><option value="tackles">Tackles</option><option value="interceptions">Interceptions</option><option value="recoveries">Recoveries</option><option value="pressures">Pressures</option><option value="distance_per_min_m">Distance per minute</option><option value="top_speed_kmh">Top speed</option></select></label></div>
+      <div id="match-players"></div><p id="match-note" class="small muted"></p>
+    </details>
+  <p class="eyebrow">Your video library</p><h1>Matches</h1><p>Open an analysed half to review its players, or analyse a downloaded half on your GPU.</p><article><div class="heading-row"><h2>Downloaded match halves</h2><button type="button" id="library-refresh">Refresh</button></div><label>Find a match<input id="match-search" type="search" placeholder="Team, date or competition"></label><p id="library-count" class="small muted"></p><div id="learn-library"></div></article>
+  <details><summary>Exports &amp; tracking data import</summary><article><h2>Export current work</h2><div class="actions"><a id="export-tracks" class="button" href="#">Download selected trajectories</a><button id="export-manifest">Download selected metadata</button></div></article><article><h2>Import another tracking dataset</h2><p>Use a CSV and its metadata JSON following the format in the README. Coordinates must use a 105 by 68 metre pitch. Declare the coordinate orientation, sampling rate and eligible frames for every player.</p><form id="import-form" class="form-grid"><label>Trajectories CSV<input id="import-tracks" type="file" accept=".csv" required></label><label>Metadata JSON<input id="import-manifest" type="file" accept=".json" required></label><button class="primary">Import tracking data</button></form></article><p class="small muted">Provider and reference datasets retain their source descriptions. Review the source details before using them as evidence.</p></details>
+</section>
+</main></div>
+<dialog id="identify-dialog" aria-labelledby="identify-title">
+  <form id="identify-form">
+    <div class="heading-row identify-heading"><div><p class="eyebrow">Player identity</p><h2 id="identify-title">Who is highlighted?</h2></div><button type="button" id="identify-close" aria-label="Close player identification">×</button></div>
+    <div class="identify-layout">
+      <div class="identify-evidence"><canvas id="identify-frame" width="480" height="270" aria-label="Enlarged selected player or paused frame from the footage" hidden></canvas><p id="identify-frame-note" class="small muted"></p><div id="mp-crops" class="identify-crops" aria-label="Example images of this tracked player"></div><p id="identify-current" class="small muted"></p><button type="button" id="identify-watch">Back to footage</button></div>
+      <div class="identify-choices">
+        <div id="identify-roster">
+          <p class="identify-step">1. Choose their team</p><div id="identify-teams" class="identify-teams" role="group" aria-label="Player’s team"></div>
+          <div id="identify-no-roster" hidden><p class="small muted">The match line-up has not been loaded yet. You can still enter a number or correct the role below.</p><button type="button" id="identify-load">Load match line-up</button></div>
+          <label class="identify-step" for="identify-search">2. Find the player</label><input id="identify-search" type="search" placeholder="Shirt number or player name" autocomplete="off">
+          <div id="identify-candidates" class="identify-candidates" aria-label="Match-day players"></div><p id="identify-list-note" class="small muted"></p>
+          <button type="button" id="identify-manual" class="text-action">I only know their number or role</button>
+        </div>
+        <div id="identify-quick" hidden><button type="button" id="identify-roster-back" class="text-action">← Choose from the line-up</button><h3>What do you know about this player?</h3>
+          <div class="identify-role" role="group" aria-label="Player role"><button type="button" data-identity-role="player" aria-pressed="true">Outfield player</button><button type="button" data-identity-role="goalkeeper" aria-pressed="false">Goalkeeper</button></div><input id="correction-role" type="hidden" value="player">
+          <label>Shirt number, if visible<input id="correction-shirt" type="number" min="1" max="99" step="1" placeholder="Unknown"></label>
+          <details id="identify-extra" class="compact-details"><summary>Add a name or note (optional)</summary><label>Name<input id="correction-name" maxlength="100"></label><label>Note<input id="correction-note" maxlength="1000"></label></details>
+        </div>
+        <details id="identify-reviewer-details" class="compact-details"><summary id="identify-reviewer-label">Your name · enter once</summary><label>Your name / reviewer ID<input id="correction-reviewer" maxlength="80" required autocomplete="name" placeholder="Remembered for your next player"></label></details>
+      </div>
+    </div>
+    <div class="identify-footer"><p id="identify-selection" class="identify-selection">Choose a team and player above.</p><p id="identify-duplicate" class="small muted" hidden></p><p class="small muted">Applies to all appearances grouped with this player in this half. Your footage is kept.</p><p id="correction-status" role="status" class="small muted"></p><div class="actions"><button type="button" id="identify-cancel">Cancel</button><button type="button" id="correction-reset" hidden>Restore model identity</button><button type="submit" id="identify-confirm" class="primary" disabled>Confirm player</button></div></div>
+  </form>
+</dialog>
+<script src="/static/app.js"></script>
+<script src="/static/analysis.js"></script>
+<script src="/static/match.js"></script>
+<script src="/static/labelling.js"></script>
+<script src="/static/match_context.js"></script>
+<script src="/static/event_maps.js"></script>
+<script src="/static/player_identity.js"></script>
+<script src="/static/naming.js"></script>
+<script src="/static/event_live.js"></script>
+<script src="/static/model_performance.js"></script>
+<script src="/static/identity_live.js"></script>
+</body></html>

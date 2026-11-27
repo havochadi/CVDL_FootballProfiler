@@ -1,0 +1,39 @@
+{
+  "id": "sn-off-h1",
+  "title": "Alpha v Beta \u00b7 H1",
+  "analysis": "full-match-v9",
+  "half": 1,
+  "teams": {
+    "A": {
+      "name": "Alpha"
+    },
+    "B": {
+      "name": "Beta"
+    }
+  },
+  "coverage": {
+    "pitch_view_share": 0.8,
+    "ball_observed_share": 0.55,
+    "live_seconds": 100
+  },
+  "players": [
+    {
+      "player_id": "A-7",
+      "name": "Alpha #7",
+      "team_key": "A",
+      "jersey": 7
+    },
+    {
+      "player_id": "A-9",
+      "name": "Alpha #9",
+      "team_key": "A",
+      "jersey": 9
+    },
+    {
+      "player_id": "B-4",
+      "name": "Beta #4",
+      "team_key": "B",
+      "jersey": 4
+    }
+  ]
+}

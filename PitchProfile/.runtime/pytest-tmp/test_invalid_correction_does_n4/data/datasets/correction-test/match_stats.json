@@ -1,0 +1,15 @@
+{
+  "players": [
+    {
+      "identity": "A-GK",
+      "team": "A",
+      "role": "goalkeeper",
+      "visible_seconds": 200,
+      "on_ball": {
+        "passes": 5
+      },
+      "positional": {},
+      "physical": {}
+    }
+  ]
+}

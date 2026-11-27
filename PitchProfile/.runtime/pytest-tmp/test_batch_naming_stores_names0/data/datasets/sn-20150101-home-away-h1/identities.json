@@ -1,0 +1,14 @@
+{
+  "segments": {
+    "seg-1": {
+      "identity": "A-X2"
+    },
+    "seg-2": {
+      "identity": "A-X2"
+    },
+    "seg-3": {
+      "identity": "B-X1"
+    }
+  },
+  "segment_tracks": {}
+}

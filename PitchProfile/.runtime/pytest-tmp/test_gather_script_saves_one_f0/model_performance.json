@@ -1,0 +1,295 @@
+{
+  "created": "2026-11-25T19:32:21.915875+00:00",
+  "spotter": {
+    "versions": [
+      {
+        "tag": "published",
+        "name": "Public model"
+      },
+      {
+        "tag": "finetuned",
+        "name": "Ours (in the app)"
+      },
+      {
+        "tag": "tdeed_ablation_partial",
+        "name": "Retrained, with the trick"
+      },
+      {
+        "tag": "tdeed_ablation_hard",
+        "name": "Retrained, without the trick"
+      }
+    ],
+    "sets": {
+      "footpass_val": {
+        "name": "FOOTPASS, held-out games",
+        "mean_average_precision": {
+          "published": 0.478,
+          "finetuned": 0.604,
+          "tdeed_ablation_partial": 0.6,
+          "tdeed_ablation_hard": 0.57
+        },
+        "average_precision": {
+          "Pass": {
+            "labels": 900,
+            "published": 0.778,
+            "finetuned": 0.9039999999999999,
+            "tdeed_ablation_partial": 0.8999999999999999,
+            "tdeed_ablation_hard": 0.8699999999999999
+          },
+          "Tackle": {
+            "labels": 40,
+            "published": 0.08,
+            "finetuned": 0.08,
+            "tdeed_ablation_partial": 0.08,
+            "tdeed_ablation_hard": 0.08
+          }
+        }
+      },
+      "bas_test": {
+        "name": "SoccerNet BAS, held-out games",
+        "mean_average_precision": {
+          "published": 0.606,
+          "finetuned": 0.628,
+          "tdeed_ablation_partial": 0.63,
+          "tdeed_ablation_hard": 0.61
+        },
+        "average_precision": {
+          "PASS": {
+            "labels": 500,
+            "published": 0.9,
+            "finetuned": 0.9,
+            "tdeed_ablation_partial": 0.9,
+            "tdeed_ablation_hard": 0.9
+          }
+        }
+      }
+    }
+  },
+  "crediting": {
+    "current": {
+      "file": "identity_footpass_variant_current.json",
+      "actions": {
+        "Pass": {
+          "labels": 900,
+          "found": 0.9,
+          "credited_correctly": 0.34,
+          "credited_to_right_track": 0.59,
+          "accuracy_when_credited": 0.5
+        },
+        "Throw-in": {
+          "labels": 60,
+          "found": 0.68,
+          "credited_correctly": 0.062,
+          "credited_to_right_track": 0.2,
+          "accuracy_when_credited": 0.3
+        }
+      }
+    },
+    "throwinline": {
+      "file": "identity_footpass_variant_throwinline.json",
+      "actions": {
+        "Pass": {
+          "labels": 900,
+          "found": 0.9,
+          "credited_correctly": 0.34,
+          "credited_to_right_track": 0.59,
+          "accuracy_when_credited": 0.5
+        },
+        "Throw-in": {
+          "labels": 60,
+          "found": 0.68,
+          "credited_correctly": 0.15,
+          "credited_to_right_track": 0.2,
+          "accuracy_when_credited": 0.3
+        }
+      }
+    }
+  },
+  "reasons": {
+    "reasons": [
+      "no team",
+      "team not on screen",
+      "no ball",
+      "ball away from players"
+    ],
+    "datasets": 2,
+    "rule_off": {
+      "pass": {
+        "spots": 100,
+        "credited": 0.75,
+        "picture": 0.5,
+        "pitch": 0.25,
+        "touchline": 0,
+        "no ball": 0.095,
+        "ball away from players": 0.09,
+        "team not on screen": 0.055,
+        "no team": 0.01
+      }
+    },
+    "rule_on": {}
+  },
+  "speed": {
+    "timing": {
+      "settings": {
+        "before": {
+          "minutes_per_half": 4.5,
+          "speed_up": 1.0,
+          "largest_score_change": null
+        },
+        "read_ahead": {
+          "minutes_per_half": 3.0,
+          "speed_up": 1.5,
+          "largest_score_change": 0.0
+        },
+        "read_ahead_half_overlap": {
+          "minutes_per_half": 1.6,
+          "speed_up": 2.8,
+          "largest_score_change": 0.2
+        }
+      }
+    },
+    "held_out": {
+      "footpass_val": {
+        "mean_average_precision": {
+          "current": 0.604,
+          "half_overlap": 0.601,
+          "change": -0.003
+        },
+        "throw_in_team": {
+          "spotter": 0.6,
+          "last_touch_4s": 0.55,
+          "last_touch_30s": 0.8
+        }
+      },
+      "bas_test": {
+        "mean_average_precision": {
+          "current": 0.628,
+          "half_overlap": 0.626,
+          "change": -0.002
+        },
+        "throw_in_team": {
+          "spotter": 0.62,
+          "last_touch_30s": 0.84
+        }
+      }
+    }
+  },
+  "rules": {
+    "passes_any_player_1s": {
+      "matched": 138,
+      "predicted": 200,
+      "annotated": 200,
+      "precision": 0.69,
+      "recall": 0.69
+    },
+    "pass_count_correlation": 0.89
+  },
+  "own_labels": null,
+  "changes": [
+    {
+      "id": "C1",
+      "name": "Tackle leak",
+      "kind": "bug fix",
+      "before": "If the spotter did not run, a tackle rule only 6-14% right fed the stats",
+      "after": "That rule never feeds the stats",
+      "result": "Covered by a test",
+      "state": "done"
+    },
+    {
+      "id": "C2",
+      "name": "Tidy-ups",
+      "kind": "clean-up",
+      "before": "One function written twice; one function nobody used",
+      "after": "Both removed; nothing behaves differently",
+      "result": "All tests pass",
+      "state": "done"
+    },
+    {
+      "id": "C3",
+      "name": "Training trick (partial-label loss)",
+      "kind": "experiment",
+      "before": "No proof the trick itself helped",
+      "after": "Trained with and without it, same settings",
+      "result": "FOOTPASS: 0.600 with, 0.570 without; SoccerNet BAS: 0.630 with, 0.610 without",
+      "state": "measured",
+      "verdict": "the trick helps"
+    },
+    {
+      "id": "C4a",
+      "name": "Why no player",
+      "kind": "diagnostic",
+      "before": "About 1 in 4 spotted passes and carries got no player, with no record of why",
+      "after": "Every uncredited action records why",
+      "result": "Uncredited passes: no ball 38%, ball away from players 36%, team not on screen 22%",
+      "state": "measured"
+    },
+    {
+      "id": "C4b",
+      "name": "Throw-ins by the touchline",
+      "kind": "switch, off",
+      "before": "Throw-ins credited to the right player worst of all",
+      "after": "The one teammate on the touchline gets it",
+      "result": "Right player 6% -> 15%; right when credited 30% -> 30%",
+      "state": "measured",
+      "verdict": "switch on"
+    },
+    {
+      "id": "C5a",
+      "name": "Read the video ahead",
+      "kind": "speed-up, on",
+      "before": "Video reading and the model took turns",
+      "after": "They run at the same time",
+      "result": "x1.5 faster, 3.0 min per half; largest score change 0.0",
+      "state": "measured",
+      "verdict": "keep on"
+    },
+    {
+      "id": "C5b",
+      "name": "Half the clip overlap",
+      "kind": "switch, off",
+      "before": "Each frame looked at 4 times",
+      "after": "Each frame looked at 2 times",
+      "result": "x2.8 faster; mean AP change FOOTPASS -0.003, SoccerNet BAS -0.002",
+      "state": "measured",
+      "verdict": "switch on"
+    },
+    {
+      "id": "C6",
+      "name": "Throw-in team from the last touch",
+      "kind": "switch, off",
+      "before": "Throw-in team from the spotter's own guess",
+      "after": "The team that did not touch it last",
+      "result": "FOOTPASS: spotter 60%, last touch (30 s) 80%; SoccerNet BAS: spotter 62%, last touch (30 s) 84%",
+      "state": "measured",
+      "verdict": "switch on"
+    }
+  ],
+  "headline": {
+    "spotter_map": {
+      "value": 0.604,
+      "from": 0.478
+    },
+    "pass_found": 0.9,
+    "pass_right_player": 0.34,
+    "pass_right_track": 0.59,
+    "pass_count_correlation": 0.89
+  },
+  "sources": [
+    "action_spotter_footpass_val_published.json",
+    "action_spotter_footpass_val_finetuned.json",
+    "action_spotter_footpass_val_tdeed_ablation_partial.json",
+    "action_spotter_footpass_val_tdeed_ablation_hard.json",
+    "action_spotter_bas_test_published.json",
+    "action_spotter_bas_test_finetuned.json",
+    "action_spotter_bas_test_tdeed_ablation_partial.json",
+    "action_spotter_bas_test_tdeed_ablation_hard.json",
+    "identity_footpass_variant_current.json",
+    "identity_footpass_variant_throwinline.json",
+    "credit_reasons.json",
+    "spotter_changes.json",
+    "event_logic_soccertrack.json"
+  ],
+  "missing": [
+    "own_labels_<tag>.json"
+  ]
+}

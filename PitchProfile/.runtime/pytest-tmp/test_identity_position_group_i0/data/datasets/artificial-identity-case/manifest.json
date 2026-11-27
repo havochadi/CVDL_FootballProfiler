@@ -1,0 +1,21 @@
+{
+  "id": "artificial-identity-case",
+  "match_id": "artificial-identity-case",
+  "source": "Artificial test data",
+  "source_kind": "imported_tracking",
+  "sampling_hz": 1,
+  "players": [
+    {
+      "player_id": "p1",
+      "name": "Artificial player",
+      "eligible_frames": 40,
+      "direction_known": true,
+      "identity_verified": false,
+      "global_id": null,
+      "team": "Unconfirmed",
+      "role": "Unconfirmed",
+      "position_group": "wide_attacker",
+      "direction": "unknown"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "events": [
+    {
+      "type": "pass",
+      "source": "rules",
+      "time_s": 0.2,
+      "team": "A"
+    }
+  ]
+}

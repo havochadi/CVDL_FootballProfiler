@@ -1,0 +1,24 @@
+{
+  "halves": {
+    "1": {
+      "passes_any_player_1s": {
+        "matched": 70,
+        "predicted": 100,
+        "annotated": 100
+      },
+      "per_player_pass_counts": {
+        "pearson": 0.9
+      }
+    },
+    "2": {
+      "passes_any_player_1s": {
+        "matched": 68,
+        "predicted": 100,
+        "annotated": 100
+      },
+      "per_player_pass_counts": {
+        "pearson": 0.88
+      }
+    }
+  }
+}

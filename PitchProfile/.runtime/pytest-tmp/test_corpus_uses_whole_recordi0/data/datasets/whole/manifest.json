@@ -1,0 +1,10 @@
+{
+  "id": "whole",
+  "analysis": "full-match-1",
+  "video": "replay.mp4",
+  "whole_match": true,
+  "halves": [
+    "first",
+    "second"
+  ]
+}

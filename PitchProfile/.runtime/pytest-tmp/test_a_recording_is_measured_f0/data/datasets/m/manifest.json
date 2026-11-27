@@ -1,0 +1,27 @@
+{
+  "id": "m",
+  "analysis": "full-match-1",
+  "whole_match": true,
+  "video": "v.mp4",
+  "halves": [
+    "m-h1",
+    "m-h2"
+  ],
+  "duration_seconds": 48,
+  "players": [
+    {
+      "player_id": "A-7",
+      "jersey": 7,
+      "team_key": "A",
+      "visible_seconds": 30,
+      "role": "Outfield player"
+    },
+    {
+      "player_id": "B-X1",
+      "jersey": null,
+      "team_key": "B",
+      "visible_seconds": 10,
+      "role": "Outfield player"
+    }
+  ]
+}

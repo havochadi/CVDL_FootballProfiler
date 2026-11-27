@@ -1,0 +1,16 @@
+{
+  "segments": {
+    "h1:seg-a": {
+      "identity": "A-7"
+    },
+    "h1:seg-b": {
+      "identity": "A-7"
+    },
+    "h2:seg-c": {
+      "identity": "A-7"
+    },
+    "h1:seg-d": {
+      "identity": "B-9"
+    }
+  }
+}

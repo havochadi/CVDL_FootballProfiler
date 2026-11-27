@@ -1,0 +1,714 @@
+{
+  "id": "skillcorner-2017461",
+  "title": "Melbourne Victory vs Auckland FC",
+  "match_id": "2017461",
+  "date": "2025-05-17T09:35:00Z",
+  "source": "SkillCorner Open Data",
+  "source_kind": "provider_tracking",
+  "source_url": "https://github.com/SkillCorner/opendata",
+  "source_revision": "4340d274572876239c154c90bc507a9b3250a656",
+  "sampling_hz": 10,
+  "duration_seconds": 7042,
+  "total_sampled_frames": 58450,
+  "players": [
+    {
+      "player_id": "795521",
+      "name": "Alexander Badolato",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 23,
+      "role": "Wide Attacker",
+      "global_id": "skillcorner:795521",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 7829,
+      "playing_seconds": 783.0,
+      "intervals": {
+        "2": [
+          62590,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "965685",
+      "name": "Liam  Gillion",
+      "team": "Auckland FC",
+      "jersey": 14,
+      "role": "Wide Attacker",
+      "global_id": "skillcorner:965685",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 20339,
+      "playing_seconds": 2034.0,
+      "intervals": {
+        "2": [
+          50080,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "31147",
+      "name": "Tommy Smith",
+      "team": "Auckland FC",
+      "jersey": 5,
+      "role": "Central Defender",
+      "global_id": "skillcorner:31147",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 12809,
+      "playing_seconds": 1281.0,
+      "intervals": {
+        "2": [
+          57610,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "50955",
+      "name": "Nishan Velupillay",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 17,
+      "role": "Wide Attacker",
+      "global_id": "skillcorner:50955",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 50619,
+      "playing_seconds": 5061.6,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          62589
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "23418",
+      "name": "Luis Felipe Gallegos Leiva",
+      "team": "Auckland FC",
+      "jersey": 28,
+      "role": "Midfield",
+      "global_id": "skillcorner:23418",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 48489,
+      "playing_seconds": 4849.2,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          60459
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "50951",
+      "name": "Jake Brimmer",
+      "team": "Auckland FC",
+      "jersey": 22,
+      "role": "Midfield",
+      "global_id": "skillcorner:50951",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 9959,
+      "playing_seconds": 996.0000000000001,
+      "intervals": {
+        "2": [
+          60460,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "133498",
+      "name": "Francis De Vries",
+      "team": "Auckland FC",
+      "jersey": 15,
+      "role": "Full Back",
+      "global_id": "skillcorner:133498",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 48489,
+      "playing_seconds": 4849.2,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          60459
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "51713",
+      "name": "Callan Elliot",
+      "team": "Auckland FC",
+      "jersey": 17,
+      "role": "Full Back",
+      "global_id": "skillcorner:51713",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 9959,
+      "playing_seconds": 996.0000000000001,
+      "intervals": {
+        "2": [
+          60460,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "133501",
+      "name": "Logan Rogerson",
+      "team": "Auckland FC",
+      "jersey": 27,
+      "role": "Wide Attacker",
+      "global_id": "skillcorner:133501",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 45639,
+      "playing_seconds": 4563.6,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          57609
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "582974",
+      "name": "Marlee Francois",
+      "team": "Auckland FC",
+      "jersey": 11,
+      "role": "Wide Attacker",
+      "global_id": "skillcorner:582974",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 38109,
+      "playing_seconds": 3811.2000000000003,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          50079
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "43829",
+      "name": "Neyder Stiven Moreno Betancur",
+      "team": "Auckland FC",
+      "jersey": 25,
+      "role": "Center Forward",
+      "global_id": "skillcorner:43829",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 20339,
+      "playing_seconds": 2034.0,
+      "intervals": {
+        "2": [
+          50080,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "624628",
+      "name": "Jesse Randall",
+      "team": "Auckland FC",
+      "jersey": 21,
+      "role": "Center Forward",
+      "global_id": "skillcorner:624628",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 38109,
+      "playing_seconds": 3811.2000000000003,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          50079
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "11117",
+      "name": "Zin\u00e9dine Machach",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 8,
+      "role": "Midfield",
+      "global_id": "skillcorner:11117",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 50619,
+      "playing_seconds": 5061.6,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          62589
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "51714",
+      "name": "Reno Piscopo",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 27,
+      "role": "Midfield",
+      "global_id": "skillcorner:51714",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 7829,
+      "playing_seconds": 783.0,
+      "intervals": {
+        "2": [
+          62590,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "745320",
+      "name": "Clarismario Santos Rodrigues",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 11,
+      "role": "Wide Attacker",
+      "global_id": "skillcorner:745320",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 16309,
+      "playing_seconds": 1630.8,
+      "intervals": {
+        "2": [
+          54110,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "50979",
+      "name": "Bruno Fornaroli Mezza",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 10,
+      "role": "Center Forward",
+      "global_id": "skillcorner:50979",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 16309,
+      "playing_seconds": 1630.8,
+      "intervals": {
+        "2": [
+          54110,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "50977",
+      "name": "Joshua Rawlins",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 22,
+      "role": "Central Defender",
+      "global_id": "skillcorner:50977",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 23059,
+      "playing_seconds": 2305.8,
+      "intervals": {
+        "2": [
+          47360,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "33697",
+      "name": "Nando Pijnaker",
+      "team": "Auckland FC",
+      "jersey": 4,
+      "role": "Central Defender",
+      "global_id": "skillcorner:33697",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 58449,
+      "playing_seconds": 5845.2,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "14736",
+      "name": "Louis Verstraete",
+      "team": "Auckland FC",
+      "jersey": 6,
+      "role": "Midfield",
+      "global_id": "skillcorner:14736",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 58449,
+      "playing_seconds": 5845.2,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "4322",
+      "name": "Hiroki Sakai",
+      "team": "Auckland FC",
+      "jersey": 2,
+      "role": "Full Back",
+      "global_id": "skillcorner:4322",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 58449,
+      "playing_seconds": 5845.2,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "38673",
+      "name": "Guillermo Luis May Bartesaghi",
+      "team": "Auckland FC",
+      "jersey": 10,
+      "role": "Center Forward",
+      "global_id": "skillcorner:38673",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 58449,
+      "playing_seconds": 5845.2,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "51667",
+      "name": "Daniel Hall",
+      "team": "Auckland FC",
+      "jersey": 23,
+      "role": "Central Defender",
+      "global_id": "skillcorner:51667",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 58449,
+      "playing_seconds": 5845.2,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "285188",
+      "name": "Alex Noah Paulsen",
+      "team": "Auckland FC",
+      "jersey": 12,
+      "role": "Other",
+      "global_id": "skillcorner:285188",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 58449,
+      "playing_seconds": 5845.2,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "157294",
+      "name": "Ryan Graham Pun Teague",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 6,
+      "role": "Midfield",
+      "global_id": "skillcorner:157294",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 58449,
+      "playing_seconds": 5845.2,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "51685",
+      "name": "Lachlan Jackson",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 4,
+      "role": "Central Defender",
+      "global_id": "skillcorner:51685",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 58449,
+      "playing_seconds": 5845.2,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "811820",
+      "name": "Kasey Bos",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 28,
+      "role": "Full Back",
+      "global_id": "skillcorner:811820",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 58449,
+      "playing_seconds": 5845.2,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "159688",
+      "name": "Jordi Valadon",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 14,
+      "role": "Midfield",
+      "global_id": "skillcorner:159688",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 58449,
+      "playing_seconds": 5845.2,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "800322",
+      "name": "Joshua Inserra",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 16,
+      "role": "Full Back",
+      "global_id": "skillcorner:800322",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 58449,
+      "playing_seconds": 5845.2,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "51678",
+      "name": "Jack Duncan",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 25,
+      "role": "Other",
+      "global_id": "skillcorner:51678",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 58449,
+      "playing_seconds": 5845.2,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          70419
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "29075",
+      "name": "Nikolaos Vergos",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 9,
+      "role": "Center Forward",
+      "global_id": "skillcorner:29075",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 42139,
+      "playing_seconds": 4213.8,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          54109
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "11885",
+      "name": "Daniel Arzani",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 7,
+      "role": "Wide Attacker",
+      "global_id": "skillcorner:11885",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 42139,
+      "playing_seconds": 4213.8,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          54109
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    },
+    {
+      "player_id": "51013",
+      "name": "Brendan Hamill",
+      "team": "Melbourne Victory Football Club",
+      "jersey": 5,
+      "role": "Central Defender",
+      "global_id": "skillcorner:51013",
+      "identity_verified": true,
+      "direction_known": true,
+      "eligible_frames": 35389,
+      "playing_seconds": 3538.7999999999997,
+      "intervals": {
+        "1": [
+          2510,
+          30210
+        ],
+        "2": [
+          39670,
+          47359
+        ]
+      },
+      "coverage_note": "10 Hz samples within each provider playing-period interval [start,end). Half-time excluded. Provider detections are not an independent correctness guarantee."
+    }
+  ],
+  "video": null,
+  "note": "Real provider tracking. Corresponding match footage is not included. Heatmaps use detected positions only.",
+  "created": "2026-09-19T20:06:39.753715+00:00"
+}

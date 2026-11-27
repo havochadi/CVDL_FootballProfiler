@@ -1,0 +1,47 @@
+{
+  "provider": "ESPN",
+  "event_id": "422419",
+  "date": "2016-02-07T16:00Z",
+  "source_url": "https://www.espn.com/soccer/match/_/gameId/422419",
+  "teams": [
+    {
+      "id": "363",
+      "side": "home",
+      "name": "Chelsea",
+      "logo": null,
+      "players": []
+    },
+    {
+      "id": "360",
+      "side": "away",
+      "name": "Manchester United",
+      "logo": null,
+      "players": [
+        {
+          "id": "21046",
+          "shirt": 10,
+          "name": "Wayne Rooney",
+          "played": true,
+          "starter": true,
+          "headshot": "https://a.espncdn.com/i/headshots/soccer/players/full/21046.png"
+        },
+        {
+          "id": "169136",
+          "shirt": 35,
+          "name": "Jesse Lingard",
+          "played": true,
+          "starter": true,
+          "headshot": null
+        },
+        {
+          "id": "999",
+          "shirt": 44,
+          "name": "Unused test substitute",
+          "played": false,
+          "starter": false,
+          "headshot": null
+        }
+      ]
+    }
+  ]
+}

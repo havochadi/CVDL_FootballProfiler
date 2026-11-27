@@ -1,0 +1,14 @@
+{
+  "model": "fake spotter",
+  "spots": [
+    {
+      "label": "SHOT",
+      "side": "right",
+      "frame": 12,
+      "time_s": 1.0,
+      "score": 0.8
+    }
+  ],
+  "time_origin_s": 3.0,
+  "created": "2026-11-25T19:32:23.791616+00:00"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "m",
+  "analysis": "full-match-1",
+  "players": [],
+  "whole_match": true,
+  "halves": [
+    "m-h1",
+    "m-h2"
+  ],
+  "kit_mapping_second_half": {
+    "A": "B",
+    "B": "A"
+  }
+}

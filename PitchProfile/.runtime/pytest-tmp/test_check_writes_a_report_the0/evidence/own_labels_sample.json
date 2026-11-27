@@ -1,0 +1,108 @@
+{
+  "created": "2026-11-25T19:32:22.103134+00:00",
+  "dataset": "sn-test-h1",
+  "title": "Alpha v Beta",
+  "labels_file": "clip.csv",
+  "clip_start_s": 600.0,
+  "window_s": [
+    600.0,
+    660.0
+  ],
+  "tolerance_s": 1.0,
+  "sample": true,
+  "overall": {
+    "labels": 3,
+    "found": 0.667,
+    "events_in_clip": 2,
+    "precision": null,
+    "team_right_when_found": 1.0,
+    "credited_when_found": 1.0,
+    "labels_with_jersey": 2,
+    "right_player": 1.0
+  },
+  "actions": {
+    "header": {
+      "labels": 1,
+      "found": 0.0,
+      "events_in_clip": 0,
+      "precision": null,
+      "team_right_when_found": null,
+      "credited_when_found": null,
+      "labels_with_jersey": 0,
+      "right_player": null
+    },
+    "pass": {
+      "labels": 1,
+      "found": 1.0,
+      "events_in_clip": 1,
+      "precision": null,
+      "team_right_when_found": 1.0,
+      "credited_when_found": 1.0,
+      "labels_with_jersey": 1,
+      "right_player": 1.0
+    },
+    "throw-in": {
+      "labels": 1,
+      "found": 1.0,
+      "events_in_clip": 1,
+      "precision": null,
+      "team_right_when_found": 1.0,
+      "credited_when_found": 1.0,
+      "labels_with_jersey": 1,
+      "right_player": 1.0
+    }
+  },
+  "rows": [
+    {
+      "row": 2,
+      "time_s": 610.0,
+      "action": "pass",
+      "team": "A",
+      "jersey": 7,
+      "found": true,
+      "event_time_s": 610.2,
+      "event_type": "pass",
+      "event_model": "rules",
+      "event_team": "A",
+      "event_player": "A-7",
+      "event_jersey": 7,
+      "team_ok": true,
+      "credited": true,
+      "right_player": true
+    },
+    {
+      "row": 3,
+      "time_s": 640.0,
+      "action": "throw-in",
+      "team": "B",
+      "jersey": 4,
+      "found": true,
+      "event_time_s": 640.0,
+      "event_type": "throw_in",
+      "event_model": "video",
+      "event_team": "B",
+      "event_player": "B-4",
+      "event_jersey": 4,
+      "team_ok": true,
+      "credited": true,
+      "right_player": true
+    },
+    {
+      "row": 4,
+      "time_s": 650.0,
+      "action": "header",
+      "team": null,
+      "jersey": null,
+      "found": false,
+      "event_time_s": null,
+      "event_type": null,
+      "event_model": null,
+      "event_team": null,
+      "event_player": null,
+      "event_jersey": null,
+      "team_ok": null,
+      "credited": false,
+      "right_player": null
+    }
+  ]
+}

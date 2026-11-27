@@ -1,0 +1,19 @@
+{
+  "events": [
+    {
+      "type": "pass",
+      "source": "rules",
+      "time_s": 610.2,
+      "team": "A",
+      "identity": "A-7"
+    },
+    {
+      "type": "throw_in",
+      "source": "action_spotter",
+      "confident": true,
+      "time_s": 640.0,
+      "team": "B",
+      "identity": "B-4"
+    }
+  ]
+}

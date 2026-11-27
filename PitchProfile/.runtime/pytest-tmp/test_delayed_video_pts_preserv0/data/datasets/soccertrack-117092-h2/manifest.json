@@ -1,0 +1,65 @@
+{
+  "id": "soccertrack-117092-h2",
+  "title": "SoccerTrack 117092 \u2014 half 2",
+  "match_id": "soccertrack:117092",
+  "date": null,
+  "source": "SoccerTrack v2 GSR reference annotations",
+  "clock": "period_relative",
+  "source_url": "https://huggingface.co/datasets/atomscott/soccertrack-v2",
+  "format_reference": "https://github.com/AtomScott/SoccerTrack-v2/blob/main/docs/format-gsr.md",
+  "source_kind": "soccertrack_reference",
+  "players": [
+    {
+      "player_id": "h2-t7",
+      "name": "Left team #9 (track 7)",
+      "team": "SoccerTrack 117092 half 2 left",
+      "role": "Unconfirmed",
+      "jersey": "9",
+      "provider_player_id": "52",
+      "provider_team_side": "left",
+      "identity_verified": false,
+      "global_id": null,
+      "direction": "unknown",
+      "direction_known": false,
+      "eligible_frames": 5,
+      "playing_seconds": 1.0,
+      "coverage_note": "Sampled annotation coverage over the entire half; playing-time intervals and persistent identities need review.",
+      "intervals": {
+        "2": [
+          5,
+          10
+        ]
+      }
+    }
+  ],
+  "sampling_hz": 5.0,
+  "source_fps": 25.0,
+  "source_frames": 50,
+  "total_sampled_frames": 10,
+  "duration_seconds": 2.0,
+  "skipped_annotations": {
+    "non_player": 0,
+    "missing_pitch_position": 0,
+    "unlabelled_image": 0
+  },
+  "half": 2,
+  "video_start_s": 1.0,
+  "video_end_s": 2.0,
+  "video_frames": 25,
+  "reference_duration_seconds": 2.0,
+  "excluded_reference_rows_outside_video": 5,
+  "video_alignment_note": "Reference clock retained; first video presentation timestamp and frame span checked. Only reference samples within the available video timeline are included.",
+  "created": "2026-11-25T19:32:23.711894+00:00",
+  "video": "delayed.mp4",
+  "source_video_path": "C:\\Users\\User\\OneDrive\\Documents\\GitHub\\CVDL_FootballProfiler\\PitchProfile\\.runtime\\pytest-tmp\\test_delayed_video_pts_preserv0\\delayed.mp4",
+  "width": 100,
+  "height": 60,
+  "source_files": {
+    "gsr_sha256": "a481f4abda7288a75110ce1be3a695113ec5b799528103a3f7e682bd4b966d7b",
+    "bas_sha256": null
+  },
+  "benchmark_split": "train",
+  "benchmark_split_source": "https://huggingface.co/datasets/atomscott/soccertrack-v2/blob/eae5179377d3b189d9f15c6b4c3a6a6c41a63eaa/README.md",
+  "note": "Reference pitch annotations, not detector predictions. Half-relative video clock. Jersey/track identities are not verified across matches; confirm position and attack direction before role review.",
+  "event_status": "not imported; verified event-clock alignment required"
+}

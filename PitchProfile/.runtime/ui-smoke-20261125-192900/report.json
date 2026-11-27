@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "checks": [
+    "map layers, selected-player location and expanded board playback",
+    "no performance tab, its old address opens the library, the Live page loads and overlay groups switch",
+    "Model estimates follows the video, and the Match stats page shows both teams and sorts the players",
+    "expanded map and the Live page fit a mobile viewport",
+    "two main tabs and a tools menu with no rating, interval or model entries",
+    "a player loads with footage controls and no rating form, bookmarks or status filter",
+    "footage controls and the stats-and-maps view both work",
+    "next player loads another player",
+    "the match library opens a half in the review desk",
+    "movement and source-profile screens open without errors or archetype wording"
+  ],
+  "page_errors": [],
+  "console_errors": [],
+  "failed_requests": [],
+  "writes": []
+}

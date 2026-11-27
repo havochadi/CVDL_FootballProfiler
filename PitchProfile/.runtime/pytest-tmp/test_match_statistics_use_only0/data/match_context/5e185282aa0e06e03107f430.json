@@ -1,0 +1,15 @@
+{
+  "event_id": "reference",
+  "teams": [
+    {
+      "id": "club",
+      "name": "Historical team",
+      "score": 9,
+      "players": [],
+      "statistics": {
+        "shots": 99,
+        "possession_share": 0.99
+      }
+    }
+  ]
+}

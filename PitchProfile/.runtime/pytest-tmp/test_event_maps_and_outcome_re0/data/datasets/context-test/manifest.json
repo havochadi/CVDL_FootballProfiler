@@ -1,0 +1,25 @@
+{
+  "id": "context-test",
+  "match_id": "soccernet:england_epl/2015-2016/2016-02-07 - Chelsea 1 - 1 Manchester United",
+  "date": "2016-02-07",
+  "analysis": "full-match-1",
+  "duration_seconds": 2700,
+  "fixture_teams": {
+    "home": "Chelsea",
+    "away": "Manchester United"
+  },
+  "players": [
+    {
+      "player_id": "A-10",
+      "team_key": "A",
+      "jersey": 10,
+      "name": "Team A #10"
+    },
+    {
+      "player_id": "A-99",
+      "team_key": "A",
+      "jersey": 99,
+      "name": "Team A #99"
+    }
+  ]
+}

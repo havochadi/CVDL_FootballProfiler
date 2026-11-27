@@ -1,0 +1,15 @@
+{
+  "event_id": "1",
+  "teams": [
+    {
+      "id": "363",
+      "name": "Chelsea",
+      "players": []
+    },
+    {
+      "id": "360",
+      "name": "Manchester United",
+      "players": []
+    }
+  ]
+}

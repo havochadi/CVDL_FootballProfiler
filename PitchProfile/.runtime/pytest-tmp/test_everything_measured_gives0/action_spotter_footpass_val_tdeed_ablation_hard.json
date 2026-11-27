@@ -1,0 +1,17 @@
+{
+  "mean_average_precision": 0.57,
+  "classes": {
+    "Pass": {
+      "labels": 900,
+      "average_precision": 0.8699999999999999
+    },
+    "Tackle": {
+      "labels": 40,
+      "average_precision": 0.08
+    },
+    "Goal": {
+      "labels": 0,
+      "average_precision": 0.0
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "timing": {
+    "settings": {
+      "before": {
+        "minutes_per_half": 4.5,
+        "speed_up": 1.0,
+        "largest_score_change": null
+      },
+      "read_ahead": {
+        "minutes_per_half": 3.0,
+        "speed_up": 1.5,
+        "largest_score_change": 0.0
+      },
+      "read_ahead_half_overlap": {
+        "minutes_per_half": 1.6,
+        "speed_up": 2.8,
+        "largest_score_change": 0.2
+      }
+    }
+  },
+  "held_out": {
+    "footpass_val": {
+      "mean_average_precision": {
+        "current": 0.604,
+        "half_overlap": 0.601,
+        "change": -0.003
+      },
+      "throw_in_team": {
+        "spotter": 0.6,
+        "last_touch_4s": 0.55,
+        "last_touch_30s": 0.8
+      }
+    },
+    "bas_test": {
+      "mean_average_precision": {
+        "current": 0.628,
+        "half_overlap": 0.626,
+        "change": -0.002
+      },
+      "throw_in_team": {
+        "spotter": 0.62,
+        "last_touch_30s": 0.84
+      }
+    }
+  }
+}

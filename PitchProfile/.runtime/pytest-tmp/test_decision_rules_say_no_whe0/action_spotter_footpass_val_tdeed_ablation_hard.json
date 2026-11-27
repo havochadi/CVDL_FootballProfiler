@@ -1,0 +1,9 @@
+{
+  "mean_average_precision": 0.63,
+  "classes": {
+    "Pass": {
+      "labels": 900,
+      "average_precision": 0.9
+    }
+  }
+}

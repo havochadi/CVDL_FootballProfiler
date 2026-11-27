@@ -1,0 +1,30 @@
+{
+  "id": "sn-test-h1",
+  "title": "Alpha v Beta",
+  "half": 1,
+  "teams": {
+    "A": {
+      "name": "Alpha"
+    },
+    "B": {
+      "name": "Beta"
+    }
+  },
+  "players": [
+    {
+      "player_id": "A-7",
+      "team_key": "A",
+      "jersey": 7
+    },
+    {
+      "player_id": "A-9",
+      "team_key": "A",
+      "jersey": 9
+    },
+    {
+      "player_id": "B-4",
+      "team_key": "B",
+      "jersey": 4
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "passed": false,
+  "checks": [
+    "map layers, selected-player location and expanded board playback"
+  ],
+  "page_errors": [],
+  "console_errors": [],
+  "failed_requests": [],
+  "writes": [],
+  "error": "Traceback (most recent call last):\n  File \"c:\\Users\\User\\OneDrive\\Documents\\GitHub\\CVDL_FootballProfiler\\PitchProfile\\scripts\\check_ui_smoke.py\", line 62, in main\n    run_checks(page, report, artifacts)\n    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"c:\\Users\\User\\OneDrive\\Documents\\GitHub\\CVDL_FootballProfiler\\PitchProfile\\scripts\\check_ui_smoke.py\", line 130, in run_checks\n    expect(page.locator('#stage-detail')).to_be_visible()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"C:\\Users\\User\\OneDrive\\Documents\\GitHub\\AIFootballProfiler\\PitchProfile\\.venv\\Lib\\site-packages\\playwright\\sync_api\\_generated.py\", line 20424, in to_be_visible\n    self._sync(self._impl_obj.to_be_visible(visible=visible, timeout=timeout))\n    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\User\\OneDrive\\Documents\\GitHub\\AIFootballProfiler\\PitchProfile\\.venv\\Lib\\site-packages\\playwright\\_impl\\_sync_base.py\", line 115, in _sync\n    return task.result()\n           ~~~~~~~~~~~^^\n  File \"C:\\Users\\User\\OneDrive\\Documents\\GitHub\\AIFootballProfiler\\PitchProfile\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 763, in to_be_visible\n    await self._expect_impl(\n    ...<5 lines>...\n    )\n  File \"C:\\Users\\User\\OneDrive\\Documents\\GitHub\\AIFootballProfiler\\PitchProfile\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 83, in _expect_impl\n    raise AssertionError(\n        f\"{out_message}\\nActual value: {actual} {format_call_log(result.get('log'))}\"\n    )\nAssertionError: Locator expected to be visible\nActual value: hidden \nCall log:\n  - Expect \"to_be_visible\" with timeout 5000ms\n  - waiting for locator(\"#stage-detail\")\n    9 \u00d7 locator resolved to <div class=\"\" id=\"stage-detail\">\u2026</div>\n      - unexpected value \"hidden\"\n\n"
+}

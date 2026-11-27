@@ -1,0 +1,35 @@
+{
+  "event_id": "123",
+  "source_url": "https://www.espn.com/soccer/match/_/gameId/123",
+  "teams": [
+    {
+      "id": "1",
+      "name": "Home",
+      "logo": null,
+      "players": [
+        {
+          "id": "10",
+          "name": "Actual midfielder",
+          "shirt": 10,
+          "position": "Midfielder",
+          "played": true,
+          "headshot": null
+        },
+        {
+          "id": "1",
+          "name": "Actual keeper",
+          "shirt": 1,
+          "position": "Goalkeeper",
+          "played": true,
+          "headshot": null
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "Away",
+      "logo": null,
+      "players": []
+    }
+  ]
+}
