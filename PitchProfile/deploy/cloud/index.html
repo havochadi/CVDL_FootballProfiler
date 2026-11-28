@@ -3,31 +3,76 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PitchProfile · football detector in your browser</title>
+  <title>PitchProfile · the football pipeline in your browser</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script src="ort/ort.wasm.min.js"></script>
 </head>
 <body>
 <header>
   <p class="kicker">PitchProfile · AAI3001 Computer Vision and Deep Learning</p>
-  <h1>Football detector, running in your browser</h1>
-  <p class="lead">Our <strong>YOLO26x</strong> detector, retrained on 9,776 hand-labelled SoccerNet broadcast frames,
-    finds <strong>players, goalkeepers, referees and the ball</strong>, then splits the players into two teams by
-    shirt colour. This page downloads the model <strong>quantised to INT8 (67 MB)</strong> and runs it on your own device with
-    ONNX Runtime Web. Your images and videos never leave your computer.</p>
+  <h1>From match video to player statistics, in your browser</h1>
+  <p class="lead">PitchProfile turns football broadcasts into player statistics. This page runs its pipeline on a short clip
+    entirely on your own device: <strong>our YOLO26x detector</strong>, camera-cut detection and tracking,
+    <strong>the pitch-keypoint network</strong> and a homography to put everyone on the pitch, kit-colour teams and the ball path,
+    <strong>our identity model</strong> and a shirt-legibility model for numbers, then the possession rules for events and the
+    statistics. The four models are quantised to INT8 and run with ONNX Runtime Web. Your video never leaves your computer.</p>
   <div id="load" class="load"><div class="bar"><i id="load-bar"></i></div><span id="load-text">Starting…</span></div>
 </header>
 
 <main>
   <nav class="tabs" role="tablist">
-    <button data-tab="image" aria-selected="true">Image</button>
-    <button data-tab="video" aria-selected="false">Video clip</button>
-    <button data-tab="about" aria-selected="false">About the model</button>
+    <button data-tab="pipeline" aria-selected="true">Full pipeline (video)</button>
+    <button data-tab="image" aria-selected="false">Detector (image)</button>
+    <button data-tab="about" aria-selected="false">About the models</button>
   </nav>
 
-  <label class="conf">Minimum confidence to draw <input id="conf" type="range" min="0.1" max="0.9" step="0.05" value="0.3"> <b id="conf-value">0.30</b></label>
+  <section data-panel="pipeline">
+    <div class="pick">
+      <button id="pipe-example" class="button">Use the example clip</button>
+      <label class="button">Choose a clip <input id="pipe-file" type="file" accept="video/*" hidden></label>
+      <span id="clip-name" class="hint">No clip chosen</span>
+      <label class="opt">Frames a second
+        <select id="pipe-hz"><option value="12.5" selected>12.5 (as the app)</option><option value="6.25">6.25 (faster, rougher tracking)</option></select></label>
+      <label class="opt">Up to
+        <select id="pipe-max"><option value="10" selected>10 s</option><option value="16">16 s</option><option value="30">30 s</option></select></label>
+      <button id="pipe-run" class="primary" disabled>Run the pipeline</button>
+    </div>
+    <p class="hint">Works best on broadcast-style footage: an elevated, wide view of the pitch, as the models were trained on.
+      Ten seconds take about two minutes on a recent laptop (all four models run on your processor), plus a one-off 245 MB download. MP4 (H.264) and WebM play in every browser.</p>
+    <video id="pipe-video" class="preview" playsinline controls muted hidden></video>
+    <div id="pipe-progress" class="progress" hidden><ol id="stages"></ol><p id="pipe-error" class="error"></p></div>
 
-  <section data-panel="image">
+    <div id="pipe-results" hidden>
+      <div class="stage-view">
+        <figure class="video-wrap">
+          <canvas id="pipe-overlay"></canvas>
+          <div class="controls"><button id="pipe-play" class="button">Play</button><input id="pipe-seek" type="range" min="0" max="1000" value="0"><span id="pipe-time"></span></div>
+          <figcaption>
+            <span id="pipe-layers" class="layers">
+              <label><input type="checkbox" value="boxes" checked> A boxes</label>
+              <label><input type="checkbox" value="pitch" checked> B pitch lines</label>
+              <label><input type="checkbox" value="ball" checked> B ball</label>
+              <label><input type="checkbox" value="ids" checked> C shirt numbers</label>
+              <label><input type="checkbox" value="events" checked> D events</label>
+            </span></figcaption>
+        </figure>
+        <figure class="map-wrap"><canvas id="pipe-map" width="575" height="390"></canvas>
+          <figcaption>Pitch map from the homography · each team in its kit colour · goalkeepers amber · referees grey · ball yellow</figcaption>
+          <h3>Events</h3><div id="pipe-events" class="events"></div></figure>
+      </div>
+      <p id="pipe-note" class="warn" hidden></p>
+      <h2>Teams</h2><div id="pipe-teams"></div>
+      <h2>Players</h2><div id="pipe-players" class="scroll"></div>
+      <h2>What ran</h2><div id="pipe-summary"></div>
+      <p class="hint">Not in the browser: the T-DEED action spotter (shots, tackles, headers, blocks, crosses). It reads 100 frames
+        of 796 x 448 at once and needs about 5 GB of memory per clip, more than WebAssembly allows (4 GB), so it runs in the
+        local app only. Names from match-day line-ups also stay local. Shirt numbers here come from the models alone.</p>
+    </div>
+  </section>
+
+  <section data-panel="image" hidden>
+    <label class="conf">Minimum confidence to draw <input id="conf" type="range" min="0.1" max="0.9" step="0.05" value="0.3"> <b id="conf-value">0.30</b></label>
     <div class="pick">
       <label class="button">Choose an image <input id="file" type="file" accept="image/*" hidden></label>
       <span>or try an example:</span>
@@ -36,7 +81,7 @@
       <button class="example" data-example="examples/3_crowd_only_arsenal_v_rangers.jpg"><img crossorigin="anonymous" src="examples/3_crowd_only_arsenal_v_rangers.jpg" alt="A crowd with no players in view"></button>
       <button id="detect" class="primary" data-needs-model disabled>Detect</button>
     </div>
-    <p class="hint">Trained on broadcast camera angles: elevated, wide shots work best. Close-ups and pitch-side photos are outside what it learned.</p>
+    <p class="hint">The detector alone, on one picture. Trained on broadcast camera angles: elevated, wide shots work best.</p>
     <div class="pair">
       <figure><img id="preview" alt="" crossorigin="anonymous"><figcaption>Your image</figcaption></figure>
       <figure><canvas id="out"></canvas><figcaption>Team A blue · team B orange · goalkeeper amber · referee grey · ball yellow</figcaption></figure>
@@ -47,44 +92,40 @@
     </div>
   </section>
 
-  <section data-panel="video" hidden>
-    <div class="pick">
-      <label class="button">Choose a short clip <input id="video-file" type="file" accept="video/*" hidden></label>
-      <button id="video-run" class="primary" data-needs-model disabled>Detect through the clip</button>
-      <span id="video-note" class="hint"></span>
-    </div>
-    <p class="hint">Up to the first 20 seconds, three frames a second. MP4 (H.264) and WebM play in every browser.</p>
-    <div class="pair">
-      <figure><video id="video" muted playsinline controls></video><figcaption>Your clip</figcaption></figure>
-      <figure><canvas id="video-out"></canvas><figcaption>Detections</figcaption></figure>
-    </div>
-  </section>
-
   <section data-panel="about" hidden class="about">
-    <h2>The model and how it is served</h2>
-    <p>The detector is the first stage of PitchProfile, which turns full football broadcasts into named player
-      statistics. The full pipeline (tracking, pitch mapping, player identity, events and statistics) needs a GPU
-      and runs locally, where the detector is also served by <strong>TorchServe</strong> as an FP16 TorchScript model.
-      This page is its cloud deployment: a static site that serves the INT8 model, which the browser runs.</p>
+    <h2>What runs here</h2>
+    <table>
+      <thead><tr><th>Stage</th><th>Model or method</th><th>Size</th><th>Checked against the original</th></tr></thead>
+      <tbody>
+        <tr><td>A · Detection</td><td>Our YOLO26x, retrained on 9,776 SoccerNet frames, INT8, 960 x 544</td><td>67 MB</td><td>mAP50 0.832 against 0.833 (FP32), 150 held-out frames</td></tr>
+        <tr><td>A · Cuts and tracking</td><td>Colour-histogram cut detector (as the app); tracker with the app's BoT-SORT settings and camera-motion compensation</td><td></td><td></td></tr>
+        <tr><td>B · Pitch</td><td>NBJW HRNetV2-W48 pitch keypoints, INT8, then RANSAC homography</td><td>68 MB</td><td>40 of 40 held-out frames fitted; projections within 0.17 m of the original's</td></tr>
+        <tr><td>B · Teams, ball</td><td>Shirt-colour K-means; one-ball-per-frame path search (as the app)</td><td></td><td></td></tr>
+        <tr><td>C · Identity</td><td>Our CLIP ViT-B/16 identity model (shirt digits, appearance, goalkeeper), INT8; ResNet-34 shirt legibility, INT8</td><td>89 + 21 MB</td><td>Digits agree on 98% of crops; legibility on 98.7%</td></tr>
+        <tr><td>D · Events</td><td>The app's possession rules: touches, spells, passes, carries, interceptions, recoveries, clearances, pressures</td><td></td><td></td></tr>
+        <tr><td>E · Statistics</td><td>The app's rules for distance, top speed and counts</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <p class="hint">The full app runs the same stages on whole matches on a GPU, adds the T-DEED action spotter and match-day
+      line-ups, and has a review desk for corrections. Its detector is also served locally by TorchServe (FP16, 27 ms a frame).</p>
+    <h2>Detector speed and accuracy by form</h2>
     <table>
       <thead><tr><th>Form of the detector</th><th>Runs on</th><th>Time a frame</th><th>mAP50</th><th>Players found</th></tr></thead>
       <tbody>
-        <tr><td>PyTorch FP16, 1280 px (the local pipeline)</td><td>RTX 3090</td><td>22 ms</td><td>0.838</td><td>97.1%</td></tr>
-        <tr><td>TorchScript FP16 on TorchServe, 1280 px (local deployment)</td><td>RTX 3090</td><td>27 ms</td><td>0.841</td><td>97.0%</td></tr>
-        <tr><td>PyTorch FP32, 960 px</td><td>2 CPU threads</td><td>860 ms</td><td>0.833</td><td>97.0%</td></tr>
+        <tr><td>PyTorch FP16, 1280 px (the local app)</td><td>RTX 3090</td><td>22 ms</td><td>0.838</td><td>97.1%</td></tr>
+        <tr><td>TorchScript FP16 on TorchServe (local deployment)</td><td>RTX 3090</td><td>27 ms</td><td>0.841</td><td>97.0%</td></tr>
         <tr><td>ONNX FP32, 960 px</td><td>2 CPU threads</td><td>892 ms</td><td>0.833</td><td>97.0%</td></tr>
         <tr class="hi"><td>ONNX INT8, 960 px (this page)</td><td>2 CPU threads</td><td>353 ms</td><td>0.832</td><td>96.9%</td></tr>
       </tbody>
     </table>
-    <p class="hint">150 frames from the five SoccerNet tracking clips held out from training, with SoccerNet's hand-drawn
-      boxes as the truth (<code>deploy/benchmark.py</code>). CPU rows used 2 threads of a Ryzen 9 7950X. In a browser
-      the time depends on your device and on how many threads WebAssembly is allowed.</p>
     <h2>Credits</h2>
-    <p>Example images from Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Manchester_derby_2011_-_panoramio.jpg">Manchester derby 2011</a>
-      by The Robe (CC BY 3.0), <a href="https://commons.wikimedia.org/wiki/File:Everton_FC_v_Chelsea_-_panoramio.jpg">Everton FC v Chelsea</a>
-      by nikko23_99 (CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:Arsenal_v_rangers_-_panoramio.jpg">Arsenal v Rangers</a>
-      by wull_how (CC BY 3.0). Detector trained with Ultralytics YOLO (AGPL-3.0) on SoccerNet Tracking 2023 (research use).
-      Inference by ONNX Runtime Web (MIT).</p>
+    <p>Example clip: <a href="https://commons.wikimedia.org/wiki/File:Next_Generation._U19._Inter_vs_Ajax._Ajax_goal..webm">Next Generation. U19. Inter vs Ajax. Ajax goal</a>
+      by zilupe on Flickr (CC BY 2.0), re-encoded to H.264. Example images from Wikimedia Commons:
+      <a href="https://commons.wikimedia.org/wiki/File:Manchester_derby_2011_-_panoramio.jpg">Manchester derby 2011</a> by The Robe (CC BY 3.0),
+      <a href="https://commons.wikimedia.org/wiki/File:Everton_FC_v_Chelsea_-_panoramio.jpg">Everton FC v Chelsea</a> by nikko23_99 (CC BY-SA 3.0),
+      <a href="https://commons.wikimedia.org/wiki/File:Arsenal_v_rangers_-_panoramio.jpg">Arsenal v Rangers</a> by wull_how (CC BY 3.0).
+      Detector trained with Ultralytics YOLO (AGPL-3.0) on SoccerNet Tracking 2023; pitch keypoints from No Bells, Just Whistles (GPL-2.0);
+      shirt legibility from Koshkina and Elder (CC BY-NC 3.0); identity model on OpenAI CLIP (MIT). Inference by ONNX Runtime Web (MIT).</p>
   </section>
 </main>
 <script type="module" src="app.js"></script>

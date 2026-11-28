@@ -28,6 +28,10 @@ files are in `D:\CVDL Football Data\PitchProfile\evidence`.
 | Cloud page, local container test | The same page served with cross-origin isolation headers: model ready, 8 WebAssembly threads; Manchester derby example 14 players (8 and 6 by kit) and the ball; crowd-only example no players; a 5 s clip, 16 frames at 712 ms each |
 | Cloud page, live on Hugging Face | https://huggingface.co/spaces/havochadi/pitchprofile-football-detector: model downloaded and ready in 7 to 10 s; same results as above in 0.72 to 0.78 s an image; thumbnails and preview load, no console errors |
 | JavaScript port against Python | On the same frame both split the 16 players into the same two groups but one |
+| Pipeline models in INT8 (`deploy/check_pipeline_models.py`) | Pitch keypoints: valid on 40 of 40 held-out frames, as PyTorch, projections within 0.17 m; identity: same digits on 98% of crops, embedding cosine 0.988; legibility: same call on 98.7%. 0.81 s, 36 ms and 6 ms on 4 threads |
+| The whole pipeline in the browser against the Python pipeline, same 16 s of Chelsea v Manchester United, 12.5 samples a second | Tracklets 37 against 38; pitch fitted on 62 of 67 attempts; ball in 181 of 200 frames (Python 197 of 199); possession spells 7 against 9; 8 shirt numbers read, all worn in that match (`evidence/browser_pipeline_check.json`) |
+| The whole pipeline on the live Space | 10 s clip in 135 s, including 21 s to download and prepare the four models; no console errors |
+| Action spotter in the browser, tried | T-DEED exported to ONNX matches PyTorch exactly, 3.1 s per clip on 4 threads, but needs about 5 GB of memory per clip; not deployed in the cloud |
 | Code clean-up | Removed the unused PFF FC importer and its test, the SkillCorner-only "earlier matches" panel and endpoint, the prototype's demo builder and the Studio's unreachable diagnostics dialog; Studio benchmark figures moved to YOLO26x |
 | Tests after the clean-up | `pytest`: **218 passed** (224 before; the six removed tests covered the PFF importer) |
 

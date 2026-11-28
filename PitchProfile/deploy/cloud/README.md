@@ -7,34 +7,38 @@ sdk: static
 app_file: index.html
 pinned: false
 license: agpl-3.0
-short_description: YOLO26x football detector, INT8 ONNX in the browser
+short_description: Football video to player stats, run in your browser
 custom_headers:
   cross-origin-embedder-policy: require-corp
   cross-origin-opener-policy: same-origin
   cross-origin-resource-policy: cross-origin
 ---
 
-# PitchProfile football detector (cloud demo)
+# PitchProfile: football video to player statistics, in your browser
 
-The first model of PitchProfile, an AAI3001 Computer Vision and Deep Learning project that turns
-football broadcast video into player statistics. This Space runs our YOLO26x football detector,
-retrained on 9,776 hand-labelled SoccerNet broadcast frames, to find players, goalkeepers,
-referees and the ball. It then splits the players into two teams by shirt colour.
+PitchProfile (AAI3001 Computer Vision and Deep Learning) turns football broadcasts into player
+statistics. This Space runs its pipeline on a short clip entirely in the visitor's browser, with four
+INT8 models and ONNX Runtime Web:
 
-The detector is quantised to INT8 (static, calibrated on 120 held-out frames). This static Space
-serves the 67 MB model and ONNX Runtime Web, and the visitor's browser runs it with WebAssembly, so
-no server, GPU or upload is involved. On held-out SoccerNet frames, with 2 CPU threads:
+- **A** our YOLO26x detector (retrained on 9,776 SoccerNet frames), camera-cut detection, tracking with
+  camera-motion compensation;
+- **B** NBJW pitch keypoints and a RANSAC homography (positions in metres), kit-colour teams, the ball path;
+- **C** our CLIP ViT-B/16 identity model and a shirt-legibility model (shirt numbers);
+- **D** possession rules for passes, carries, interceptions, recoveries, clearances and pressures;
+- **E** per-player and per-team statistics.
 
-| | Size | Time a frame | mAP50 | Players found |
-| --- | --- | --- | --- | --- |
-| PyTorch FP32, 960 px | 223 MB | 860 ms | 0.833 | 97.0% |
-| ONNX INT8, 960 px (this Space) | 67 MB | 353 ms | 0.832 | 96.9% |
+A second tab runs the detector alone on one picture. Nothing is uploaded: the models are downloaded
+(245 MB, once) and run on your device. The full app, which runs whole matches on a GPU and adds the T-DEED
+action spotter, is local; its detector is also served by TorchServe.
 
-The full pipeline (tracking, pitch mapping, player names, events, statistics, live mode) needs a
-GPU and runs locally; it is also served there on TorchServe with an FP16 TorchScript model at
-27 ms a frame.
+On held-out SoccerNet frames the INT8 detector scores mAP50 0.832 against 0.833 for FP32, at 2.5 times
+the speed on CPU. The pitch, identity and legibility models agree with their originals on 40 of 40
+fits, 98% of shirt digits and 98.7% of legibility calls.
 
-Files: `index.html`, `style.css`, `app.js` (the page), `detector.js` (pre- and post-processing, a
-port of the project's `detector_core.py`), `yolo26x_960x544_int8.onnx` (the model), `ort/` (ONNX
-Runtime Web), `examples/` (see `CREDITS.md`). The cross-origin headers above let WebAssembly use
-several threads.
+The pitch fit needs broadcast-style footage (a high, wide camera). The example clip, the only openly
+licensed match footage found, is filmed from pitch level, so its pitch is rarely fitted; upload a
+broadcast clip for positions and events.
+
+Files: `index.html`, `style.css`, `app.js`, `detector.js`, `pipeline/` (the pipeline in JavaScript),
+the four `.onnx` models, `ort/` (ONNX Runtime Web), `examples/` (see `CREDITS.md`). The cross-origin
+headers above let WebAssembly use several threads.

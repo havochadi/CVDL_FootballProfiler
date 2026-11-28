@@ -86,6 +86,12 @@ was scored on the same 150 held-out SoccerNet frames (`deploy/benchmark.py`):
 | TorchScript FP16, 1280 x 736 | TorchServe 0.12 in Docker (local deployment) | RTX 3090 | 27.3 ms | 0.841 |
 | ONNX INT8 (static QDQ), 960 x 544 | ONNX Runtime Web in the browser, from a static Hugging Face Space (cloud deployment) | 2 CPU threads | 353 ms | 0.832 |
 
+The cloud deployment also runs three other models in INT8 (`deploy/export_pipeline_models.py`, checked by
+`deploy/check_pipeline_models.py`): the pitch-keypoint network (264 to 68 MB; valid fits on 40 of 40
+held-out frames, projections within 0.17 m of the original's), the identity model (345 to 89 MB; same
+shirt digits on 98% of crops) and the legibility classifier (85 to 21 MB; same call on 98.7%). The
+action spotter is not deployed in the cloud: about 5 GB of memory per clip.
+
 ## Where to look in the code
 
 - `football_profiler/football_models.py` — detector/keypoint model loading.

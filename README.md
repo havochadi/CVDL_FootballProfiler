@@ -9,8 +9,8 @@ AAI3001 Computer Vision and Deep Learning, Group project.
   <br><sub>Live mode on Chelsea v Manchester United: our YOLO26x detector, tracker, team colours and pitch map at 12.5 samples a second on one RTX 3090.</sub>
 </p>
 
-**Demo video (4 min):** [docs/media/demo.mp4](docs/media/demo.mp4) walks through the match library, the match centre with every model's overlay, the five model pages, match stats, live mode, the review desk and both deployments.
-**Try the detector in your browser:** [huggingface.co/spaces/havochadi/pitchprofile-football-detector](https://huggingface.co/spaces/havochadi/pitchprofile-football-detector) (free, no install; the model runs on your own device).
+**Demo video (4 min):** [docs/media/demo.mp4](docs/media/demo.mp4) walks through the match library, the match centre with every model's overlay, the five model pages, match stats, live mode on a YouTube match, TorchServe, and the pipeline published on Hugging Face running in the browser on a second match (Barcelona v Celtic).
+**Published on Hugging Face, try it in your browser:** [huggingface.co/spaces/havochadi/pitchprofile-football-detector](https://huggingface.co/spaces/havochadi/pitchprofile-football-detector) (free, no install). Detection, tracking, the pitch map, teams, the ball, shirt numbers, events and statistics run on your own device, on a clip you choose.
 
 [![Demo video: the PitchProfile Studio with the model overlay](docs/media/demo-poster.jpg)](docs/media/demo.mp4)
 
@@ -24,7 +24,6 @@ AAI3001 Computer Vision and Deep Learning, Group project.
 - [Results](#results)
 - [Deployment](#deployment)
 - [How it compares](#how-it-compares)
-- [Rubric at a glance](#rubric-at-a-glance)
 - [Run it](#run-it)
 - [Repository map](#repository-map)
 - [Team](#team)
@@ -141,21 +140,52 @@ All figures are on data the models did not train on.
 
 ## Deployment
 
-The detector is deployed twice, each time with a model optimised for where it runs, and the whole app runs
-locally. Full guide and measurements: **[PitchProfile/deploy/README.md](PitchProfile/deploy/README.md)**.
+### Published on Hugging Face
 
-| | Local | Cloud |
-| --- | --- | --- |
-| Optimised model | FP16 TorchScript, 1280 x 736 | INT8 ONNX (static quantisation), 960 x 544, 67 MB |
-| Served by | TorchServe in Docker, on the GPU | ONNX Runtime Web in the browser, from a free Hugging Face Space |
-| Time a frame | 27 ms (21 ms inside TorchServe) | 353 ms on 2 CPU threads, about 0.75 s in a desktop browser |
-| mAP50 on held-out frames | 0.841 | 0.832 (FP32: 0.833) |
+PitchProfile is published as a public Hugging Face Space, free for anyone to open:
+**[huggingface.co/spaces/havochadi/pitchprofile-football-detector](https://huggingface.co/spaces/havochadi/pitchprofile-football-detector)**
 
-![The cloud deployment: the detector running in the browser on an openly licensed photo](docs/media/cloud-demo.png)
+The Space runs the PitchProfile pipeline on a short clip inside the visitor's browser. Open the page,
+choose a clip (or the example) and press **Run the pipeline**. The page downloads four INT8 models once
+(245 MB, from Hugging Face's CDN) and runs them on your own device with ONNX Runtime Web; the video is
+never uploaded. Ten seconds of video take about two minutes on a desktop.
 
-INT8 made the CPU model 2.5 times faster and 3.3 times smaller for 0.001 mAP50, and FP16 made the GPU model
-1.6 times faster at the same accuracy. Hugging Face now charges for Spaces that run a server, so the cloud
-version is a static site whose visitors run the model themselves; it would deploy the same way on Vercel.
+| Stage | What runs in the browser |
+| --- | --- |
+| A. Detect and track | Our YOLO26x detector (INT8), the camera-cut detector, tracking with the app's BoT-SORT settings and camera-motion compensation |
+| B. Pitch and teams | The pitch-keypoint network (INT8) and a RANSAC homography, so every player and the ball have positions in metres; kit-colour teams; the ball path; attack direction |
+| C. Identity | Our identity model and the shirt-legibility model (INT8): shirt numbers, players grouped by number and appearance |
+| D. Events | The app's possession rules: passes, carries, interceptions, recoveries, clearances, pressures |
+| E. Statistics | Distance, top speed and on-ball counts per player; possession and passes per team |
+
+The result is the clip with every model's output drawn on it (boxes in kit colours, shirt numbers, the
+fitted pitch lines, the ball, the current event), a pitch map, the event feed, and team and player
+tables. A second tab runs the detector alone on one image.
+
+![The Hugging Face page: the pipeline running in the browser, with boxes in kit colours, shirt numbers, the fitted pitch lines, the ball, a pitch map and the event feed](docs/media/cloud-pipeline.png)
+
+Checked against the original models and the Python pipeline:
+
+- The INT8 detector scores mAP50 0.832 against 0.833 in FP32 on held-out SoccerNet frames, 2.5 times faster on CPU and 3.3 times smaller. The pitch, identity and legibility models agree with their originals on 40 of 40 pitch fits, 98% of shirt digits and 98.7% of legibility calls.
+- On the same 16 seconds of Chelsea v Manchester United, the browser made 37 tracklets against the Python pipeline's 38, fitted the pitch on 62 of 67 attempts and read 8 shirt numbers, all worn in that match.
+- On the live Space a 10-second clip took 135 seconds, including 21 seconds to download and prepare the models.
+
+What it does not do:
+
+- **No action spotter.** T-DEED needs about 5 GB of memory per 8-second clip, more than a browser allows, so shots, tackles, headers, blocks and crosses come only from the local app.
+- **No names from line-ups**; the page shows shirt numbers.
+- **The pitch fit needs a broadcast-style view.** The example clip is the only openly licensed match footage we found and is filmed from pitch level, so its pitch is rarely fitted and it shows detection, tracking, teams, the ball and identity but few positions or events. A broadcast clip gives the full result. SoccerNet video cannot be published.
+- **Short clips only** (up to 30 seconds), since the models run on the visitor's processor.
+
+Hugging Face now charges for Spaces that run a server, while static Spaces stay free, so the page is a
+static site whose visitors run the models themselves. It would deploy the same way on Vercel.
+
+### Locally
+
+- **The app** runs the whole pipeline on whole matches on the GPU, with the Studio and the review desk (see [Run it](#run-it)).
+- **TorchServe** serves the detector as an FP16 TorchScript model in Docker on the GPU: 27 ms a frame (21 ms inside the server), mAP50 0.841 against the app's 0.838.
+
+Build steps, every benchmark and the file layout: **[PitchProfile/deploy/README.md](PitchProfile/deploy/README.md)**.
 
 ## How it compares
 
@@ -173,21 +203,9 @@ PitchProfile against the past AAI3001 projects in the course briefing and Robofl
 | Own annotation | Yes | Not shown | No | Yes | Yes |
 | Measured on held-out labels | Yes, end to end | Not shown | Partly | Not shown | Not shown |
 | Real time | Yes, 12.5 samples/s | Not shown | No | n/a | Yes |
-| Deployed locally and in the cloud | Yes: TorchServe (GPU) and an in-browser Space | Not shown | No | Not shown | Hosted web app |
+| Deployed locally and in the cloud | Yes: TorchServe (GPU) and the pipeline in the browser | Not shown | No | Not shown | Hosted web app |
 
 The past football project and the Roboflow demo answer "where are the players, and which team". PitchProfile answers "who did what, and how well", on whole matches rather than clips, and measures each step against ground truth.
-
-## Rubric at a glance
-
-Evidence for each criterion, and what is still missing: **[docs/RUBRIC.md](docs/RUBRIC.md)**.
-
-| Criterion | Where the evidence is |
-| --- | --- |
-| Dataset | Own labelled clip, review-desk labels, three curated training sets ([OUR_DATA.md](docs/OUR_DATA.md)) |
-| Model development | YOLO26x detector, multi-head CLIP identity model, T-DEED with partial-label loss, each ablated or compared ([EXPERIMENTS.md](PitchProfile/EXPERIMENTS.md)) |
-| Model deployment | Local: TorchServe with an FP16 TorchScript detector (27 ms a frame). Cloud: a free Hugging Face Space running the INT8 detector in the browser. Both benchmarked against the original ([deploy/README.md](PitchProfile/deploy/README.md)) |
-| User interface | Studio and review desk ([screenshots](#the-app)), browser smoke test |
-| Scalability | Any-length uploads, live streams, separable stages, documented import format, a futsal video already processed |
 
 ## Run it
 
@@ -215,7 +233,6 @@ README.md                       this page
 docs/
   OUR_DATA.md                   our labels, curated training sets, test sets
   COMPARISON.md                 competitor analysis
-  RUBRIC.md                     evidence for each rubric criterion
   media/                        screenshots, the live-mode clip and the demo video
 PitchProfile/                   the app
   football_profiler/            pipeline, models' code, web server (FastAPI)
@@ -264,7 +281,7 @@ Further reading:
 - Naming is partial. About 58% of visible player time is correctly named on FOOTPASS; the rest keeps team-level statistics. The naming thresholds were tuned on the earlier detector and are due to be re-tuned for YOLO26x.
 - Crediting is the weak link. Actions are found at the right moment, but the right named player is credited for 38% to 40% of passes on FOOTPASS and 1 of 17 actions on our clip, mostly because the ball is not seen at that moment.
 - Tackles are rare in every dataset and the spotter's tackle AP is about 0.1. More labelled tackles are the fix.
-- The cloud deployment runs the detector and team split only; the rest of the pipeline needs a GPU and the whole half.
+- The cloud deployment runs short clips and leaves out the action spotter and line-up names; it needs broadcast-style footage for the pitch fit.
 
 Next steps, in order of measured value: a multi-frame ball detector, more own-labelled clips (tackles first), retraining identity on review-desk corrections, and a model that credits players directly.
 

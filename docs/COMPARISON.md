@@ -21,7 +21,7 @@ A note on fairness: we know the past projects only from their briefing slides (W
 | Measured on held-out ground truth | Yes: 49 SoccerNet clips, 3 FOOTPASS games end to end, SoccerTrack, our own clip; 20 experiments logged, rejected ones included | Not shown | Not reported for the full pipeline | Confidence per box shown | Not shown |
 | Real time | 12.5 of 12.5 samples a second on one RTX 3090 (detector, tracker, cuts, teams, pitch map) | Not shown | Offline video processing | Not shown | Live stream page |
 | Interface | Studio web app (match centre, match stats, live, five model pages) and a review desk for corrections | Combined video and radar view | Notebook and scripts | Web page with congestion legend | Web app (Flask) |
-| Deployment | Local: TorchServe on the GPU (FP16 TorchScript, 21 ms a frame). Cloud: free Hugging Face Space running the INT8 model in the browser | Not shown | Code to run locally | Not shown | Web app at a hosted address |
+| Deployment | Local: the app on the GPU, and TorchServe (FP16 TorchScript, 21 ms a frame). Cloud: free Hugging Face Space running the pipeline's four INT8 models in the browser | Not shown | Code to run locally | Not shown | Web app at a hosted address |
 
 ## What sets PitchProfile apart
 
@@ -48,4 +48,4 @@ The own-labels clip shows that crediting an action to the right named player is 
 ## Where others are ahead
 
 - The past football project and Roboflow use learned image embeddings (I-JEPA, SigLIP) to separate teams. We use kit-colour clustering per half, which is simpler and fails when two kits are close in colour; the app's **Assign teams** tool is our workaround.
-- The cloud version of PitchProfile runs only the detector and the team split. The full pipeline (tracking, names, events, statistics) needs a GPU and the whole half, so it runs locally.
+- The cloud version of PitchProfile runs short clips and leaves out the action spotter and line-up names, which need a GPU or the whole match.

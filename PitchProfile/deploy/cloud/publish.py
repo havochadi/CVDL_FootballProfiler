@@ -1,10 +1,10 @@
-"""Publish the cloud demo to a static Hugging Face Space (free hosting).
+"""Publish the in-browser pipeline to a static Hugging Face Space (free hosting).
 
-A static Space (free for every account): the page, the INT8 ONNX model and ONNX Runtime Web,
-which runs the model in the visitor's browser. The same folder can be served by any static host
+A static Space (free for every account): the page, the pipeline's four INT8 ONNX models and ONNX
+Runtime Web, which runs them in the visitor's browser. The same folder can be served by any static host
 (Vercel, Netlify, GitHub Pages) that can send the two cross-origin headers in README.md.
 Needs a Hugging Face login with write access (`hf auth login`), npm (to fetch onnxruntime-web)
-and the exported model (python deploy/export_models.py --only int8).
+and the exported models (deploy/export_models.py, deploy/export_pipeline_models.py).
 
   python deploy/cloud/publish.py --space <user>/pitchprofile-football-detector
   python deploy/cloud/publish.py --space <user>/pitchprofile-football-detector --private
@@ -26,6 +26,10 @@ from football_profiler import football_models as FM  # noqa: E402
 
 
 ORT_WEB = '1.31.1'
+MODELS = {INT8_NAME: 'python deploy/export_models.py --only int8',
+          'pitch_hrnet_960x540_int8.onnx': 'python deploy/export_pipeline_models.py --only pitch',
+          'identity_vitb16_int8.onnx': 'python deploy/export_pipeline_models.py --only identity',
+          'legibility_resnet34_int8.onnx': 'python deploy/export_pipeline_models.py --only legibility'}
 ORT_FILES = ('ort.wasm.min.js', 'ort-wasm-simd-threaded.wasm', 'ort-wasm-simd-threaded.mjs')
 
 
@@ -45,13 +49,15 @@ def onnxruntime_web(target: Path):
 def stage(target: Path):
     for name in ('index.html', 'style.css', 'app.js', 'detector.js', 'README.md'):
         shutil.copy2(HERE / name, target / name)
+    shutil.copytree(HERE / 'pipeline', target / 'pipeline')
     shutil.copytree(HERE / 'examples', target / 'examples')
     (target / 'ort').mkdir()
     onnxruntime_web(target / 'ort')
-    model = FM.weights_dir() / 'deploy' / INT8_NAME
-    if not model.exists():
-        raise SystemExit(f'Missing {model}; run python deploy/export_models.py --only int8')
-    shutil.copy2(model, target / INT8_NAME)
+    for name, how in MODELS.items():
+        model = FM.weights_dir() / 'deploy' / name
+        if not model.exists():
+            raise SystemExit(f'Missing {model}; run {how}')
+        shutil.copy2(model, target / name)
 
 
 def main():
