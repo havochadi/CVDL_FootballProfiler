@@ -17,7 +17,6 @@ import {
 import { FrameStore, mapFrame, drawOverlay, profileCard, validPoint } from './studio-replay.js';
 import { loadTimeline, playerRunning } from './studio-playerstats.js';
 import { overview, updateOverview, segmentSnapshot, stageOutput } from './studio-segments.js';
-import { openDiagnostic } from './studio-diagnostics.js';
 import { modelHeader, study, instrument, cropStrip } from './studio-lab.js';
 import { openTeamEditor } from './studio-teams.js';
 
@@ -319,7 +318,6 @@ async function route() {
     if (encodedId) showError('This analysis is unavailable in the local library.');
   }
   const requestId = ++store.request;
-  if (el('performance-dialog').open) el('performance-dialog').close();
   if (el('map-dialog').open) el('map-dialog').close();
   if (tab === 'library' || tab === 'live' || tab === 'stats') video.pause();
   store.tab = tab;
@@ -686,10 +684,9 @@ el('menu').onclick = () =>
   el('menu').setAttribute('aria-expanded', String(el('rail').classList.toggle('open')));
 document.addEventListener('click', (e) => {
   const btn = e.target.closest(
-    '[data-tab],[data-open],[data-filter],[data-player],[data-jump],[data-diagnostic],[data-map-layer],.profile-open',
+    '[data-tab],[data-open],[data-filter],[data-player],[data-jump],[data-map-layer],.profile-open',
   );
   if (!btn) return;
-  if (btn.dataset.diagnostic) openDiagnostic(store.m, btn.dataset.diagnostic, timeNow());
   else if (btn.dataset.mapLayer) {
     const key = btn.dataset.mapLayer;
     store.mapLayers[key] = !store.mapLayers[key];

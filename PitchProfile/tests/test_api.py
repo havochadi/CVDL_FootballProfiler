@@ -1,5 +1,3 @@
-from datetime import datetime
-
 import numpy as np
 import pytest
 
@@ -33,7 +31,7 @@ def test_identity_position_group_is_saved_and_validated(client, isolated_data):
     assert rejected.status_code == 400 and "position group" in rejected.json()["detail"]
 
 
-def test_bundled_profile_and_history_api(client, bundled_data):
+def test_bundled_profile_api(client, bundled_data):
     listing = client.get("/api/datasets")
     assert listing.status_code == 200
     assert {"skillcorner-2017461", "soccernet-sngs-060"} <= {item["id"] for item in listing.json()}
@@ -48,12 +46,6 @@ def test_bundled_profile_and_history_api(client, bundled_data):
     assert profile["position_coverage"] == pytest.approx(22557 / 58449)
     assert np.asarray(profile["heatmap"]).sum() == pytest.approx(1)
     assert "consensus" not in profile
-    history = client.get(url + "/history").json()["matches"]
-    assert history
-    dates = [datetime.fromisoformat(item["date"].replace("Z", "+00:00")) for item in history]
-    current = datetime.fromisoformat(dataset["manifest"]["date"].replace("Z", "+00:00"))
-    assert dates == sorted(dates)
-    assert all(date < current for date in dates)
 
 
 def test_startup_and_status(client, bundled_data):

@@ -39,14 +39,13 @@ def client(isolated_data, monkeypatch):
 def bundled_data(isolated_data):
     """Copy only read-only inputs needed by profile API smoke tests."""
     # These API tests exercise just these two sources. Avoid copying every
-    # World Cup profile into each disposable test directory.
+    # profile into each disposable test directory.
     for identifier in ('skillcorner-2017461','soccernet-sngs-060'):
         manifest=SOURCE_DATA/'datasets'/identifier/'manifest.json'
         destination = isolated_data / "datasets" / manifest.parent.name
         destination.mkdir(parents=True)
         for filename in ("manifest.json", "profiles.json"):
             shutil.copy2(manifest.parent / filename, destination / filename)
-    shutil.copy2(SOURCE_DATA / "player_history.csv", isolated_data / "player_history.csv")
     return isolated_data
 
 

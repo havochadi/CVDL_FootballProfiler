@@ -406,8 +406,8 @@ The new pages are Group D files, but the app finds them through four lines in tw
 | 10 | Score the app against our labels, gather all scores, send back `evidence/model_performance.json` | Hadi's PC | Done |
 | 11 | Fill the result tables; switch on whatever won | Hasif | Done: no switch won, so read-ahead stays on and the rest stay off |
 | 12 | Final commits (`52bdfce` Windows test fix, `c76bc7d` C3 verdict) and push | Hasif | Done |
-| 13 | Hadi cherry-picks the final commit(s), merges `hasif-groupd` into `main`, runs all tests, and checks both pages on one real match | Hadi | **To do** |
-| 14 | Aamir's identity row (C7) is in (`37159c4` on `aamir/player-identity`), not yet merged by Hadi; his section on the C8 page is still to come | Aamir | Row done |
+| 13 | Hadi cherry-picks the final commit(s), merges `hasif-groupd` into `main`, runs all tests, and checks both pages on one real match | Hadi | Done |
+| 14 | Aamir's identity row (C7, `37159c4`), merged into `main` with his branch | Aamir | Done |
 | **Done** | **Group D code finished** | | |
 | 15 | Slides, poster box, demo minute, Q&A, backup video | Hasif | 18–20 Nov |
 

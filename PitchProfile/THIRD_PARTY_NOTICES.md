@@ -69,9 +69,11 @@ None of their code or weights is copied into this repository.
 | Jersey legibility classifier and SoccerNet fine-tuned PARSeq | [mkoshkina/jersey-number-pipeline](https://github.com/mkoshkina/jersey-number-pipeline) published weights | Creative Commons Attribution-NonCommercial 3.0 | Reading shirt numbers to link players across camera cuts; non-commercial use only |
 | PARSeq (`strhub`) model code | [baudm/parseq](https://github.com/baudm/parseq) commit `1902db043c029a7e03a3818c616c06600af574be` | Apache-2.0 | Installed with `--no-deps` to run the PARSeq weights |
 | SoccerNet team ball-action spotting devkit and T-DEED baseline checkpoint | [SoccerNet/sn-teamspotting](https://github.com/SoccerNet/sn-teamspotting) commit `091fed2fc35c33f7489f3596958a2fe385e37d65`; checkpoint from its README (SHA-256 `ed7c558d…1c72a`) | GPL-3.0 | External checkout imported at runtime to spot tackles, blocks, headers, crosses, lofted passes and set pieces; not vendored |
-| CLIP ViT-B/16 image encoder | OpenAI CLIP weights via timm `vit_base_patch16_clip_224.openai` | MIT (weights), timm Apache-2.0 | Backbone of the identity model (the older frozen-feature re-identification head was retired on 8 October 2026); the projection head on top is trained locally from this project's shirt-number readings |
+| CLIP ViT-B/16 image encoder | OpenAI CLIP weights via timm `vit_base_patch16_clip_224.openai` | MIT (weights), timm Apache-2.0 | Backbone of the identity model, fine-tuned end to end by this project on FOOTPASS and SN-Jersey-2023 (the older frozen-feature re-identification head was retired on 8 October 2026) |
+| TorchServe | [pytorch/serve](https://github.com/pytorch/serve), Docker image `pytorch/torchserve:latest-gpu` (0.12.0) | Apache-2.0 | Local deployment of the detector (`deploy/torchserve/`); not vendored |
+| ONNX Runtime and ONNX Runtime Web | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime); `onnxruntime-web` 1.31.1 from npm | MIT | INT8 quantisation and the in-browser cloud deployment (`deploy/cloud/`); the web build is copied into the published Space, not this repository |
+| Example images of the cloud page | Wikimedia Commons: *Manchester derby 2011* (The Robe), *Arsenal v rangers* (wull_how), *Everton FC v Chelsea* (nikko23_99) | CC BY 3.0, CC BY 3.0, CC BY-SA 3.0 | `deploy/cloud/examples/`, credited in `CREDITS.md` and on the page |
 
 The jersey weights' non-commercial licence applies to any use of this analysis beyond
 research and teaching. SoccerNet and SoccerTrack datasets keep their own access terms.
 Their labels are used to train the detector and to measure accuracy; they are never an input when footage is analysed.
-(The shot classifier they once trained was retired on 8 October 2026.)

@@ -73,7 +73,7 @@ def official_splits():
 def working_set():
     """Games in the active working set (root/working_set.json), or None to use every local video.
 
-    Analysis, shot-model training and the app's match list use only these games;
+    Analysis, training and the app's match list use only these games;
     the other downloaded videos stay on disk. PITCHPROFILE_ALL_VIDEOS=1 disables it.
     """
     if os.environ.get('PITCHPROFILE_ALL_VIDEOS'):

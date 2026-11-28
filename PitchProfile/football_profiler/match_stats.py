@@ -161,7 +161,7 @@ def on_ball(ev, spells, spotted=False):
     video_passes = int((t.eq('pass') & video).sum())
     completed = passes[passes.outcome.eq('complete')] if 'outcome' in passes else passes.iloc[:0]
     carries = ev[t.eq('carry')]
-    # Spotted shots replace the shot model's when the spotter ran (match_pipeline.merge_spotted).
+    # Shots come from the action spotter (match_pipeline.merge_spotted).
     shots = ev[t.eq('shot')]
     touches = ev[t.eq('touch')]
     tx, ty = _norm(touches)

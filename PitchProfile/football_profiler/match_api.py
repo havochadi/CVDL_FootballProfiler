@@ -1,4 +1,4 @@
-"""API for full-match video analysis, identity review, archetype labels and semi-supervised profiles."""
+"""API for full-match video analysis, identity review and player statistics."""
 from __future__ import annotations
 
 import zipfile

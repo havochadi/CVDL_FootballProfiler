@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PitchProfile · football detector in your browser</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="ort/ort.wasm.min.js"></script>
+</head>
+<body>
+<header>
+  <p class="kicker">PitchProfile · AAI3001 Computer Vision and Deep Learning</p>
+  <h1>Football detector, running in your browser</h1>
+  <p class="lead">Our <strong>YOLO26x</strong> detector, retrained on 9,776 hand-labelled SoccerNet broadcast frames,
+    finds <strong>players, goalkeepers, referees and the ball</strong>, then splits the players into two teams by
+    shirt colour. This page downloads the model <strong>quantised to INT8 (67 MB)</strong> and runs it on your own device with
+    ONNX Runtime Web. Your images and videos never leave your computer.</p>
+  <div id="load" class="load"><div class="bar"><i id="load-bar"></i></div><span id="load-text">Starting…</span></div>
+</header>
+
+<main>
+  <nav class="tabs" role="tablist">
+    <button data-tab="image" aria-selected="true">Image</button>
+    <button data-tab="video" aria-selected="false">Video clip</button>
+    <button data-tab="about" aria-selected="false">About the model</button>
+  </nav>
+
+  <label class="conf">Minimum confidence to draw <input id="conf" type="range" min="0.1" max="0.9" step="0.05" value="0.3"> <b id="conf-value">0.30</b></label>
+
+  <section data-panel="image">
+    <div class="pick">
+      <label class="button">Choose an image <input id="file" type="file" accept="image/*" hidden></label>
+      <span>or try an example:</span>
+      <button class="example" data-example="examples/1_manchester_derby_2011.jpg"><img crossorigin="anonymous" src="examples/1_manchester_derby_2011.jpg" alt="Manchester derby, 2011"></button>
+      <button class="example" data-example="examples/2_everton_v_chelsea.jpg"><img crossorigin="anonymous" src="examples/2_everton_v_chelsea.jpg" alt="Everton v Chelsea"></button>
+      <button class="example" data-example="examples/3_crowd_only_arsenal_v_rangers.jpg"><img crossorigin="anonymous" src="examples/3_crowd_only_arsenal_v_rangers.jpg" alt="A crowd with no players in view"></button>
+      <button id="detect" class="primary" data-needs-model disabled>Detect</button>
+    </div>
+    <p class="hint">Trained on broadcast camera angles: elevated, wide shots work best. Close-ups and pitch-side photos are outside what it learned.</p>
+    <div class="pair">
+      <figure><img id="preview" alt="" crossorigin="anonymous"><figcaption>Your image</figcaption></figure>
+      <figure><canvas id="out"></canvas><figcaption>Team A blue · team B orange · goalkeeper amber · referee grey · ball yellow</figcaption></figure>
+    </div>
+    <div id="results" class="results" hidden>
+      <table><tbody id="summary"></tbody></table>
+      <details><summary>Detections as JSON (box in pixels, score, class, team)</summary><pre id="json"></pre></details>
+    </div>
+  </section>
+
+  <section data-panel="video" hidden>
+    <div class="pick">
+      <label class="button">Choose a short clip <input id="video-file" type="file" accept="video/*" hidden></label>
+      <button id="video-run" class="primary" data-needs-model disabled>Detect through the clip</button>
+      <span id="video-note" class="hint"></span>
+    </div>
+    <p class="hint">Up to the first 20 seconds, three frames a second. MP4 (H.264) and WebM play in every browser.</p>
+    <div class="pair">
+      <figure><video id="video" muted playsinline controls></video><figcaption>Your clip</figcaption></figure>
+      <figure><canvas id="video-out"></canvas><figcaption>Detections</figcaption></figure>
+    </div>
+  </section>
+
+  <section data-panel="about" hidden class="about">
+    <h2>The model and how it is served</h2>
+    <p>The detector is the first stage of PitchProfile, which turns full football broadcasts into named player
+      statistics. The full pipeline (tracking, pitch mapping, player identity, events and statistics) needs a GPU
+      and runs locally, where the detector is also served by <strong>TorchServe</strong> as an FP16 TorchScript model.
+      This page is its cloud deployment: a static site that serves the INT8 model, which the browser runs.</p>
+    <table>
+      <thead><tr><th>Form of the detector</th><th>Runs on</th><th>Time a frame</th><th>mAP50</th><th>Players found</th></tr></thead>
+      <tbody>
+        <tr><td>PyTorch FP16, 1280 px (the local pipeline)</td><td>RTX 3090</td><td>22 ms</td><td>0.838</td><td>97.1%</td></tr>
+        <tr><td>TorchScript FP16 on TorchServe, 1280 px (local deployment)</td><td>RTX 3090</td><td>27 ms</td><td>0.841</td><td>97.0%</td></tr>
+        <tr><td>PyTorch FP32, 960 px</td><td>2 CPU threads</td><td>860 ms</td><td>0.833</td><td>97.0%</td></tr>
+        <tr><td>ONNX FP32, 960 px</td><td>2 CPU threads</td><td>892 ms</td><td>0.833</td><td>97.0%</td></tr>
+        <tr class="hi"><td>ONNX INT8, 960 px (this page)</td><td>2 CPU threads</td><td>353 ms</td><td>0.832</td><td>96.9%</td></tr>
+      </tbody>
+    </table>
+    <p class="hint">150 frames from the five SoccerNet tracking clips held out from training, with SoccerNet's hand-drawn
+      boxes as the truth (<code>deploy/benchmark.py</code>). CPU rows used 2 threads of a Ryzen 9 7950X. In a browser
+      the time depends on your device and on how many threads WebAssembly is allowed.</p>
+    <h2>Credits</h2>
+    <p>Example images from Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Manchester_derby_2011_-_panoramio.jpg">Manchester derby 2011</a>
+      by The Robe (CC BY 3.0), <a href="https://commons.wikimedia.org/wiki/File:Everton_FC_v_Chelsea_-_panoramio.jpg">Everton FC v Chelsea</a>
+      by nikko23_99 (CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:Arsenal_v_rangers_-_panoramio.jpg">Arsenal v Rangers</a>
+      by wull_how (CC BY 3.0). Detector trained with Ultralytics YOLO (AGPL-3.0) on SoccerNet Tracking 2023 (research use).
+      Inference by ONNX Runtime Web (MIT).</p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

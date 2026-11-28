@@ -1,6 +1,6 @@
 # Group A experiments: detection and tracking, from the first measured pipeline to now
 
-Last updated 18 November 2026.
+Last updated 28 November 2026.
 
 This is the record of everything that was tried on Group A's part of PitchProfile (finding the
 players, referees and ball in each frame, following them, and detecting camera cuts), what each
@@ -51,7 +51,9 @@ How to read the columns:
 - **15 November** the ball-only detector was run on every frame instead of only where the
   football detector saw no ball (E6).
 - **Now** is the retrained football detector with its own ball class and no ball-only detector
-  (E13, E15). Tracker and everything after it are unchanged, so the identity gains in this
+  (E13, E15), measured with the retrained YOLOv8x on 17 November. The pipeline switched to the
+  YOLO26x trained the same way on 22 November; it detects slightly more (94.1% of player time)
+  and names slightly less (57.6% right identity, 37.7% of passes to the right player; E13, test 3). Tracker and everything after it are unchanged, so the identity gains in this
   column come from better boxes and longer tracks alone.
 
 ### On the 49 hand-labelled SoccerNet tracking test clips
@@ -784,11 +786,11 @@ yolov8x_football` reproduces the YOLOv8x); about 3 hours on an RTX 3090.
 
 ## 7. What has not been done, and what to keep in mind
 
-- **The documents written earlier still describe the old detectors.** The model documentation
-  (Word) and the slides describe the two Roboflow detectors; the code runs the retrained one.
-- **The 22 working-set halves were not analysed again.** Their stored tracks and statistics, and
-  every working-set figure in the other documents, come from the Roboflow detectors. A half
-  gets the new detector when it is analysed again.
+- **The Word model documentation, kept outside the repository, describes the two Roboflow
+  detectors**; the code runs the retrained YOLO26x.
+- **Only six matches were analysed again.** The six matches in the Studio (12 halves) were
+  re-run with YOLO26x on 22 and 23 November; the other working-set halves, and the working-set
+  figures from September and October in the other documents, come from the Roboflow detectors.
 - **One half got worse.** With the retrained detector the right-identity share rose by 5 to 17
   points on five FOOTPASS halves and fell 11 points on the first half of game 24 (36.9% to
   25.9%). The naming thresholds of the identity stage were set with the Roboflow detector's

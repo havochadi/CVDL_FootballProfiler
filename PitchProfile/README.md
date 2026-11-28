@@ -15,6 +15,7 @@ the video alone.
 - **[LOCAL_VERIFICATION.md](LOCAL_VERIFICATION.md)**: what was executed and measured on this machine.
 - **[EXPERIMENTS.md](EXPERIMENTS.md)**: every detection and tracking experiment, what it measured and what was kept.
 - **[MODELS.md](MODELS.md)**, **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)**: every model and its licence.
+- **[deploy/README.md](deploy/README.md)**: the detector served locally on TorchServe and in the cloud (in-browser, Hugging Face).
 - **[docs/](docs/)**: each group's working notes ([detection and tracking](docs/GROUP_A_DETECTION_TRACKING.md), [events and action spotting](docs/GROUP_D_EVENTS.md)).
 
 Inference and training run on an NVIDIA GPU (`cuda:0`).
@@ -64,9 +65,10 @@ video in `D:\CVDL Football Data\SoccerNet\videos-720p`, across the Premier
 League, La Liga, Serie A, Bundesliga, Ligue 1 and the Champions League. The
 **working set** is half of them: 11 matches (22 halves) listed in
 `D:\CVDL Football Data\SoccerNet\working_set.json`, keeping the official
-train/validation/test split and league spread. Only these are analysed, trained
-on and shown. Results for the other halves are parked in
-`D:\CVDL Football Data\Archives\soccernet-outside-working-set`.
+train/validation/test split and league spread. Only these are analysed in batch and
+trained on. Six of them, re-run end to end with the YOLO26x detector, are the matches
+in the Studio; earlier results for the others are archived under
+`D:\CVDL Football Data\Archives`.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\analyse_matches.py                 # every working-set half not yet analysed
@@ -143,12 +145,6 @@ matches (about 132 GB) can be fetched with
 the token only at the terminal prompt. It is stored in the ignored
 `.runtime/huggingface` folder.
 
-**PFF FC 2022 World Cup** tracking is no longer used, because the project does
-not use provider metadata. The source archives were deleted. Datasets derived
-from them earlier are parked in `D:\CVDL Football Data\Archives\pff-wc2022`
-(see its README to restore or delete them). The importer
-(`scripts\import_pff.py`) remains in the code.
-
 In **Match library**, select a pre-run match or half, or use **Upload video** for
 your own footage of any duration. The local job prepares a browser replay, runs
 the analysis and opens that video's results. Allow disk space for the upload,
@@ -162,16 +158,12 @@ The map can display team outlines, pitch thirds, short movement trails and the
 latest mapped pass. Select a player to see their third and nearest mapped
 opponent, or expand the board to follow it during playback.
 **All models** shows the five groups together at the replay clock. Open a segment
-for its detector boxes, calibration evidence, shirt readings, action decisions
-or movement statistics. **Model overlay** toggles the video annotations.
-**Performance** has four views. **Overview** shows what the whole archive measured, the project's
-progress and every experiment. **All matches** compares every recording on one table, a
-choosable scatter plot, distributions, event mix and kit separation. **Single match** charts one
-recording model by model, and **Benchmarks** reads the saved training logs and labelled
-evaluations. The measurements come from each analysis's saved files and are cached in
-`studio_insights_cache.json`; a merged fixture counts once. Each model page opens on a
-**Dashboard** (benchmark results, this recording's charts and how it compares with the archive),
-with the annotated **Replay analysis** and its **Benchmark studies** one switch away.
+(Detection & tracking, Pitch mapping, Player identity, Events, Statistics) for its
+**Dashboard** (held-out benchmark results, this recording's charts and how it compares
+with the other matches), the annotated **Replay analysis** and its **Benchmark studies**.
+**Model overlay** toggles the video annotations, with chips A to E choosing the groups.
+**Match stats** compares the two teams and lists every player. The measurements come from
+each analysis's saved files and are cached in `studio_insights_cache.json`.
 **Assign teams** (Match centre) lets you choose players and put them on Team A, Team B or mark them
 as referees or not players when the kit colours fail. The choices are stored per tracklet in the
 half's `team_overrides.json`, applied before attack directions, events and identities are

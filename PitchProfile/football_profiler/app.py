@@ -111,17 +111,6 @@ def trajectory(identifier,pid):
     stride=max(1,len(q)//1200)
     return S.clean_json(q.iloc[::stride][["time_s","x","y","frame","period"]].to_dict("records"))
 
-@app.get("/api/datasets/{identifier}/players/{pid}/history")
-def history(identifier,pid):
-    _,m,p=get_player(identifier,pid)
-    path=S.DATA/"player_history.csv"
-    if not p.get("identity_verified") or not str(p.get("global_id","")).startswith("skillcorner:") or not m.get("date") or not path.exists():
-        return {"matches":[],"note":"Historical comparison requires verified records for this exact player."}
-    data=pd.read_csv(path,dtype={"player_id":str,"match_id":str})
-    q=data[data.player_id.eq(p["global_id"].split(":",1)[1])&(pd.to_datetime(data.date)<pd.to_datetime(m["date"]))]
-    cols=["match_id","date","position_group","minutes_played","possession_end_pass_per90","possession_end_shot_per90","run_behind_per90","on_ball_engagement_per90"]
-    return S.clean_json({"matches":q.sort_values("date")[cols].to_dict("records"),"note":"SkillCorner provider event rates from earlier fixtures only. Minimum 60 playing minutes per appearance; these are not video-derived counts."})
-
 @app.get("/media/{identifier}/{filename}")
 def media(identifier,filename):
     d=S.dataset_dir(identifier);m=S.read_json(d/"manifest.json",{})
@@ -209,8 +198,8 @@ def identity(identifier,pid,payload:Identity):
     if payload.direction not in ("unknown","right","left"):raise ValueError("Choose unknown, right or left attacking direction")
     if payload.position_group is not None and payload.position_group not in T.GROUPS:raise ValueError("Choose a position group from the list, or leave it unset")
     if payload.identity_verified and not payload.global_id:raise ValueError("A persistent identity key is required for verified history")
-    # SkillCorner/reference imports retain their documented orientation. Uploaded
-    # clips and SoccerTrack halves can be confirmed against their source video.
+    # Reference imports keep their documented orientation. Analysed video
+    # and SoccerTrack halves can be confirmed against their source video.
     can_orient = m['source_kind'] in ('model_predictions', 'soccertrack_reference')
     if can_orient:
         t=S.load_tracks(identifier);sel=t.player_id.eq(pid)

@@ -1,7 +1,8 @@
 /* The project's measured progress, copied from PitchProfile/EXPERIMENTS.md (section 1 and section 5).
-   Every figure is a result recorded there; none is estimated here. */
+   Every figure is a result recorded there; none is estimated here. The last stage (17 Nov) is the retrained
+   YOLOv8x; the YOLO26x that replaced it on 22 Nov detects slightly more and names slightly less (E13, test 3). */
 export const journey = {
-  stages: ['29 Sept', '1 Oct', '15 Nov', 'Now'],
+  stages: ['29 Sept', '1 Oct', '15 Nov', '17 Nov'],
   series: [
     { name: 'Visible player time detected', values: [89.7, 89.7, 89.7, 93.4], colour: '#c2f36b' },
     { name: 'Visible time with the right identity', values: [26.2, 52.3, 52.3, 59.0], colour: '#65b5ff' },
@@ -33,6 +34,9 @@ export const journey = {
     { id: 'E14', name: 'Newer Ultralytics release', result: 'Same scores for the same detectors, so moving to 8.4 for YOLO26x changes nothing by itself.', verdict: 'measured' },
     { id: 'E15', name: 'Ball-only detector beside the retrained one', result: 'Under one point better, for twice the GPU time.', verdict: 'dropped' },
     { id: 'E16', name: 'Tracking on whole FOOTPASS halves', result: 'HOTA 56.8 per camera shot; segment joining adds 1 HOTA and 2 IDF1.', verdict: 'measured' },
+    { id: 'E18', name: 'Running the pipeline live', result: '12.5 of 12.5 samples a second on one RTX 3090, none skipped, 52 ms mean delay.', verdict: 'adopted' },
+    { id: 'E19', name: 'Why mean detector confidence fell', result: 'Scores shifted, not quality: retrained boxes fit the labels better (IoU 0.79 to 0.83) and find 14 points more people.', verdict: 'measured' },
+    { id: 'E20', name: 'BoT-SORT against other trackers', result: 'BoT-SORT 62.8 HOTA against ByteTrack 50.4; camera-motion cancelling is most of the gap.', verdict: 'measured' },
   ],
 };
 
@@ -40,10 +44,10 @@ export const journey = {
    Sources: EXPERIMENTS.md (A), FULL_MATCH_ANALYSIS.md and the model notes (B, C, E), docs/GROUP_D_EVENTS.md (D). */
 export const benchmarks = {
   A: [
-    ['Tracking quality (HOTA)', '62.4', '48.4 with the Roboflow detectors · 49 SoccerNet clips'],
-    ['Identity score (IDF1)', '71.1', '56.0 before retraining'],
-    ['Player time detected', '93.4%', '89.7% before · 3 FOOTPASS games'],
-    ['Ball found', '78.1%', '51.1% before · 85.6% of reported balls right'],
+    ['Tracking quality (HOTA)', '62.8', '48.4 with the Roboflow detectors · 49 SoccerNet clips'],
+    ['Identity score (IDF1)', '71.3', '56.0 before retraining'],
+    ['Player time detected', '94.1%', '89.7% before · 3 FOOTPASS games'],
+    ['Ball found', '81.6%', '51.1% before · 90.4% of reported balls right'],
     ['Cut detector', '97%', 'of abrupt cuts found, 1.2% false'],
   ],
   B: [
@@ -56,9 +60,9 @@ export const benchmarks = {
   C: [
     ['Shirt numbers read right', '80.3%', '1,211 SoccerNet Jersey tracklets'],
     ['Matched by appearance', '98%', 'of true tracklets, FOOTPASS'],
-    ['Names right when given', '95.5%', '3 unseen FOOTPASS games'],
-    ['Right identity', '59.0%', 'of visible time · 26.2% on 29 Sept'],
-    ['Goalkeepers identified', '90.9%', 'of goalkeeper time'],
+    ['Names right when given', '94.8%', '3 unseen FOOTPASS games'],
+    ['Right identity', '57.6%', 'of visible time · 26.2% on 29 Sept'],
+    ['Goalkeepers found', '90%', 'at 99% precision · held-out games'],
   ],
   D: [
     ['Action spotter mAP', '0.628', 'SoccerNet · public model 0.606'],

@@ -3,7 +3,9 @@
 September 2026. This report covers why the per-player statistics were sparse and hard to tell apart,
 what the research literature does about it, what was changed in PitchProfile, and what remains.
 All numbers were measured on this project's footage or on annotated ground truth; sources are listed
-at the end.
+at the end. Sections 1 to 6 are the record of September and October; parts of section 3 were later
+replaced (the shot classifier and the frozen-CLIP re-identification head, retired on 8 October:
+[MODELS.md](MODELS.md)). Section 7 covers the November detector work.
 
 ## 1. What was wrong, measured
 
@@ -59,15 +61,13 @@ high-resolution inference (SAHI) raise ball recall. The winning spotters also cr
 | **Video action spotter** (`football_profiler/action_spotting.py`, `scripts/spot_actions.py`): the SoccerNet 2025 baseline runs on every half (about 4.5 minutes per half) | Tackles, blocks, headers, crosses, lofted passes, throw-ins and free kicks are now measured. Against SoccerNet labels on the two held-out test matches: throw-ins 0.83 precision / 0.69 recall, ball out of play 0.61 / 0.86, **shots 0.78 / 0.63**. Our shot model managed 0.35 / 0.56, so **spotted shots now replace it** (train+validation halves: 0.71 / 0.70 against 0.36 / 0.47) |
 | **Crediting spotted actions to players**: the player of the spotted team nearest the ball at that moment (within 3 m) | Statistics add the spotter's probabilities (**expected counts**). Its scores behave like probabilities on this footage: summed throw-in scores 166 against 171 labelled throw-ins |
 | **More thumbnails** (`scripts/extract_crops.py`): up to 24 per tracklet, re-cut from the stored boxes without re-running detection | About 60,000 per half instead of about 15,000 |
-| **Appearance re-identification** (`football_profiler/reid.py`, `scripts/train_reid_head.py`): frozen CLIP features plus a projection head trained on this project's own shirt-number readings (semi-supervised, no external identity labels) | Hiding the number of a known segment on held-out matches: **72%** correct overall (frozen CLIP 65%, the old role-based rule 43%). Attached segments are about **90%** correct: 17+ thumbnails with a margin of at least 0.02, 9–16 with at least 0.025, never with fewer |
+| **Appearance re-identification** (then `reid.py`; replaced on 8 October by the identity model's embedding, section 6): frozen CLIP features plus a projection head trained on this project's own shirt-number readings (semi-supervised, no external identity labels) | Hiding the number of a known segment on held-out matches: **72%** correct overall (frozen CLIP 65%, the old role-based rule 43%). Attached segments are about **90%** correct: 17+ thumbnails with a margin of at least 0.02, 9–16 with at least 0.025, never with fewer |
 | Identity coverage (all 22 halves) | Detected player-time attributed to a player rose from **32% to 49%**. Appearances with at least 10 identified minutes in a half rose from **100 to 218** |
 | **Take-ons** redefined (`match_events._dribbles`): the carrier drives forward at 2 m/s or more at an opponent within 2 m in front; it is successful when his team keeps the ball, as in data-provider definitions | 7–9 attempts per team per half with 43–45% kept, close to real-world rates. The previous rule (opponent ahead, then behind) flipped on about a metre of position noise and found 5% "successes" |
 | **Off-ball movement** (`football_profiler/match_movement.py`): high-intensity runs in and out of possession, runs in behind the last defender, runs into the box, overlaps and underlaps, pressing and recovery runs, height relative to team-mates, width, time between the opposition lines | These use positions only, the most reliable evidence, and describe roles such as runners in behind, pressing forwards and overlapping full-backs |
 | **More on-ball statistics** (`match_stats.py`): receptions (progressive, in the box, in behind), touches in the final third and box, passes and carries into the final third and box, switches, balls played in behind, turnovers, pass length and direction mix | 90 statistics per player instead of 39 (56 on the ball, 18 off-ball movement, 5 physical, 11 positional) |
-| **Style profiles** (`match_profiles.py`, *Stats & maps → Style profile*): every statistic as a percentile against players in the same position group | Players are compared with peers instead of raw counts |
+| **Percentile profiles** (`match_profiles.py`, *Stats & maps*): every statistic as a percentile against players in the same position group | Players are compared with peers instead of raw counts |
 | Rates per 90 minutes of **identified** screen time and per 100 touches | Players identified for longer are not favoured |
-
-The archetype model's features now include all of the above (`semisupervised.py`).
 
 ### Before and after, all 22 working-set halves
 

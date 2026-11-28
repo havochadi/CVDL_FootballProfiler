@@ -54,7 +54,7 @@ def evaluate(gt_folder, prediction_folder, output, sequences=None):
     with legacy_numpy_aliases():
         results,messages=evaluator.evaluate([dataset],metrics)
     report={'results':results,'messages':messages,'sequences':sequences,
-            'note':'Official TrackEval metrics for supplied aligned person boxes only; no archetype evaluation.'}
+            'note':'Official TrackEval metrics for supplied aligned person boxes only.'}
     S.write_json(output/'tracking_metrics.json',report)
     return report
 

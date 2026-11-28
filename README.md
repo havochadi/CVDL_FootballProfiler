@@ -1,60 +1,273 @@
-# CVDL Football Profiler (PitchProfile)
+# PitchProfile: football broadcast video to player statistics
 
-Turns football broadcast video into player statistics. The app tracks every visible player in a
-half or a whole match, works out who each player is, finds the actions (passes, shots, tackles,
-headers and more) and gives each player a heatmap, distance, speeds, event counts and a
-percentile profile against players in the same position. Everything runs locally on an NVIDIA GPU.
+PitchProfile watches a full football broadcast and works out, for every player it can see, who they are, what they did with the ball and how they moved. It turns 90 minutes of TV footage into named player profiles with heatmaps, distance and sprints, passes, carries, shots, tackles, headers, pressures, off-ball runs and percentile rankings against players in the same position. It runs on one NVIDIA GPU, from the video alone, and can also follow a match live.
 
+AAI3001 Computer Vision and Deep Learning, Group project.
+
+<p align="center">
+  <img src="docs/media/live-mode.gif" width="720" alt="Live mode: YOLO26x detection, BoT-SORT tracking, team colours and a pitch map running in real time on a broadcast">
+  <br><sub>Live mode on Chelsea v Manchester United: our YOLO26x detector, tracker, team colours and pitch map at 12.5 samples a second on one RTX 3090.</sub>
+</p>
+
+**Demo video (4 min):** [docs/media/demo.mp4](docs/media/demo.mp4) walks through the match library, the match centre with every model's overlay, the five model pages, match stats, live mode, the review desk and both deployments.
+**Try the detector in your browser:** [huggingface.co/spaces/havochadi/pitchprofile-football-detector](https://huggingface.co/spaces/havochadi/pitchprofile-football-detector) (free, no install; the model runs on your own device).
+
+[![Demo video: the PitchProfile Studio with the model overlay](docs/media/demo-poster.jpg)](docs/media/demo.mp4)
+
+## Contents
+
+- [What it does](#what-it-does)
+- [The app](#the-app)
+- [How it works](#how-it-works)
+- [Our own data and labels](#our-own-data-and-labels)
+- [Models we trained](#models-we-trained)
+- [Results](#results)
+- [Deployment](#deployment)
+- [How it compares](#how-it-compares)
+- [Rubric at a glance](#rubric-at-a-glance)
+- [Run it](#run-it)
+- [Repository map](#repository-map)
+- [Team](#team)
+- [Limitations and next steps](#limitations-and-next-steps)
+
+## What it does
+
+- A YOLO26x detector we retrained on curated SoccerNet frames finds players, goalkeepers, referees and the ball. BoT-SORT with camera-motion cancelling tracks them, and a camera-cut detector restarts tracking at each of the 700 or so cuts in a broadcast match.
+- A 57-point pitch-keypoint network fits a homography, so every player and the ball get a position in metres on a 105 by 68 m pitch. Kit colours split the players into two teams.
+- Shirt numbers are read from each player's thumbnails, our fine-tuned CLIP identity model links the same player across camera cuts, and the match-day line-up turns numbers into names and portraits.
+- A fine-tuned T-DEED video model spots shots, tackles, blocks, headers, crosses and throw-ins. Possession rules over the tracked positions find passes, carries, take-ons, interceptions, recoveries and pressures. Each action is credited to a player.
+- The events and movement become over 40 statistics per player and per team, per 90 minutes on screen or per 100 touches, with percentile profiles by position.
+- Every model has a page in the app with its benchmark scores and what it did on the current match. A review desk lets a person correct identities and teams, and the corrections survive re-analysis.
+
+## The app
+
+| Match centre | Live mode |
+| --- | --- |
+| ![Match centre: replay with the model overlay, tactical map, model estimates and event feed on one clock](docs/media/match-centre.png) | ![Live mode: real-time detection, tracking, team colours and pitch map with speed and delay readouts](docs/media/live-mode.png) |
+| Replay, tactical map, event feed and statistics on one video clock. The overlay draws detections, team colours, shirt numbers, events and speed, each switchable. | Detector, tracker, cut detector, team colours and pitch map running on a replay, stream, camera or YouTube link, with the delay and processing rate shown. |
+| **Match stats** | **Player review desk** |
+| ![Match stats: team comparison bars for possession, passing, attacking, defending and movement](docs/media/match-stats.png) | ![Review desk: player queue, match footage with the player highlighted, identity confirmed by a reviewer](docs/media/review-desk.png) |
+| Both teams side by side and a sortable table of every player. | Work through each player with their footage, confirm or correct who they are, and check their event maps and percentile profile. |
+| **A model's page (detection and tracking)** | **Match library** |
+| ![Detection and tracking page: HOTA, IDF1, player time detected, ball found, plus this match's charts](docs/media/model-detection.png) | ![Match library: six analysed matches and an upload panel](docs/media/match-library.png) |
+| Each of the five model groups has a dashboard: held-out benchmark results, this recording's charts, and the annotated replay. | Open a saved analysis or upload footage of any length. |
+
+More screenshots: [pitch mapping](docs/media/model-pitch.png), [player identity](docs/media/model-identity.png), [events](docs/media/model-events.png), [all models at the playhead](docs/media/all-models.png).
+
+## How it works
+
+```mermaid
+flowchart LR
+    V["Broadcast video<br>25 fps, 720p"] --> S["Sample<br>12.5 per second"]
+    S --> D["A · Detect<br>YOLO26x, retrained"]
+    D --> C["A · Camera cuts<br>HSV histogram"]
+    C --> T["A · Track<br>BoT-SORT + optical flow"]
+    T --> P["B · Pitch mapping<br>HRNet keypoints, homography"]
+    P --> K["B · Teams, ball path<br>kit clustering, shortest path"]
+    K --> I["C · Identity<br>shirt numbers, CLIP ViT-B/16,<br>line-ups"]
+    V --> SP["D · Action spotter<br>T-DEED, fine-tuned"]
+    K --> R["D · Event rules<br>possession, passes, carries"]
+    SP --> M["D · Merge and credit<br>each action to a player"]
+    R --> M
+    I --> M
+    M --> ST["E · Statistics<br>per player, per team,<br>percentile profiles"]
+    ST --> APP["Studio and review desk"]
+    H["Human review<br>identities, teams"] -.-> I
+    H -.-> K
 ```
-PitchProfile/       the app: server, video pipeline, models' code, scripts, tests, documents
-PitchProfileDeck/   sources for the presentation's introduction (the team deck is a PowerPoint, branch team-deck)
-```
+
+| Stage | What happens | Model or method | Owner |
+| --- | --- | --- | --- |
+| A. Detect and track | Players, goalkeepers, referees and the ball in every sampled frame; tracklets within each camera shot; camera cuts; tracklets joined across short gaps | YOLO26x (ours), BoT-SORT with sparse optical-flow camera compensation, HSV-histogram cut detector | Hadi |
+| B. Pitch and teams | Positions in metres, team from kit colour, attack direction, one ball path per half | No-Bells-Just-Whistles HRNetV2-W48 (57 keypoints), RANSAC homography with smoothing, CIELAB K-means, global shortest path | Fazil |
+| C. Identity | Shirt numbers read per segment; segments linked across cuts by number and appearance; numbers mapped to the match-day line-up | ResNet-34 legibility + PARSeq reader, CLIP ViT-B/16 identity model (ours) | Aamir |
+| D. Events | Actions spotted from video and found from possession, merged and credited to a player | T-DEED (fine-tuned by us), hand-written possession rules | Hasif |
+| E. Statistics | Per-player and per-team statistics, off-ball runs, percentile profiles by position | `match_stats.py`, `match_movement.py`, `match_profiles.py` | Danish |
+
+Detection is the only slow GPU stage (25 to 30 minutes per half on an RTX 3090). Its raw output is saved, so every later stage can be re-run from it in a few minutes. `PitchProfile/football_profiler/match_pipeline.py` runs the stages in order.
+
+## Our own data and labels
+
+The full write-up is in **[docs/OUR_DATA.md](docs/OUR_DATA.md)**. In brief:
+
+### A clip we labelled ourselves
+
+Ten minutes of Chelsea v Manchester United, labelled frame by frame: 31 actions with time, team, shirt number and player ([`labels/own_labels.csv`](PitchProfile/labels/own_labels.csv)). `scripts/own_labels.py` scores the app against it in seconds. It confirmed that the app finds actions at the right moment and gives them the right team (61% found, 89% right team) and showed that crediting the right named player is the weak stage. That finding, broken down by `credit_reasons.py`, points the next round of work at the ball detector and crediting rather than the action model.
+
+### Labels made in the app
+
+The review desk records identity links, line-up bindings, team assignments and reviewed shot outcomes. They are applied each time a match is processed, so a person's correction changes the statistics directly. The team made 58 identity links and 33 line-up bindings on the working set.
+
+### Training sets we curated
+
+We built three training sets from SoccerNet and FOOTPASS for this pipeline:
+
+| Training set | What we did to it | Effect, measured on unseen footage |
+| --- | --- | --- |
+| Detector: 9,776 frames, 166,300 boxes | Mapped SoccerNet track roles to four classes, mixed 720p and 1080p frames to match our footage, held out whole clips | Tracking HOTA 48.4 to 62.8; ball found 38.6% to 81.6%; tracklets for the same people halved |
+| Identity: 6.0 million thumbnails, 1,485 players | Shirt digits learned only from thumbnails a legibility model passes; team-mates as hard negatives | Visible player time correctly named 26.2% to 52.3% from the identity work alone, 57.6% with the retrained YOLO26x detector added |
+| Action spotting: 53 games | Coarse FOOTPASS labels mapped onto finer classes; rare tackles and blocks weighted | Mean average precision 0.478 to 0.604 (FOOTPASS), 0.606 to 0.628 (SoccerNet BAS) |
+
+## Models we trained
+
+| Model | Base | How we trained it | Weights |
+| --- | --- | --- | --- |
+| Football detector | YOLO26x (Ultralytics 8.4), COCO weights | 12 epochs at 1280 px on our detector set, mosaic, colour jitter, flips; compared against a retrained YOLOv8x on 24 measures before adoption (it led 18) | GitHub release `detector-v4`, fetched with a SHA-256 check |
+| Player identity model | CLIP ViT-B/16 | Fine-tuned end to end with three heads: tens and units digits, a 256-d supervised-contrastive embedding with team-mates as negatives, and a goalkeeper head; 10,000 steps on 48 games | Trained locally (`scripts/train_identity_models.py`); not published |
+| Action spotter | T-DEED (SoccerNet 2025 team ball-action baseline) | 3,000 steps on 5 BAS and 48 FOOTPASS games, our partial-label loss for coarse labels, class weighting, early backbone frozen | Trained locally (`scripts/finetune_action_spotter.py`); the app falls back to the published baseline without it |
+
+Pretrained as downloaded: the pitch-keypoint network, the shirt-number legibility classifier and PARSeq reader. All models and their licences: [PitchProfile/MODELS.md](PitchProfile/MODELS.md).
+
+We tested our own ideas as hard as the models. The partial-label loss was ablated and did not beat plain labels on FOOTPASS; a fine-tuned ball-only detector was better on its own test and worse end to end; tuned tracker settings raised HOTA on clips without improving identities. All of these are recorded, with numbers, in [PitchProfile/EXPERIMENTS.md](PitchProfile/EXPERIMENTS.md) (20 experiments) and [PitchProfile/docs/GROUP_D_EVENTS.md](PitchProfile/docs/GROUP_D_EVENTS.md).
+
+## Results
+
+All figures are on data the models did not train on.
+
+| What | Test set | Result |
+| --- | --- | --- |
+| Tracking quality | 49 SoccerNet test clips, hand-labelled | HOTA 62.8, MOTA 89.8, IDF1 71.3 (Roboflow detector: 48.4, 68.1, 56.0) |
+| Ball found in frame | Same clips | 81.6%, with 90.4% of reported balls right |
+| Player boxes found | 3 FOOTPASS games, 2.0 million player-frames | 94.1% of visible player time |
+| Camera cuts | SoccerNet camera-change labels, 3 matches | 97% of abrupt cuts and logo wipes, 89% of fades, 1.2% false |
+| Pitch calibration | Chelsea v Burnley, fixed image points | Jitter 0.18 m (90th percentile), down from 1.1 m |
+| Attack direction | 8 halves with a visible kick-off | 8 of 8 |
+| Shirt numbers | SN-Jersey-2023 test, 1,211 tracklets | 80.3% read correctly |
+| Identity | 3 FOOTPASS games | Names right when given: about 95%; goalkeepers found at 90% recall and 99% precision |
+| Action spotting | FOOTPASS / SoccerNet BAS held-out games | mAP 0.604 / 0.628; passes and carries AP about 0.9 |
+| Shots | SoccerNet labels, held-out test halves | Precision 0.78, recall 0.63 |
+| Pass logic on perfect positions | SoccerTrack v2 | Precision 0.69, recall 0.70; per-player pass counts r = 0.89 |
+| Live speed | Chelsea v Manchester United, RTX 3090 | 12.5 of 12.5 samples a second, 0 skipped, 52 ms mean delay |
+
+## Deployment
+
+The detector is deployed twice, each time with a model optimised for where it runs, and the whole app runs
+locally. Full guide and measurements: **[PitchProfile/deploy/README.md](PitchProfile/deploy/README.md)**.
+
+| | Local | Cloud |
+| --- | --- | --- |
+| Optimised model | FP16 TorchScript, 1280 x 736 | INT8 ONNX (static quantisation), 960 x 544, 67 MB |
+| Served by | TorchServe in Docker, on the GPU | ONNX Runtime Web in the browser, from a free Hugging Face Space |
+| Time a frame | 27 ms (21 ms inside TorchServe) | 353 ms on 2 CPU threads, about 0.75 s in a desktop browser |
+| mAP50 on held-out frames | 0.841 | 0.832 (FP32: 0.833) |
+
+![The cloud deployment: the detector running in the browser on an openly licensed photo](docs/media/cloud-demo.png)
+
+INT8 made the CPU model 2.5 times faster and 3.3 times smaller for 0.001 mAP50, and FP16 made the GPU model
+1.6 times faster at the same accuracy. Hugging Face now charges for Spaces that run a server, so the cloud
+version is a static site whose visitors run the model themselves; it would deploy the same way on Vercel.
+
+## How it compares
+
+PitchProfile against the past AAI3001 projects in the course briefing and Roboflow's open-source football pipeline. The full table, with sources and caveats, is in **[docs/COMPARISON.md](docs/COMPARISON.md)**.
+
+| | PitchProfile | Football Detection & Segmentation (past) | Roboflow `sports` | Traffic Flow (past) | 3D Print Failure (past) |
+| --- | --- | --- | --- | --- | --- |
+| Detect and track | Yes, retrained YOLO26x + BoT-SORT, HOTA 62.8 | Detection | Yes | Detection | Detection |
+| Pitch coordinates | Yes, metres | Radar | Radar | n/a | n/a |
+| Teams | Yes, with manual fix | Yes (I-JEPA) | Yes (SigLIP) | n/a | n/a |
+| Names each player | Yes | Not shown | No | n/a | n/a |
+| Actions credited to players | Yes, 15 types | Not shown | No | n/a | n/a |
+| Per-player statistics | 40+, percentiles | Not shown | No | Counts | n/a |
+| Full matches with camera cuts | Yes | Not shown | No | n/a | n/a |
+| Own annotation | Yes | Not shown | No | Yes | Yes |
+| Measured on held-out labels | Yes, end to end | Not shown | Partly | Not shown | Not shown |
+| Real time | Yes, 12.5 samples/s | Not shown | No | n/a | Yes |
+| Deployed locally and in the cloud | Yes: TorchServe (GPU) and an in-browser Space | Not shown | No | Not shown | Hosted web app |
+
+The past football project and the Roboflow demo answer "where are the players, and which team". PitchProfile answers "who did what, and how well", on whole matches rather than clips, and measures each step against ground truth.
+
+## Rubric at a glance
+
+Evidence for each criterion, and what is still missing: **[docs/RUBRIC.md](docs/RUBRIC.md)**.
+
+| Criterion | Where the evidence is |
+| --- | --- |
+| Dataset | Own labelled clip, review-desk labels, three curated training sets ([OUR_DATA.md](docs/OUR_DATA.md)) |
+| Model development | YOLO26x detector, multi-head CLIP identity model, T-DEED with partial-label loss, each ablated or compared ([EXPERIMENTS.md](PitchProfile/EXPERIMENTS.md)) |
+| Model deployment | Local: TorchServe with an FP16 TorchScript detector (27 ms a frame). Cloud: a free Hugging Face Space running the INT8 detector in the browser. Both benchmarked against the original ([deploy/README.md](PitchProfile/deploy/README.md)) |
+| User interface | Studio and review desk ([screenshots](#the-app)), browser smoke test |
+| Scalability | Any-length uploads, live streams, separable stages, documented import format, a futsal video already processed |
 
 ## Run it
 
-Windows, Python 3.12 or 3.13, an NVIDIA GPU. From `PitchProfile/`:
+Windows, Python 3.12 or 3.13, an NVIDIA GPU (developed on an RTX 3090, 24 GB). From `PitchProfile/`:
 
 ```powershell
-.\setup.ps1 -Dev
-.\.venv\Scripts\python.exe scripts\fetch_football_models.py
-.\start.ps1
+.\setup.ps1 -Dev                                              # venv, CUDA PyTorch, dependencies
+.\.venv\Scripts\python.exe scripts\fetch_football_models.py   # weights, SHA-256 checked
+.\start.ps1                                                   # http://127.0.0.1:8000
 ```
 
-Open http://127.0.0.1:8000. [PitchProfile/README.md](PitchProfile/README.md) has the full setup,
-where the data and weights live, and how to analyse matches. Tests: `.\.venv\Scripts\python.exe -m pytest`.
+Then:
 
-## How the parts fit together
+- Analyse a match: upload a video in **Match library**, or run `.\.venv\Scripts\python.exe scripts\analyse_matches.py` for the SoccerNet working set (about 30 minutes per half).
+- Go live: open **Live**, pick an analysed match or paste a stream address, press Start. YouTube links need `pip install -r requirements-live.txt` and Node.js.
+- Check it: `.\.venv\Scripts\python.exe -m pytest -q`, `scripts\doctor.py`, `scripts\check_ui_smoke.py`.
+- Score it against our labels: `.\.venv\Scripts\python.exe scripts\own_labels.py check --dataset sn-20160207-chelsea-manchester-united --labels labels\own_labels.csv --clip-start 15:00 --clip-length 10:00 --sample`
 
-A half of video goes through these stages in order (`football_profiler/match_pipeline.py` runs
-them; detection is the only slow GPU stage and every later stage can be re-run on its saved output):
+Match video, weights and analysis outputs are not in git (size and the SoccerNet NDA). They live on a data drive set in `PitchProfile/.data-location`. Full setup, data layout and commands: [PitchProfile/README.md](PitchProfile/README.md).
 
-| Stage | What it does | Code | Owner |
-| --- | --- | --- | --- |
-| 1. Detect and track | Players, goalkeepers, referees and the ball in every sampled frame; tracklets within each camera shot; camera cuts | `match_analysis.py`, `football_models.py`, `config/botsort_match.yaml` | Hadi (Group A) |
-| 2. Map to the pitch | Pitch keypoints, camera calibration, positions in metres, teams from kit colours, ball path | `fieldcal.py`, `kits.py`, `match_post.py` | Fazil (Group B) |
-| 3. Join and name | Joins tracklets into player segments within a camera shot, then links segments across cuts by shirt number and appearance and to the match-day line-up | `match_events.stitch`, `match_identity.py`, `identity_model.py`, `jersey.py`, `match_context.py` | Hadi (joining), Aamir (Group C, identity) |
-| 4. Find actions | Passes, carries, shots, tackles and the rest, credited to a player: hand-written rules over positions plus the action-spotting model | `match_events.py`, `action_spotting.py`, `spotter_data.py` | Hasif (Group D) |
-| 5. Statistics | Per-player and per-team statistics, off-ball movement, position-group percentile profiles | `match_stats.py`, `match_movement.py`, `match_profiles.py` | Danish |
+## Repository map
 
-The match studio at `/` accepts video uploads of any duration and opens pre-run fixtures.
-Replay footage, select players on the tactical map and inspect their actions against the video clock.
-Each ownership group has a model view. Performance figures are scoped to the selected recording.
-The player review and correction desk is at `/review`.
+```
+README.md                       this page
+docs/
+  OUR_DATA.md                   our labels, curated training sets, test sets
+  COMPARISON.md                 competitor analysis
+  RUBRIC.md                     evidence for each rubric criterion
+  media/                        screenshots, the live-mode clip and the demo video
+PitchProfile/                   the app
+  football_profiler/            pipeline, models' code, web server (FastAPI)
+  static/                       Studio and review desk (HTML, JS, CSS)
+  scripts/                      analysis, training, evaluation, data download
+    training/                   detector training set and training
+    evaluation/                 tracking, ball, cuts, live speed, tracker comparison
+  labels/own_labels.csv         our hand-labelled clip
+  config/                       tracker settings
+  deploy/                       model export, benchmark, TorchServe (local) and the in-browser Space (cloud)
+  tests/                        automated tests
+  docs/                         group notes (detection and tracking, events)
+  EXPERIMENTS.md                every detection and tracking experiment
+  FULL_MATCH_ANALYSIS.md        how a half is analysed, every statistic's definition
+  DETECTION_RESEARCH.md         research behind the changes, identity measurements
+  MODELS.md                     every model, what was retired, licences
+PitchProfileDeck/SOURCES.md     sources for the presentation
+```
 
-The app around them (server, API, importers, storage, taxonomy, the scouting-room UI) is shared:
-`football_profiler/app.py`, `match_api.py`, `storage.py`, `static/`. Two pages show the models at
-work in the app: a live model view under the match video (`event_live.py`, `identity_live.js`,
-`event_live.js`) and a model performance page (`model_performance.py`, `model_performance.js`).
+Further reading:
 
-## Where each person's notes are
-
-| Part | Notes |
+| Topic | Document |
 | --- | --- |
-| Detection and tracking | [PitchProfile/docs/GROUP_A_DETECTION_TRACKING.md](PitchProfile/docs/GROUP_A_DETECTION_TRACKING.md), [PitchProfile/EXPERIMENTS.md](PitchProfile/EXPERIMENTS.md) |
-| Events and action spotting | [PitchProfile/docs/GROUP_D_EVENTS.md](PitchProfile/docs/GROUP_D_EVENTS.md) |
-| Whole pipeline | [PitchProfile/FULL_MATCH_ANALYSIS.md](PitchProfile/FULL_MATCH_ANALYSIS.md), [PitchProfile/DETECTION_RESEARCH.md](PitchProfile/DETECTION_RESEARCH.md) |
-| Every model and its licence | [PitchProfile/MODELS.md](PitchProfile/MODELS.md), [PitchProfile/THIRD_PARTY_NOTICES.md](PitchProfile/THIRD_PARTY_NOTICES.md) |
-| What was run and measured on the project machine | [PitchProfile/LOCAL_VERIFICATION.md](PitchProfile/LOCAL_VERIFICATION.md) |
+| Detection and tracking (Group A) | [PitchProfile/docs/GROUP_A_DETECTION_TRACKING.md](PitchProfile/docs/GROUP_A_DETECTION_TRACKING.md), [PitchProfile/EXPERIMENTS.md](PitchProfile/EXPERIMENTS.md) |
+| Events and action spotting (Group D) | [PitchProfile/docs/GROUP_D_EVENTS.md](PitchProfile/docs/GROUP_D_EVENTS.md) |
+| Statistics definitions, live mode, accuracy | [PitchProfile/FULL_MATCH_ANALYSIS.md](PitchProfile/FULL_MATCH_ANALYSIS.md) |
+| Identity and research notes | [PitchProfile/DETECTION_RESEARCH.md](PitchProfile/DETECTION_RESEARCH.md) |
+| Models and licences | [PitchProfile/MODELS.md](PitchProfile/MODELS.md), [PitchProfile/THIRD_PARTY_NOTICES.md](PitchProfile/THIRD_PARTY_NOTICES.md) |
+| What was run on the project machine | [PitchProfile/LOCAL_VERIFICATION.md](PitchProfile/LOCAL_VERIFICATION.md) |
+| Deployment of the detector | [PitchProfile/deploy/README.md](PitchProfile/deploy/README.md) |
+| Quick start | [PitchProfile_Start_Here.md](PitchProfile_Start_Here.md) |
 
-Weights, match videos and analysis results are not in the repository; they live on the data drive
-(`PitchProfile/README.md`).
+## Team
+
+| Member | Part |
+| --- | --- |
+| Hadi | A. Detection, tracking, camera cuts, segment joining; integration, Studio, live mode and deployment |
+| Fazil | B. Pitch mapping, teams, ball path |
+| Aamir | C. Player identity |
+| Hasif | D. Events and action spotting; own labelled clip; model performance page |
+| Danish | E. Statistics and profiles |
+
+## Limitations and next steps
+
+- It only sees what the camera shows. Players off screen get no events or distance, so figures are per minute on screen.
+- Naming is partial. About 58% of visible player time is correctly named on FOOTPASS; the rest keeps team-level statistics. The naming thresholds were tuned on the earlier detector and are due to be re-tuned for YOLO26x.
+- Crediting is the weak link. Actions are found at the right moment, but the right named player is credited for 38% to 40% of passes on FOOTPASS and 1 of 17 actions on our clip, mostly because the ball is not seen at that moment.
+- Tackles are rare in every dataset and the spotter's tackle AP is about 0.1. More labelled tackles are the fix.
+- The cloud deployment runs the detector and team split only; the rest of the pipeline needs a GPU and the whole half.
+
+Next steps, in order of measured value: a multi-frame ball detector, more own-labelled clips (tackles first), retraining identity on review-desk corrections, and a model that credits players directly.
+
+## Licences and acknowledgements
+
+Our code builds on Ultralytics YOLO (AGPL-3.0), No-Bells-Just-Whistles (GPL-2.0), the jersey-number pipeline of Koshkina and Elder (CC BY-NC 3.0 weights), PARSeq (Apache-2.0), SoccerNet's T-DEED baseline (GPL-3.0), TrackEval, TorchServe (Apache-2.0) and ONNX Runtime (MIT). Data from SoccerNet, FOOTPASS and SoccerTrack v2 is used for research under their terms and is not redistributed here. Details: [PitchProfile/THIRD_PARTY_NOTICES.md](PitchProfile/THIRD_PARTY_NOTICES.md).

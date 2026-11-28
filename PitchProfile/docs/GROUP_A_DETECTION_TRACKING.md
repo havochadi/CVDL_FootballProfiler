@@ -70,6 +70,5 @@ Two figures of 26.2% appear in the project: right identity on 29 September (EXPE
 
 ## Not in this repository
 
-- `Documentation/PitchProfile_Model_Documentation.docx`, `Documentation/PitchProfile Match Analysis.pdf` (Word and PDF documents kept with the course submission)
-- `PitchProfile_Model_Ownership_and_Mastery_Guide.pdf` — the brief
-- The team presentation (PowerPoint, on branch `team-deck`): slides 5 to 7 are Group A's and describe the retrained detector. The earlier HTML slide sources were removed from the tree; they are in commit `9eb908a`.
+- The Word and PDF model documentation and the course brief, kept with the course submission
+- The team presentation, kept outside the repository; Group A's slides describe the YOLO26x detector, BoT-SORT and the tracker comparison.

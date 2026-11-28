@@ -33,7 +33,7 @@ def fixture_teams(title):
 
 
 def suggest_position_group(role, positional):
-    """Archetype position group from where the player actually stood (attack-normalised)."""
+    """Position group (for percentile profiles) from where the player actually stood (attack-normalised)."""
     if role == 'goalkeeper':
         return 'goalkeeper'
     x, y = positional.get('mean_x'), positional.get('mean_y')
