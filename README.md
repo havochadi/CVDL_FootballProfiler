@@ -268,7 +268,7 @@ Further reading:
 ## Team
 
 <p align="center">
-  <img src="docs/media/team.jpg" width="720" alt="Team 25 from the Singapore Institute of Technology: Hasif, Danish, Hadi, Fazil and Aamir">
+  <img src="docs/media/team.png" width="720" alt="Team 25 from the Singapore Institute of Technology: Hasif, Danish, Hadi, Fazil and Aamir">
   <br><sub>Team 25, Singapore Institute of Technology. From left: Hasif, Danish, Hadi, Fazil, Aamir.</sub>
 </p>
 
