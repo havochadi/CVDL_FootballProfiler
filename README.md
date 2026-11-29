@@ -2,7 +2,7 @@
 
 PitchProfile watches a full football broadcast and works out, for every player it can see, who they are, what they did with the ball and how they moved. It turns 90 minutes of TV footage into named player profiles with heatmaps, distance and sprints, passes, carries, shots, tackles, headers, pressures, off-ball runs and percentile rankings against players in the same position. It runs on one NVIDIA GPU, from the video alone, and can also follow a match live.
 
-AAI3001 Computer Vision and Deep Learning, Group project.
+AAI3001 Computer Vision and Deep Learning.
 
 <p align="center">
   <img src="docs/media/live-mode.gif" width="720" alt="Live mode: YOLO26x detection, BoT-SORT tracking, team colours and a pitch map running in real time on a broadcast">
