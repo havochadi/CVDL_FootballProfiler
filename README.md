@@ -233,6 +233,7 @@ README.md                       this page
 docs/
   OUR_DATA.md                   our labels, curated training sets, test sets
   COMPARISON.md                 competitor analysis
+  SOURCES.md                    sources for the presentation
   media/                        screenshots, the live-mode clip and the demo video
 PitchProfile/                   the app
   football_profiler/            pipeline, models' code, web server (FastAPI)
@@ -249,7 +250,6 @@ PitchProfile/                   the app
   FULL_MATCH_ANALYSIS.md        how a half is analysed, every statistic's definition
   DETECTION_RESEARCH.md         research behind the changes, identity measurements
   MODELS.md                     every model, what was retired, licences
-PitchProfileDeck/SOURCES.md     sources for the presentation
 ```
 
 Further reading:
